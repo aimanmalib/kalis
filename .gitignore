@@ -1,0 +1,7 @@
+dalaman/
+.env*
+state/
+*.token
+__pycache__/
+.venv/
+node_modules/
