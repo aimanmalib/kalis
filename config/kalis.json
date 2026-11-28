@@ -1,0 +1,33 @@
+{
+  "_doc": "Correction engine thresholds (PRD appendix A) plus Kafka naming. Change values here; code only reads them.",
+  "allowed_lateness_s": 15,
+  "history_min": 30,
+  "finality_s": 120,
+  "silence_s": 60,
+  "max_speed_kmh": 180,
+  "jump_max_records": 3,
+  "dedupe_lru": 4096,
+  "skew_threshold_s": 30,
+  "skew_min_records": 20,
+  "geofence_enter_records": 2,
+  "geofence_exit_records": 2,
+  "geofence_buffer_m": 20,
+  "trip_start_kmh": 5,
+  "trip_start_s": 30,
+  "trip_end_s": 300,
+  "match_tolerance_s": 30,
+  "health_every_s": 10,
+  "kafka": {
+    "_doc": "team_prefix arrives with the Condense Kafka login (ACL on resources that start with it). Topic names are joined as prefix + name.",
+    "team_prefix": "",
+    "consumer_group": "kalis",
+    "topics": {
+      "raw": "kalis-raw",
+      "injected": "kalis-injected",
+      "disturbed": "kalis-disturbed",
+      "truth": "kalis-truth",
+      "out": "kalis-out",
+      "naive_out": "kalis-naive-out"
+    }
+  }
+}

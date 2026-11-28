@@ -1,0 +1,40 @@
+# Architecture
+
+Kalis is one Python 3.12 package, one container image and one entry point (`python -m kalis`). The environment variable `MODE`
+picks the role:
+
+| MODE | Role | Reads | Writes |
+|---|---|---|---|
+| `generator` | Fallback GPS source (only when the starter kit has no continuous GPS) | `config/routes/*.geojson` | `kalis-raw` |
+| `inject` | Adds dead zones, outages, duplicates, GPS jumps, clock skew and jitter; keeps the clean stream as ground truth | `kalis-raw` | `kalis-injected` (`record`, `truth`, `label`) |
+| `correct` | Kalis: dedupe, per-device ordering with a watermark, jump filter, silence detection, clock skew, then geofence and trips by event time | `kalis-disturbed` | `kalis-out` |
+| `naive` | Same engine with every correction switched off, in arrival order | `kalis-disturbed` | `kalis-naive-out` |
+| `web` | Dashboard: naive and Kalis side by side, scored against ground truth | HTTPS ingest from Condense | browser |
+
+Inside Condense the image is deployed three times (`inject`, `correct`, `naive`) and a Split utility routes `kind == "record"` to
+`kalis-disturbed`. Every message uses one envelope:
+`{"v":1,"kind":…,"pipeline":…,"device_id":…,"ts_event":…,"ts_emit":…,"payload":{…}}`. The correct mode never reads `kind=truth` or
+`kind=label`; a test proves it.
+
+## Modules
+
+- `kalis/config.py`: reads `config/*.json` and UI text. `KALIS_CONFIG_DIR` points at another folder.
+- `kalis/schema.py`: canonical record fields and the envelope.
+- `kalis/adapter.py`: starter-kit message to canonical record, driven by `config/kit-map.json`. A message without a usable device
+  id, event time or position becomes a quarantine result with a reason code instead of disappearing.
+- `kalis/modes.py` and `kalis/__main__.py`: `MODE` to entry point. A mode is registered when its slice lands; until then the
+  process exits with code 2 and says so.
+
+The canonical record is `device_id`, `ts_event` (ms UTC), `lat`, `lon`, `speed_kmh`, `heading`, `seq`, `ignition`, plus `ts_ingest`
+and `src` added on arrival. Only the first four are required.
+
+## Four house values
+
+1. **English and Bahasa Melayu from day one.** UI text lives in `config/i18n/en.json` and `config/i18n/ms.json` with identical keys
+   and placeholders (tested). English is the default; the dashboard has a language switch.
+2. **Product-grade interface.** The dashboard is designed on purpose (`docs/DESIGN.md`) and checked on WebKit iPhone 13 as well as
+   desktop Chromium.
+3. **Change without touching code.** Engine thresholds and Kafka names are in `config/kalis.json`, the disturbance scenario in
+   `config/scenario.json`, the kit message mapping in `config/kit-map.json`, geofences in `config/geofences.geojson`. Code reads them.
+4. **Small modules, recorded decisions, a way back.** Each module stays under 400 lines. Decisions are in `docs/decisions/`. Rollback:
+   deployments keep the previous image tag, and `config/kit-map.json` can be reverted on its own when the kit format changes.

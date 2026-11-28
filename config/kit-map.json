@@ -1,0 +1,15 @@
+{
+  "_doc": "Maps one starter-kit message to the Kalis canonical record. Paths are dot-separated (list index allowed: a.0.b). The real kit format has not arrived yet; these paths are an assumed shape and are replaced once 5 to 10 sample messages are read.",
+  "assumed": true,
+  "fields": {
+    "device_id": {"path": "deviceId"},
+    "ts_event": {"path": "timestamp", "unit": "ms"},
+    "lat": {"path": "location.lat"},
+    "lon": {"path": "location.lon"},
+    "speed_kmh": {"path": "speed", "scale": 1.0},
+    "heading": {"path": "heading"},
+    "seq": {"path": "seq"},
+    "ignition": {"path": "ignition"}
+  },
+  "ts_valid_range_ms": [946684800000, 4102444800000]
+}
