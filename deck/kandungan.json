@@ -1,0 +1,140 @@
+{
+  "tajuk": "Kalis",
+  "bahasa": "en",
+  "label": "Kalis · Configure 2026",
+  "sumber": [
+    "docs/MEASURED.md",
+    "README.md"
+  ],
+  "tema": [
+    "deck/tema.css"
+  ],
+  "slaid": [
+    {
+      "jenis": "kulit",
+      "tajuk": "Kalis",
+      "lead": "Fleet alerts that stay correct through dead zones. One Condense transform that restores event time per vehicle before any geofence or trip logic runs.",
+      "kaki": [
+        "https://kalis.sasateguh.com",
+        "Aiman Malib, Malaysia. Solo entry, built during Configure 2026 (28 to 29 Nov 2026)."
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "\"Truck 12 left customer site.\" It did not.",
+      "kriteria": "Real problem in mobility",
+      "poin": [
+        "The truck drove into a basement loading bay and its tracker lost signal.",
+        "When signal came back, the tracker sent its whole buffer at once: late, out of order, some points twice, one or two GPS jumps.",
+        "A pipeline that trusts arrival order sees the truck leave and come back, and raises an alert nobody should have to check."
+      ],
+      "gambar": "img/iphone-dark.png",
+      "kapsyen": "The live dashboard on an iPhone"
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Who pays for a wrong alert",
+      "kriteria": "Real problem in mobility",
+      "poin": [
+        "The dispatcher, who stops work to chase a truck that never moved.",
+        "The fleet operator, whose trip distances and site visit records come from the same stream.",
+        "The team behind the pipeline, who cannot fix it with a bigger server: the data arrives late and in the wrong order."
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "How Kalis decides",
+      "kriteria": "Real-time data pipeline",
+      "poin": [
+        "Drop duplicates. Keep a small heap per vehicle and release records in event time order behind a watermark.",
+        "Filter impossible jumps. Notice when a vehicle goes silent: silence is not movement, so no exit.",
+        "Every enter, exit and trip is provisional first, final once the watermark has passed it. If late data changes the answer, Kalis withdraws the provisional alert.",
+        "The correct mode never reads ground truth or labels. A test feeds it both and checks the output does not change."
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Condense is the backbone",
+      "kriteria": "Condense as the streaming backbone",
+      "poin": [
+        "Topics kalis_gen, kalis_injected, kalis_out and kalis_naive_out on the Condense sandbox Kafka cluster.",
+        "One image, one entry point per role: inject, correct and naive run as Condense custom transforms from a GitLab repo.",
+        "A small relay carries results from Kafka to the dashboard, standing in for the customer system."
+      ],
+      "gambar": "../docs/architecture.svg",
+      "kapsyen": "Pipeline on Condense Kafka topics"
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Same data, two answers",
+      "kriteria": "App",
+      "poin": [
+        "Left: a naive pipeline in arrival order. Right: Kalis. Same disturbed stream.",
+        "Both are scored against the ground truth with the same rules.",
+        "Live at https://kalis.sasateguh.com"
+      ],
+      "gambar": "img/dashboard-dark.png",
+      "kapsyen": "The live dashboard: map, naive and Kalis panels"
+    },
+    {
+      "jenis": "angka",
+      "tajuk": "Measured, naive against Kalis",
+      "kriteria": "Results",
+      "angka": [
+        {
+          "nilai": "3.02",
+          "label": "false alerts per 100 reference events (naive 82.89)"
+        },
+        {
+          "nilai": "0",
+          "label": "missed alerts per 100 reference events (naive 7.98)"
+        },
+        {
+          "nilai": "0",
+          "label": "duplicate records let through (naive 14418)"
+        },
+        {
+          "nilai": "3.81 %",
+          "label": "trip distance error (naive 326.86 %)"
+        }
+      ],
+      "kaki": [
+        "Offline scenario S1: 20 vehicles, 120 simulated minutes, 3 dead zones, seeds 1 to 5 pooled. Source, with the command that produced it: the measured results file in the repository."
+      ],
+      "lead": "Kalis first, naive in brackets. Same disturbed records for both."
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Limits, as measured",
+      "kriteria": "Results",
+      "poin": [
+        "Three targets missed: false alerts (3.02 per 100, target ≤ 1), trip distance (3.81 %, target ≤ 2 %), false exits while silent (17, target 0).",
+        "A final alert waits for late data: p50 136.4 s. Provisional alerts arrive sooner: p50 17.38 s.",
+        "Each role keeps state in memory, and the disturbances are injected, not recorded from a real fleet."
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "What comes next",
+      "kriteria": "Different",
+      "poin": [
+        "Fix the jump filter: on seed 1 every remaining false alert is next to a GPS jump. New regression test, fresh measurement.",
+        "Crash evidence pack: build the record of an incident from the corrected stream, so the timeline holds up when someone asks.",
+        "Read real starter kit messages and replace the assumed message shape."
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Team and AI disclosure",
+      "kriteria": "Team",
+      "poin": [
+        "Aiman Malib, Malaysia. Solo entry.",
+        "The owner directs the project and decides what it does. Claude Code, an AI coding assistant, writes the code, tests and documents under that direction.",
+        "If the demo video uses a narrated voice, it is an AI clone of the owner's voice, and the video says so on its last card."
+      ],
+      "kaki": [
+        "https://kalis.sasateguh.com"
+      ]
+    }
+  ]
+}

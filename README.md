@@ -6,7 +6,7 @@
 <img src="https://img.shields.io/badge/Configure%202026-mobility%20hackathon-ff2f00" alt="Configure 2026 entry">
 </p>
 <p align="center"><b>Fleet alerts that stay correct through dead zones.</b><br><i>Amaran armada yang kekal betul walaupun lori hilang liputan.</i><br>
-<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="#run-it">Run it</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="docs/deck.pdf"><b>Slides (PDF)</b></a> · <a href="#run-it">Run it</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
 
 <p align="center"><img src="docs/images/dashboard.gif" width="800" alt="Kalis live dashboard: trucks moving on the map, naive and Kalis alert counts compared with ground truth"></p>
@@ -19,7 +19,7 @@ Built during Configure 2026 (28 to 29 Nov 2026), a mobility hackathon run on Con
 
 ## What the demo shows
 
-Open [kalis.sasateguh.com](https://kalis.sasateguh.com). The map shows a fleet moving between depots and customer sites in Bengaluru. Two panels read the same disturbed stream: on the left a naive pipeline that processes records in arrival order, on the right Kalis. A third stream, the ground truth, is the clean data before disturbances were added, and the dashboard scores both pipelines against it with the same rules. The alert feed can be filtered to either pipeline. Each vehicle has its own page with its event time against its arrival time. The About page is a short guide for judges and explains each number.
+Open [kalis.sasateguh.com](https://kalis.sasateguh.com). The map shows a fleet moving between depots and customer sites in Bengaluru. Two panels read the same disturbed stream: on the left a naive pipeline that processes records in arrival order, on the right Kalis. A third stream, the ground truth, is the clean data before disturbances were added, and the dashboard scores both pipelines against it with the same rules. The alert feed can be filtered to either pipeline. Each vehicle has its own page with its event time against its arrival time. The About page is a short guide for judges and explains each number. The ten slides in [`docs/deck.pdf`](docs/deck.pdf) tell the same story in order: problem, users, how Kalis decides, the Condense pipeline, the dashboard, measured results, limits and next steps.
 
 <p align="center"><img src="docs/images/dashboard-desktop.png" width="640" alt="Kalis dashboard on desktop: map of the fleet, naive and Kalis panels side by side"> <img src="docs/images/dashboard-iphone.png" width="180" alt="Kalis dashboard on iPhone"></p>
 
@@ -123,7 +123,7 @@ Kalis ialah satu transform Condense yang diletakkan di hadapan saluran data arma
 
 Kalis memulihkan masa peristiwa bagi setiap kenderaan: membuang pendua, menyusun semula rekod di belakang tera air, menapis lompatan GPS yang mustahil dan mengesan bila kenderaan senyap. Amaran bermula sebagai sementara dan menjadi muktamad bila tera air sudah melepasinya; jika data lewat mengubah jawapan, amaran sementara itu ditarik balik.
 
-Papan pemuka [kalis.sasateguh.com](https://kalis.sasateguh.com) memaparkan saluran biasa dan saluran Kalis bersebelahan atas data yang sama, dinilai terhadap kebenaran dasar. Antara muka ada dalam Bahasa Inggeris dan Bahasa Melayu. Angka yang diukur ada dalam `docs/MEASURED.md`.
+Papan pemuka [kalis.sasateguh.com](https://kalis.sasateguh.com) memaparkan saluran biasa dan saluran Kalis bersebelahan atas data yang sama, dinilai terhadap kebenaran dasar. Antara muka ada dalam Bahasa Inggeris dan Bahasa Melayu. Angka yang diukur ada dalam `docs/MEASURED.md`; slaid (Bahasa Inggeris) dalam [`docs/deck.pdf`](docs/deck.pdf).
 
 ## License
 

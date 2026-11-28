@@ -43,8 +43,10 @@
 - UI polish done (P3a, `docs/DESIGN.md` components, screens in `docs/screens/`).
 - README v1, `AI_USAGE.md`, `docs/hantar/HANTAR.md`, CONTRIBUTING and `.github` templates done (P3b); `gilap readme ~/kalis` passes.
   README images: `docs/brand/logo.svg`, `docs/images/` (GIF from `tools/gif.py` against the live site; PNG crops of
-  `docs/screens/`). README has no video or slides links yet: add them in P3c/P3d. HANTAR slots `<<TBD …>>` (video URL, slides URL,
+  `docs/screens/`). README links the slides; the video link comes in P3d. HANTAR slots `<<TBD …>>` (video URL, slides URL,
   Condense screenshot, install status) are filled in P3e or after the owner's install. Before the repo goes public: CLAUDE.md,
   NEXT.md and the house templates in `docs/hantar/` (GALERI, NARATOR, POLISI-AI, SKRIP-VIDEO) are internal notes (gilap warns);
   the repo description is unset. Rerun `tools/live_record.py --run 202611281248` once that run has ended.
-- Next slice: deck (P3c).
+- Slides (P3c, ADR 0013): edit `deck/kandungan.json`, rebuild with `python3 -P -E ~/hackathon/pakej dek ~/kalis`, check with the
+  engine's `semak.py` and `ukur_saiz.py … 24`, look at every page, copy `docs/deck.pdf` to `~/portal/uploads/kalis-deck.pdf` (same sha256).
+- Next slice: video (P3d).

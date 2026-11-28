@@ -1,0 +1,10 @@
+/* Slide theme for the pakej deck engine: the dashboard's dark palette and fonts (static/app.css). */
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900;
+  src: url("../static/fonts/figtree-latin.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900;
+  src: url("../static/fonts/geist-mono-latin.woff2") format("woff2"); }
+:root {
+  --paper: #0b1010; --ink: #fafafa; --accent: #ff2f00; --muted: #a9adab; --rule: #282c2c;
+  --font-body: "Figtree", system-ui, sans-serif; --font-display: "Figtree", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}

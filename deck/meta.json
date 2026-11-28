@@ -1,0 +1,66 @@
+[
+ {
+  "text": "Kalis · Configure 2026\nKalis\n\nFleet alerts that stay correct through dead zones. One Condense transform that restores event time per vehicle before any geofence or trip logic runs.\n\nhttps://kalis.sasateguh.com\n\nAiman Malib, Malaysia. Solo entry, built during Configure 2026 (28 to 29 Nov 2026).",
+  "links": [
+   {
+    "href": "https://kalis.sasateguh.com/",
+    "x": 128,
+    "y": 890.8125,
+    "w": 301,
+    "h": 31
+   }
+  ]
+ },
+ {
+  "text": "Kalis · Configure 2026\nReal problem in mobility\n\"Truck 12 left customer site.\" It did not.\nThe truck drove into a basement loading bay and its tracker lost signal.\nWhen signal came back, the tracker sent its whole buffer at once: late, out of order, some points twice, one or two GPS jumps.\nA pipeline that trusts arrival order sees the truck leave and come back, and raises an alert nobody should have to check.\nThe live dashboard on an iPhone",
+  "links": []
+ },
+ {
+  "text": "Kalis · Configure 2026\nReal problem in mobility\nWho pays for a wrong alert\nThe dispatcher, who stops work to chase a truck that never moved.\nThe fleet operator, whose trip distances and site visit records come from the same stream.\nThe team behind the pipeline, who cannot fix it with a bigger server: the data arrives late and in the wrong order.",
+  "links": []
+ },
+ {
+  "text": "Kalis · Configure 2026\nReal-time data pipeline\nHow Kalis decides\nDrop duplicates. Keep a small heap per vehicle and release records in event time order behind a watermark.\nFilter impossible jumps. Notice when a vehicle goes silent: silence is not movement, so no exit.\nEvery enter, exit and trip is provisional first, final once the watermark has passed it. If late data changes the answer, Kalis withdraws the provisional alert.\nThe correct mode never reads ground truth or labels. A test feeds it both and checks the output does not change.",
+  "links": []
+ },
+ {
+  "text": "Kalis · Configure 2026\nCondense as the streaming backbone\nCondense is the backbone\nTopics kalis_gen, kalis_injected, kalis_out and kalis_naive_out on the Condense sandbox Kafka cluster.\nOne image, one entry point per role: inject, correct and naive run as Condense custom transforms from a GitLab repo.\nA small relay carries results from Kafka to the dashboard, standing in for the customer system.\nPipeline on Condense Kafka topics",
+  "links": []
+ },
+ {
+  "text": "Kalis · Configure 2026\nApp\nSame data, two answers\nLeft: a naive pipeline in arrival order. Right: Kalis. Same disturbed stream.\nBoth are scored against the ground truth with the same rules.\nLive at https://kalis.sasateguh.com\nThe live dashboard: map, naive and Kalis panels",
+  "links": [
+   {
+    "href": "https://kalis.sasateguh.com/",
+    "x": 275,
+    "y": 459.640625,
+    "w": 414,
+    "h": 43
+   }
+  ]
+ },
+ {
+  "text": "Kalis · Configure 2026\nResults\nMeasured, naive against Kalis\n\nKalis first, naive in brackets. Same disturbed records for both.\n\n3.02\nfalse alerts per 100 reference events (naive 82.89)\n0\nmissed alerts per 100 reference events (naive 7.98)\n0\nduplicate records let through (naive 14418)\n3.81 %\ntrip distance error (naive 326.86 %)\n\nOffline scenario S1: 20 vehicles, 120 simulated minutes, 3 dead zones, seeds 1 to 5 pooled. Source, with the command that produced it: the measured results file in the repository.",
+  "links": []
+ },
+ {
+  "text": "Kalis · Configure 2026\nResults\nLimits, as measured\nThree targets missed: false alerts (3.02 per 100, target ≤ 1), trip distance (3.81 %, target ≤ 2 %), false exits while silent (17, target 0).\nA final alert waits for late data: p50 136.4 s. Provisional alerts arrive sooner: p50 17.38 s.\nEach role keeps state in memory, and the disturbances are injected, not recorded from a real fleet.",
+  "links": []
+ },
+ {
+  "text": "Kalis · Configure 2026\nDifferent\nWhat comes next\nFix the jump filter: on seed 1 every remaining false alert is next to a GPS jump. New regression test, fresh measurement.\nCrash evidence pack: build the record of an incident from the corrected stream, so the timeline holds up when someone asks.\nRead real starter kit messages and replace the assumed message shape.",
+  "links": []
+ },
+ {
+  "text": "Kalis · Configure 2026\nTeam\nTeam and AI disclosure\nAiman Malib, Malaysia. Solo entry.\nThe owner directs the project and decides what it does. Claude Code, an AI coding assistant, writes the code, tests and documents under that direction.\nIf the demo video uses a narrated voice, it is an AI clone of the owner's voice, and the video says so on its last card.\n\nhttps://kalis.sasateguh.com",
+  "links": [
+   {
+    "href": "https://kalis.sasateguh.com/",
+    "x": 128,
+    "y": 930.40625,
+    "w": 301,
+    "h": 31
+   }
+  ]
+ }
+]
