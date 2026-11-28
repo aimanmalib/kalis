@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pasang Kalis dalam Condense</title>
+<style>
+:root {
+  --bg: #fffcf6; --ink: #181818; --soft: #ffdfd4; --line: #e3e1db; --accent: #ff2f00;
+  --muted: #5b5853; --panel: #ffffff; --ok: #1d6b45;
+  --sans: Figtree, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b1010; --ink: #fafafa; --soft: #2d140e; --line: #282c2c; --muted: #a9adab; --panel: #121818; --ok: #5fd39a; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--sans); }
+.wrap { max-width: 46rem; margin: 0 auto; padding: 24px 16px 64px; }
+header.top { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+header.top svg { flex: none; }
+header.top .brand { font-weight: 700; letter-spacing: -0.01em; }
+header.top .ctx { color: var(--muted); font-size: 14px; }
+h1 { font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 16px; font-weight: 800; }
+.lede { font-size: 1.1rem; margin: 0 0 8px; max-width: 38rem; }
+.meter { margin: 24px 0 40px; }
+.meter .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.meter .fill { height: 100%; width: 0; background: var(--accent); transition: width .25s ease-out; }
+.meter p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.rule { border-left: 4px solid var(--accent); background: var(--soft); padding: 16px; border-radius: 0 8px 8px 0; margin: 0 0 40px; }
+.rule h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.rule p, .rule li { margin: 0 0 8px; }
+.rule ul { margin: 0; padding-left: 20px; }
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.step { counter-increment: s; position: relative; padding: 0 0 40px 56px; }
+.step::before { content: counter(s); position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%;
+  border: 2px solid var(--ink); display: grid; place-items: center; font-weight: 700; }
+.step::after { content: ""; position: absolute; left: 19px; top: 48px; bottom: 8px; width: 2px; background: var(--line); }
+.step:last-child::after { display: none; }
+.step.done::before { content: "\2713"; background: var(--ok); border-color: var(--ok); color: var(--bg); }
+.step h2 { font-size: 1.4rem; line-height: 1.2; margin: 6px 0 4px; letter-spacing: -0.01em; }
+.time { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+.step p { margin: 0 0 12px; }
+.step ul, .step ol.sub { margin: 0 0 16px; padding-left: 20px; }
+.step li { margin: 0 0 6px; }
+.vals { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin: 0 0 16px; }
+.vals h3 { font-size: 15px; margin: 0; padding: 12px 12px 4px; }
+.val { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 12px;
+  border-top: 1px solid var(--line); }
+.vals h3 + .val { border-top: 0; }
+.val .k { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+.val code { min-width: 0; overflow-wrap: anywhere; font: 500 14px/1.45 var(--mono); }
+button.copy { font: 600 14px/1 var(--sans); min-height: 40px; min-width: 76px; padding: 0 14px; border-radius: 8px; cursor: pointer;
+  border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
+button.copy.ok { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.if { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 0 0 16px; }
+.if dt { font-weight: 700; }
+.if dd { margin: 0 0 10px; }
+.if dd:last-child { margin-bottom: 0; }
+label.tick { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; min-height: 44px; }
+label.tick input { width: 22px; height: 22px; accent-color: var(--accent); }
+.note { font-size: 14px; color: var(--muted); }
+footer { border-top: 1px solid var(--line); padding-top: 16px; font-size: 14px; color: var(--muted); }
+@media (min-width: 48rem) { .wrap { padding-top: 48px; } .step { padding-left: 72px; } }
+@media (prefers-reduced-motion: reduce) { .meter .fill { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Kalis">
+    <rect width="40" height="40" rx="10" fill="#ff2f00"/>
+    <path d="M8 29 L16 21 L19 24 L31 11" fill="none" stroke="#fffcf6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="31" cy="11" r="3.6" fill="#181818" stroke="#fffcf6" stroke-width="2"/>
+  </svg>
+  <div><div class="brand">Kalis</div><div class="ctx">Sesi pasang Condense, untuk Aiman sahaja</div></div>
+</header>
+
+<h1>Pasang Kalis dalam Condense</h1>
+<p class="lede">Lebih kurang $total_min minit. Buat dalam satu duduk: Condense memadam draf Application yang dibiarkan 3 jam.</p>
+<p class="lede">Setiap nilai ada butang Salin. Tandakan Siap di hujung setiap langkah supaya anda tahu di mana anda berhenti.
+Tanda ini hilang bila halaman dimuat semula.</p>
+
+<div class="meter" aria-live="polite">
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <p id="count">0 daripada 7 langkah siap</p>
+</div>
+
+<section class="rule">
+  <h2>Satu peraturan sebelum mula: skrin kebenaran GitHub</h2>
+  <p>Bila Condense membuka GitHub untuk disambung, baca skrin itu dahulu.</p>
+  <ul>
+    <li>Ia meminta akses kepada <strong>semua repo</strong> atau <strong>repo peribadi</strong> anda: tekan <strong>Cancel</strong>.
+      Kemudian hantar nota <code>configure git tolak</code> dan berhenti di sini. Kalis akan berjalan pada kluster Kafka pasukan dari pelayan kita.</li>
+    <li>Ia membenarkan anda pilih <strong>Only select repositories</strong>: pilih <code>kalis</code> sahaja, teruskan,
+      dan hantar nota <code>configure git ok</code>.</li>
+  </ul>
+</section>
+
+<ol class="steps">
+
+<li class="step">
+  <h2>Sebelum mula</h2>
+  <p class="time">±$min_before minit</p>
+  <ul>
+    <li>Log masuk Condense dengan akaun dari e-mel jemputan. Jangan daftar akaun baharu: penganjur melarangnya.</li>
+    <li>Buka thread Discord pasukan «Kalis». Mesej Abhishek di situ ada <strong>kata laluan Kafka</strong>. Anda akan menyalinnya
+      ke Condense pada langkah 2. Ia bukan kata laluan konsol web.</li>
+  </ul>
+  <dl class="if">
+    <dt>Jika jemputan sudah luput atau tidak boleh log masuk</dt>
+    <dd>Minta jemputan baharu dalam thread pasukan. Halaman ini masih sah bila anda kembali.</dd>
+  </dl>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
+  <h2>Cipta, bina dan terbitkan Application</h2>
+  <p class="time">±$min_app minit, termasuk menunggu binaan</p>
+  <ol class="sub">
+    <li>Applications, kemudian Create Application. Version Control: GitHub (ikut peraturan di atas), repo dan branch di bawah.</li>
+    <li>Isi Application Info dengan nilai di bawah. Expiry: pilih tempoh paling lama yang ada.</li>
+    <li>Tekan Develop Application. IDE terbuka.</li>
+    <li>Dalam panel ENVs, tambah pembolehubah di bawah. Kata laluan Kafka: tampal dari Discord, jenis Password.</li>
+    <li>Tekan Build Application, isi nama imej dan tag, kemudian Start Build. Tunggu log tamat.</li>
+    <li>Tekan Publish Application, pilih Transform, sahkan versi, tekan Publish.</li>
+  </ol>
+  <div class="vals">
+    <h3>Create Application</h3>
+$rows_app
+  </div>
+  <div class="vals">
+    <h3>ENVs (sama untuk ketiga-tiga transform)</h3>
+$rows_kafka
+    <div class="val"><span class="k">KAFKA_SASL_PASSWORD (jenis Password)</span><code>tampal dari thread Discord «Kalis»</code><span></span></div>
+  </div>
+  <div class="vals">
+    <h3>Build Application</h3>
+$rows_build
+  </div>
+  <dl class="if">
+    <dt>Jika anda nampak «Build failed» atau log merah</dt>
+    <dd>Tangkap skrin 20 baris terakhir log, letak di FILE DROP, hantar nota <code>configure condense gagal binaan</code>. Berhenti di sini.</dd>
+    <dt>Jika medan ENV ada pilihan jenis Input Topic atau Output Topic</dt>
+    <dd>Tambah juga <code>KALIS_TOPIC_IN</code> (Input Topic) dan <code>KALIS_TOPIC_OUT</code> (Output Topic). Nilainya diisi pada langkah 4.</dd>
+    <dt>Jika Publish tidak boleh ditekan</dt>
+    <dd>Akaun anda mungkin bukan Admin atau Maintainer. Tanya mentor dalam thread pasukan.</dd>
+  </dl>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
+  <h2>Semak topik</h2>
+  <p class="time">±$min_topics minit</p>
+  <p>Dalam IDE, buka Subscribe tester dan lihat senarai topik. Enam topik ini diperlukan.</p>
+  <div class="vals">
+    <h3>Topik</h3>
+$rows_topics
+  </div>
+  <dl class="if">
+    <dt>Jika topik ini sudah ada dalam senarai</dt>
+    <dd>Ruang kerja Condense memakai kluster Kafka pasukan. Teruskan.</dd>
+    <dt>Jika topik belum ada</dt>
+    <dd>Cipta dalam konsol Kafka (log masuk konsol dari thread Discord), 1 partition setiap satu. Jangan lebih enam:
+      penganjur meminta tidak lebih 10 topik bagi setiap pasukan.</dd>
+    <dt>Jika senarai topik kosong atau topik pasukan lain kelihatan</dt>
+    <dd>Ruang kerja mungkin memakai kluster lain. Cipta enam topik itu dari skrin topik Condense sendiri dan catat dalam nota akhir.</dd>
+  </dl>
+  <p class="note">Konsol Kafka: <code>$kafka_console</code></p>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
+  <h2>Susun pipeline</h2>
+  <p class="time">±$min_pipeline minit</p>
+  <ol class="sub">
+    <li><strong>Input.</strong> Jika kit penganjur ada connector input kenderaan atau GPS, tambah ia dan tetapkan Output Topic kepada
+      <code>$topic_raw</code>. Jika tiada, langkau: pelayan kita akan mengisi <code>$topic_raw</code>.</li>
+    <li><strong>Tiga transform.</strong> Add Transform, Custom, pilih <code>kalis</code> versi <code>$version</code>. Isi ENV seperti langkah 2,
+      ditambah tiga nilai di bawah. Ulang untuk setiap kotak.</li>
+    <li><strong>Split Utility.</strong> Add Transform, Prebuilt, Split Utility, dengan peraturan di bawah.</li>
+    <li><strong>Tiga output HTTP.</strong> Connectors, Add Connector, Output, pilih HTTP atau Webhook. Satu untuk setiap baris di bawah, kaedah POST.</li>
+  </ol>
+$blocks_transforms
+  <div class="vals">
+    <h3>Split Utility</h3>
+$rows_split
+  </div>
+  <div class="vals">
+    <h3>Output HTTP</h3>
+$rows_outputs
+  </div>
+  <dl class="if">
+    <dt>Jika tiada connector output HTTP atau Webhook</dt>
+    <dd>Langkau output. Papan pemuka akan membaca topik terus. Tulis <code>tiada-http</code> dalam nota akhir.</dd>
+    <dt>Jika Split meminta ungkapan, bukan medan dan nilai</dt>
+    <dd>Guna ungkapan di bawah tajuk Split Utility.</dd>
+    <dt>Jika transform tidak menunjukkan medan ENV untuk topik</dt>
+    <dd>Isi Input Topic dan Output Topic pada kotak itu dengan nilai yang sama. Kalis membaca kedua-dua cara.</dd>
+  </dl>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
+  <h2>Deploy</h2>
+  <p class="time">±$min_deploy minit</p>
+  <p>Tekan Save and Deploy pada setiap kotak. Kotak yang berjalan bertukar hijau dan garis menyambung kotak yang berkongsi topik.</p>
+  <dl class="if">
+    <dt>Jika satu transform merah atau asyik dimulakan semula</dt>
+    <dd>Buka log kotak itu, tangkap skrin, letak di FILE DROP. Teruskan dengan kotak lain.</dd>
+    <dt>Jika output HTTP menunjukkan ralat sambungan</dt>
+    <dd>Biarkan. Papan pemuka di <code>kalis.sasateguh.com</code> mungkin belum hidup; connector mencuba semula.</dd>
+  </dl>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
+  <h2>Tiga tangkapan skrin ke FILE DROP</h2>
+  <p class="time">±$min_screens minit</p>
+  <ul>
+    <li>Pipeline editor, semua kotak kelihatan.</li>
+    <li>Log binaan Application, baris terakhir kelihatan.</li>
+    <li>Senarai topik dengan enam topik <code>kalis_</code>.</li>
+  </ul>
+  <p class="note">Ketiga-tiga gambar ini menjadi bukti bahawa pipeline berjalan di Condense, seperti yang peraturan acara tuntut.</p>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
+  <h2>Hantar nota</h2>
+  <p class="time">±$min_note minit</p>
+  <p>Hantar nota di bawah kepada bot. Tambah perkataan yang berkaitan selepasnya jika ada: <code>tiada-http</code>,
+    <code>kluster-lain</code>, atau nama transform yang merah.</p>
+  <div class="vals">
+$rows_note
+  </div>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+</ol>
+
+<footer>
+  <p>Dijana dari repo kalis, komit $commit. Kata laluan Kafka tidak disimpan dalam halaman ini.
+  Jika anda tidak sempat hari ini, Kalis akan berjalan pada kluster Kafka pasukan dari pelayan kita dan anda akan ditanya tentang sesi esok pagi.</p>
+</footer>
+</div>
+<script>
+(function () {
+  var steps = document.querySelectorAll('.step');
+  var fill = document.getElementById('fill');
+  var count = document.getElementById('count');
+  function update() {
+    var n = 0;
+    steps.forEach(function (s) {
+      var box = s.querySelector('input[type=checkbox]');
+      s.classList.toggle('done', box.checked);
+      if (box.checked) { n += 1; }
+    });
+    fill.style.width = (100 * n / steps.length) + '%';
+    count.textContent = n + ' daripada ' + steps.length + ' langkah siap';
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target.matches('.step input[type=checkbox]')) { update(); }
+  });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('button.copy');
+    if (!btn) { return; }
+    var text = btn.parentNode.querySelector('code').textContent;
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '0';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    document.body.removeChild(area);
+    btn.textContent = ok ? 'Disalin' : 'Pilih dan salin';
+    btn.classList.toggle('ok', ok);
+    setTimeout(function () { btn.textContent = 'Salin'; btn.classList.remove('ok'); }, 1600);
+  });
+  update();
+})();
+</script>
+</body>
+</html>

@@ -84,6 +84,12 @@ in-process, message for message:
 uv run --frozen pytest -q -m io -s tests/test_kafka_redpanda.py
 ```
 
+## Installing it in Condense
+
+The owner installs the Application with a step-by-step page rendered from config (`uv run --frozen python tools/condense_page.py`,
+ADR 0008). Every value on it (topics, ENVs, version, Split rule, output URLs) comes from `config/kalis.json` and
+`config/condense.json`, so the page and the code cannot disagree on a topic name.
+
 ## Limits
 
 - A role keeps its state in memory. After a restart it starts clean and resumes from the committed offset, so decisions near the
