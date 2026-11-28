@@ -1,0 +1,16 @@
+{
+ "_nota": "Video narration (pakej video suara, owner's voice clone). sari = burned-in caption, baca = text read aloud when it differs (numbers, URL). Every number comes from docs/MEASURED.md (offline result, five seeds pooled).",
+ "baris": [
+  {"id": "masalah", "sari": "Dispatch gets an alert. Truck 12 left the customer site. It did not. Its GPS went quiet in a dead zone, and the late fixes arrived out of order.",
+   "baca": "Dispatch gets an alert. Truck twelve left the customer site. It did not. Its GPS went quiet in a dead zone, and the late fixes arrived out of order."},
+  {"id": "produk", "sari": "This is Kalis. Same trucks, two answers. One pipeline believes every message as it lands. Kalis puts each one back at the moment it happened. Both are scored against ground truth."},
+  {"id": "masa", "sari": "Here is why. In a dead zone the truck keeps driving, but its fixes wait. They land later in a burst, some twice, some kilometres off. Read in arrival order, the truck seems to leave and come back."},
+  {"id": "cara", "sari": "Kalis holds each truck's records until its watermark passes, sorts them by event time, drops duplicates and jumps, and corrects clock skew. An alert starts provisional, then turns final or is withdrawn."},
+  {"id": "condense", "sari": "Kalis is built for Condense. Inject, correct and naive are one Python image, each a transform between Kafka topics. Our live run used the Condense sandbox cluster."},
+  {"id": "nombor", "sari": "Across five seeds, false alerts fell from 82.89 to 3.02 per hundred events. Duplicates let through fell from 14,418 to zero. Three targets are still missed, and the measurement file says which.",
+   "baca": "Across five seeds, false alerts fell from eighty-two point eight nine to three point zero two per hundred events. Duplicates let through fell from fourteen thousand four hundred and eighteen to zero. Three targets are still missed, and the measurement file says which."},
+  {"id": "telefon", "sari": "One Condense transform you can drop in front of any fleet pipeline. It works on a phone, in English and Malay."},
+  {"id": "tutup", "sari": "Kalis. Live demo: kalis.sasateguh.com",
+   "baca": "Kalis. Live demo at kalis dot sasateguh dot com."}
+ ]
+}

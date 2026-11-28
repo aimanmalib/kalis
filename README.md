@@ -6,7 +6,7 @@
 <img src="https://img.shields.io/badge/Configure%202026-mobility%20hackathon-ff2f00" alt="Configure 2026 entry">
 </p>
 <p align="center"><b>Fleet alerts that stay correct through dead zones.</b><br><i>Amaran armada yang kekal betul walaupun lori hilang liputan.</i><br>
-<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="docs/deck.pdf"><b>Slides (PDF)</b></a> · <a href="#run-it">Run it</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="docs/deck.pdf"><b>Slides (PDF)</b></a> · <a href="video/demo.mp4"><b>Video (95 s)</b></a> · <a href="#run-it">Run it</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
 
 <p align="center"><img src="docs/images/dashboard.gif" width="800" alt="Kalis live dashboard: trucks moving on the map, naive and Kalis alert counts compared with ground truth"></p>

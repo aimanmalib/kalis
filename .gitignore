@@ -7,3 +7,8 @@ __pycache__/
 node_modules/
 deploy/hos.env
 deploy/.uptime-state*
+# Video engine workspace (pakej video): voice cache, renders and the generated index.html stay local
+video/work/
+video/out/
+video/.hyperframes/
+video/index.html

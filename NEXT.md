@@ -50,3 +50,7 @@
 - Slides (P3c, ADR 0013): edit `deck/kandungan.json`, images from `tools/deck_img.py`, rebuild with `python3 -P -E ~/hackathon/pakej dek ~/kalis`, check with the
   engine's `semak.py` and `ukur_saiz.py … 24`, look at every page, copy `docs/deck.pdf` to `~/portal/uploads/kalis-deck.pdf` (same sha256).
 - Next slice: video (P3d).
+- Demo video (ADR 0014): `python3 -P -E ~/hackathon/pakej video bina ~/kalis` then `video akhir` rebuilds `video/demo.mp4` and
+  `video/JANA.json` from `video/skrip.json`, `video/filem.json` and `video/index.tmpl` (voice cache in `video/work/`, not tracked;
+  a changed narration line costs voice credits). Stills before a render: `tools/video_stills.py`. Copy the result to
+  `~/portal/uploads/kalis-demo.mp4`.

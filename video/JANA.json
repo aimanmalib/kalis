@@ -1,0 +1,88 @@
+{
+ "enjin": "pakej-juri",
+ "versi": "e30d642d4b43",
+ "masa": "2026-11-28T15:07:41Z",
+ "mp4": "video/demo.mp4",
+ "sha256_mp4": "ff1d1554885cc28ef56047746acfc73d39e1487058c0590c7cf2c7d9c51d2478",
+ "bait_mp4": 11847232,
+ "ukur": {
+  "fail": "video/demo.mp4",
+  "tempoh_video": 95.0,
+  "tempoh_audio": 94.997,
+  "lufs": -16.5,
+  "puncak_dbtp": -3.3,
+  "lebar": 1920,
+  "tinggi": 1080,
+  "semak": {
+   "V3": true,
+   "V4": true,
+   "V5": true
+  },
+  "lulus": true
+ },
+ "sebelum": {
+  "lufs": -14.2,
+  "puncak_dbtp": -1.1
+ },
+ "suara": {
+  "penjana": "vp",
+  "id": "Ote1SdIQw1HEueVQdGnX",
+  "model": "eleven_v3",
+  "bahasa": "en",
+  "baris": [
+   {
+    "id": "masalah",
+    "sha256": "0a93d3f8431311e2ae3a42d25e516e0c638592f993c6ea4e0d30b60dcf17140d"
+   },
+   {
+    "id": "produk",
+    "sha256": "d6d3a242a0717916c966d5c2aad158cbec4038696fe40324ebfe14ebd1a345a0"
+   },
+   {
+    "id": "masa",
+    "sha256": "d78b9621f4998d38a1e0c202058a5e577c98b2f90ba884d7af416a5bb3f0f995"
+   },
+   {
+    "id": "cara",
+    "sha256": "1cc555f9c44b772636e0a9db7e3081d71eeeff62bf6f2c39c79e1cd2376ea46b"
+   },
+   {
+    "id": "condense",
+    "sha256": "545aba7a600de68338b73f73824b672afaf9d22c43c68e2a25ed99f10f8c9cc6"
+   },
+   {
+    "id": "nombor",
+    "sha256": "cbf2b40ab585cfc00333d07f39b0192da5d5a6c1ac3162f62eaaf53162ff9ff1"
+   },
+   {
+    "id": "telefon",
+    "sha256": "18e41e64b69a5f4f0f6a9ec374b2763f75cb73c44602b28b1e97af7d07c663e5"
+   },
+   {
+    "id": "tutup",
+    "sha256": "7762718f9858deafca59536ab5c10e2e02a490b11f668f91b97cdf61805d7117"
+   }
+  ]
+ },
+ "hyperframes": "0.9.52",
+ "filem": {
+  "fail": "video/filem.json",
+  "sha256": "1d6a092deb23997cb38ff5f1d8b745b710470bae54706a8dce7cd3f802b36d5b"
+ },
+ "tema": {
+  "fail": [
+   "deck/tema.css"
+  ],
+  "token": {
+   "latar": "--paper",
+   "dakwat": "--ink",
+   "aksen": "--accent",
+   "lembut": "--muted",
+   "garis": "--rule",
+   "fon_teks": "--font-body",
+   "fon_paparan": "--font-display",
+   "fon_mono": "--font-mono"
+  },
+  "fon_dibuang": []
+ }
+}
