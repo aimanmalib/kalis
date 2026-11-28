@@ -27,5 +27,5 @@
 - Live at `https://kalis.sasateguh.com` (ADR 0010). Redeploy: commit, `bash deploy/deploy.sh`, then commit `deploy/CURRENT_TAG`
   and `deploy/PREVIOUS_TAG`. `--status`, `--rollback`. Host values in `deploy/hos.env` (not tracked); the container token file is
   named there. Cron `KALIS-UPTIME` (`deploy/uptime.sh`, settings `config/web.json` `uptime`) removes itself after 2026-12-10.
-  The live dashboard starts empty: filling it is the end-to-end slice. Share card: `tools/og_image.py` after a replay.
+  The live dashboard starts empty: filling it is the end-to-end slice. Share card: `tools/og_image.py` on the empty dashboard only (it refuses one holding data).
 - Next slice: end-to-end (Condense or a labelled offline replay into the live dashboard), `docs/MEASURED.md` v1, `docs/architecture.svg`.
