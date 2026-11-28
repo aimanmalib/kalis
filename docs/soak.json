@@ -2,18 +2,21 @@
  "seed": 1,
  "hours": 8,
  "margin_s": 735,
- "pipeline_s": 1282.2,
- "sampling_s": 124.9,
- "effective_pace_x": 23.0,
+ "pipeline_s": 435.2,
+ "web_window_max_envelopes": 300,
+ "web_dup_keys_max": 30000,
+ "sampling_s": 52.1,
+ "effective_pace_x": 67.9,
  "rows": [
   {
    "hour": 1,
-   "rss_kb": 116252,
+   "rss_kb": 137652,
    "records": 88417,
    "state_bytes": {
-    "inject": 178195,
+    "inject": 178251,
     "kalis": 53201026,
-    "naive": 43169
+    "naive": 43169,
+    "web": 22757848
    },
    "kalis": {
     "ref_events": 130,
@@ -36,12 +39,13 @@
   },
   {
    "hour": 2,
-   "rss_kb": 118000,
+   "rss_kb": 147844,
    "records": 161530,
    "state_bytes": {
-    "inject": 381463,
+    "inject": 381519,
     "kalis": 53132343,
-    "naive": 43545
+    "naive": 43545,
+    "web": 22854699
    },
    "kalis": {
     "ref_events": 146,
@@ -64,12 +68,13 @@
   },
   {
    "hour": 3,
-   "rss_kb": 149524,
+   "rss_kb": 171584,
    "records": 235098,
    "state_bytes": {
-    "inject": 274425,
+    "inject": 274481,
     "kalis": 53097840,
-    "naive": 43457
+    "naive": 43457,
+    "web": 22849346
    },
    "kalis": {
     "ref_events": 127,
@@ -92,12 +97,13 @@
   },
   {
    "hour": 4,
-   "rss_kb": 148660,
+   "rss_kb": 144472,
    "records": 308701,
    "state_bytes": {
-    "inject": 169746,
+    "inject": 169802,
     "kalis": 53132729,
-    "naive": 43361
+    "naive": 43361,
+    "web": 22839280
    },
    "kalis": {
     "ref_events": 134,
@@ -120,12 +126,13 @@
   },
   {
    "hour": 5,
-   "rss_kb": 149808,
+   "rss_kb": 176120,
    "records": 381990,
    "state_bytes": {
-    "inject": 250111,
+    "inject": 250139,
     "kalis": 53078398,
-    "naive": 43433
+    "naive": 43433,
+    "web": 22857987
    },
    "kalis": {
     "ref_events": 135,
@@ -148,12 +155,13 @@
   },
   {
    "hour": 6,
-   "rss_kb": 151104,
+   "rss_kb": 178292,
    "records": 455540,
    "state_bytes": {
-    "inject": 169660,
+    "inject": 169716,
     "kalis": 53074577,
-    "naive": 43409
+    "naive": 43409,
+    "web": 22836782
    },
    "kalis": {
     "ref_events": 141,
@@ -176,12 +184,13 @@
   },
   {
    "hour": 7,
-   "rss_kb": 153256,
+   "rss_kb": 181080,
    "records": 529011,
    "state_bytes": {
-    "inject": 176658,
+    "inject": 176714,
     "kalis": 53100205,
-    "naive": 43289
+    "naive": 43289,
+    "web": 22833012
    },
    "kalis": {
     "ref_events": 129,
@@ -204,12 +213,13 @@
   },
   {
    "hour": 8,
-   "rss_kb": 153264,
+   "rss_kb": 150512,
    "records": 602266,
    "state_bytes": {
-    "inject": 324159,
+    "inject": 324187,
     "kalis": 53036929,
-    "naive": 43329
+    "naive": 43329,
+    "web": 22830348
    },
    "kalis": {
     "ref_events": 135,
