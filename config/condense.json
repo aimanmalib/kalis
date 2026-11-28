@@ -103,5 +103,25 @@
   "passwords": {
     "KAFKA_SASL_PASSWORD": "tampal dari thread Discord «Kalis»",
     "KALIS_INGEST_TOKEN": "sesi pembantu memaparkannya di terminal pelayan dengan arahan di bawah"
+  },
+  "diagram": {
+    "_doc": "Labels for docs/architecture.svg (tools/architecture_svg.py). Where the five blocks are drawn follows blocks_on in config/web.json. note = one short line under each block, by MODE.",
+    "title": "Kalis on Condense",
+    "condense": "Condense · Kafka on the sandbox cluster",
+    "workspace": "Condense workspace Kalis · five blocks, one image",
+    "host_blocks": "Our host · the same five blocks, until the Condense install",
+    "host": "Our host · the dashboard",
+    "simulator": "Data Simulator",
+    "simulator_note": "random positions, not read by Kalis",
+    "note": {
+      "generator": "20 simulated trucks",
+      "inject": "adds the disturbances",
+      "correct": "restores event time",
+      "naive": "corrections off",
+      "relay": "sends to dashboard"
+    },
+    "dashboard": "Dashboard · MODE=web",
+    "dashboard_note": "kalis.sasateguh.com · scores Naive and Kalis against the truth side",
+    "truth": "truth side"
   }
 }

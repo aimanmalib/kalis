@@ -17,6 +17,14 @@ Kalis is one Condense transform that sits in front of a fleet pipeline and resto
 
 Built during Configure 2026 (28 to 29 Nov 2026), a mobility hackathon run on Condense. First commit: `23fa85b`.
 
+## Judge in 60 seconds
+
+1. **Live dashboard, no login:** [kalis.sasateguh.com](https://kalis.sasateguh.com). The naive pipeline and Kalis read the same disturbed stream and are scored against the same ground truth. Compare the "Missed alerts" and "False exits while a truck was silent" rows. The "Data path" strip names the five blocks, how long Kalis held records, and where the blocks run.
+2. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. Until the Condense install is done, the five blocks run as containers on our host against those topics; the diagram below and the Data path strip say which is true at the moment.
+3. **Video:** [`video/demo.mp4`](video/demo.mp4), 95 s, the story from a false alert to the corrected one.
+4. **Numbers:** [`docs/MEASURED.md`](docs/MEASURED.md) holds every number we publish and the one command that reproduces it.
+5. **Commit:** the submission form names the full commit SHA that was judged. The first commit is `23fa85b`.
+
 ## What the demo shows
 
 Open [kalis.sasateguh.com](https://kalis.sasateguh.com). The map shows a fleet moving between depots and customer sites in Bengaluru. Two panels read the same disturbed stream: on the left a naive pipeline that processes records in arrival order, on the right Kalis. A third stream, the ground truth, is the clean data before disturbances were added, and the dashboard scores both pipelines against it with the same rules. The alert feed can be filtered to either pipeline. Each vehicle has its own page with its event time against its arrival time. The About page is a short guide for judges and explains each number. The demo keeps running until 10 December 2026, through judging: the simulated fleet loops its routes, the disturbances keep coming, and the clock drift of the drifting truck is capped, so the map is moving whenever you open it. A watch on the host checks that the pages answer and that fresh data keeps arriving, and alerts the owner when the map freezes. The ten slides in [`docs/deck.pdf`](docs/deck.pdf) tell the same story in order: problem, users, how Kalis decides, the Condense pipeline, the dashboard, measured results, limits and next steps.
@@ -32,7 +40,9 @@ Open [kalis.sasateguh.com](https://kalis.sasateguh.com). The map shows a fleet m
 
 The naive pipeline is the same code with every correction switched off, so the difference on screen comes from the corrections and nothing else.
 
-<p align="center"><img src="docs/architecture.svg" width="720" alt="Pipeline: generator, inject, correct and naive transforms on Condense Kafka topics, relay to the dashboard"></p>
+The diagram is drawn from the config that runs the pipeline (`tools/architecture_svg.py`); its frame says where the five blocks run today.
+
+<p align="center"><img src="docs/architecture.svg" width="720" alt="Pipeline: generator, inject, correct, naive and relay blocks passing records through Kafka topics on the Condense sandbox cluster; the relay sends results to the dashboard on our host"></p>
 
 ## Where Condense is used
 
@@ -83,7 +93,19 @@ PORT=8080 KALIS_INGEST_TOKEN=dev KALIS_STATE_DIR=./state MODE=web uv run --froze
 KALIS_INGEST_TOKEN=dev uv run --frozen python tools/replay.py --url http://127.0.0.1:8080 --seed 1
 ```
 
-Against Kafka, set `KAFKA_BOOTSTRAP_SERVERS` and the SASL variables listed in [`docs/CONDENSE.md`](docs/CONDENSE.md). Credentials are runtime environment only and never live in this repository.
+Against Kafka, every role reads its settings from the runtime environment. The main ones (full list in [`docs/CONDENSE.md`](docs/CONDENSE.md)):
+
+| Variable | Used by | Meaning |
+|---|---|---|
+| `MODE` | every role | `generator`, `inject`, `correct`, `naive`, `relay` or `web` |
+| `KAFKA_BOOTSTRAP_SERVERS` | Kafka roles | Broker list; empty means read stdin and write stdout |
+| `KAFKA_SECURITY_PROTOCOL`, `KAFKA_SASL_MECHANISM` | Kafka roles | As the cluster requires |
+| `KAFKA_SASL_USERNAME`, `KAFKA_SASL_PASSWORD` | Kafka roles | The team's Kafka user |
+| `KAFKA_TOPIC_PREFIX` | Kafka roles | Team prefix for topic and group names |
+| `KALIS_LIVE` | `generator` | `1` sends in real time, without end |
+| `KALIS_RELAY_URL`, `KALIS_INGEST_TOKEN` | `relay` | Dashboard address and ingest token |
+
+Credentials are runtime environment only and never live in this repository.
 
 ## Tests
 
@@ -101,6 +123,30 @@ The suite covers the starter kit adapter, the injector (same seed gives the same
 - The starter kit message shape in `config/kit-map.json` is still an assumption until real kit messages are read.
 - The disturbances are injected, not recorded from a real fleet. The injector and the ground truth are part of the repository so anyone can check them.
 - No public CI: tests run on the build host before each commit.
+
+## Challenges
+
+- The workspace has no Split utility and no HTTP output connector. We had planned around both. `correct` and `naive` now drop truth and labels themselves, and a small relay block carries results to the dashboard.
+- The Kafka user cannot create topics, and access rules only cover names with the team prefix. Topics are created once through the Kafka console, and every topic and consumer group name starts with `kalis_`.
+- The cluster uses SASL without TLS. We had planned for TLS, so the security protocol is a setting and not code.
+- The first geofence engine withdrew too many alerts, some after they were already final. A rule that waits for a late burst to settle brought that down to a handful, none after final.
+- Correct alerts cost time. Holding an alert until its data has settled makes it slower, so Kalis shows a provisional alert early and says when it becomes final.
+- A demo that has to stay up through judging. The first live generator stopped after its scenario ended; it now loops the routes without end and a watch on the host checks that fresh data keeps arriving.
+
+## Next steps
+
+1. Run Kalis on stored-and-forwarded records from real devices, through a Condense input connector.
+2. Improve the GPS jump filter, which sits next to every remaining false alert on seed 1.
+3. Tune the hold time per device type instead of one value for the fleet.
+4. Checkpoint state so a restart does not repeat decisions.
+5. Package the corrector as a transform any Condense fleet pipeline can put in front of its own alerting, with a field map per device family.
+
+## Reuse, licences and outside help
+
+- **Built in the window.** Everything in this repository was written during the build window, starting with commit `23fa85b`. Nothing from an earlier project is reused.
+- **Data.** Synthetic only. The ten truck routes were fetched once from the public OSRM demo server (OpenStreetMap data, ODbL) and are stored in `config/routes/`.
+- **Third-party code.** confluent-kafka (Apache-2.0), FastAPI (MIT), Uvicorn (BSD-3-Clause). For tests: pytest (MIT), Hypothesis (MPL-2.0), httpx (BSD-3-Clause). Fonts: Figtree and Geist Mono (SIL Open Font License 1.1).
+- **Outside help.** The organizers created the Condense workspace and provided the Kafka login. No one else wrote code or text for this project.
 
 ## AI disclosure
 

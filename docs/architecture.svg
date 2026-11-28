@@ -1,84 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="t d">
-  <title id="t">Kalis architecture</title>
-  <desc id="d">One image, one role per MODE. The generator writes kalis_gen; inject writes kalis_injected with disturbed records, truth and labels; correct and naive both read kalis_injected and write kalis_out and kalis_naive_out; relay posts both results and the truth side to the dashboard, which scores them against ground truth.</desc>
-  <style>
-    .bg{fill:#fffcf6}
-    .box{fill:#fffcf6;stroke:#181818;stroke-width:1.5}
-    .topic{fill:#ffdfd4;stroke:#181818;stroke-width:1}
-    .kalis{fill:#ff2f00;stroke:#181818;stroke-width:1.5}
-    .zone{fill:none;stroke:#e3e1db;stroke-width:2;stroke-dasharray:6 6}
-    .h{font:600 18px Figtree,system-ui,sans-serif;fill:#181818}
-    .b{font:13.5px Figtree,system-ui,sans-serif;fill:#181818}
-    .w{font:600 18px Figtree,system-ui,sans-serif;fill:#fffcf6}
-    .wb{font:13.5px Figtree,system-ui,sans-serif;fill:#fffcf6}
-    .m{font:14px 'Geist Mono',ui-monospace,monospace;fill:#181818}
-    .z{font:13px 'Geist Mono',ui-monospace,monospace;fill:#6b6964}
-    .ln{stroke:#181818;stroke-width:1.5;fill:none;marker-end:url(#a)}
-  </style>
-  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#181818"/></marker></defs>
-  <rect class="bg" width="1200" height="560"/>
-  <rect class="zone" x="20" y="20" width="840" height="520" rx="14"/>
-  <text class="z" x="40" y="48">Condense sandbox Kafka (SASL), topics kalis_*  ·  one image, role set by MODE</text>
-  <rect class="zone" x="880" y="20" width="300" height="520" rx="14"/>
-  <text class="z" x="900" y="48">kalis.sasateguh.com</text>
-
-  <rect class="box" x="40" y="80" width="200" height="84" rx="10"/>
-  <text class="h" x="56" y="112">generator</text>
-  <text class="b" x="56" y="138">20 trucks, 1 Hz, stored</text>
-  <text class="b" x="56" y="156">Bengaluru routes</text>
-  <rect class="topic" x="60" y="200" width="160" height="36" rx="18"/>
-  <text class="m" x="96" y="223">kalis_gen</text>
-
-  <rect class="box" x="300" y="80" width="220" height="84" rx="10"/>
-  <text class="h" x="316" y="112">inject</text>
-  <text class="b" x="316" y="138">dead zones, late bursts,</text>
-  <text class="b" x="316" y="156">duplicates, jumps, clock skew</text>
-  <rect class="topic" x="320" y="200" width="180" height="36" rx="18"/>
-  <text class="m" x="338" y="223">kalis_injected</text>
-  <text class="z" x="304" y="258">record · truth · label</text>
-
-  <rect class="kalis" x="580" y="80" width="240" height="104" rx="10"/>
-  <text class="w" x="596" y="112">correct (Kalis)</text>
-  <text class="wb" x="596" y="138">dedupe, reorder by event time,</text>
-  <text class="wb" x="596" y="156">drop jumps, silence, skew;</text>
-  <text class="wb" x="596" y="174">provisional → final | retract</text>
-  <rect class="topic" x="620" y="210" width="160" height="36" rx="18"/>
-  <text class="m" x="662" y="233">kalis_out</text>
-
-  <rect class="box" x="580" y="300" width="240" height="84" rx="10"/>
-  <text class="h" x="596" y="332">naive</text>
-  <text class="b" x="596" y="358">same code, corrections off:</text>
-  <text class="b" x="596" y="376">believes arrival order</text>
-  <rect class="topic" x="620" y="410" width="160" height="36" rx="18"/>
-  <text class="m" x="636" y="433">kalis_naive_out</text>
-
-  <rect class="box" x="300" y="410" width="220" height="84" rx="10"/>
-  <text class="h" x="316" y="442">relay</text>
-  <text class="b" x="316" y="468">batches to HTTPS ingest</text>
-  <text class="b" x="316" y="486">(no HTTP output in Condense)</text>
-
-  <rect class="box" x="900" y="80" width="260" height="196" rx="10"/>
-  <text class="h" x="916" y="112">dashboard, MODE=web</text>
-  <text class="b" x="916" y="140">map, Naive | Kalis panels,</text>
-  <text class="b" x="916" y="160">alert feed, per-device plot</text>
-  <text class="b" x="916" y="190">scored against truth:</text>
-  <text class="b" x="916" y="210">false and missed alerts,</text>
-  <text class="b" x="916" y="230">time error, duplicates</text>
-  <text class="z" x="916" y="260">POST /ingest/&lt;token&gt;/…</text>
-  <rect class="box" x="900" y="330" width="260" height="84" rx="10"/>
-  <text class="h" x="916" y="362">tools/measure.py</text>
-  <text class="b" x="916" y="388">offline, seeds 1–5, no Kafka</text>
-  <text class="b" x="916" y="406">→ docs/MEASURED.md</text>
-
-  <path class="ln" d="M140 164V196"/>
-  <path class="ln" d="M220 218H260V122H296"/>
-  <path class="ln" d="M410 164V196"/>
-  <path class="ln" d="M500 218H540V132H576"/>
-  <path class="ln" d="M540 218V342H576"/>
-  <path class="ln" d="M700 184V206"/>
-  <path class="ln" d="M700 384V406"/>
-  <path class="ln" d="M620 228H560V470H524"/>
-  <path class="ln" d="M620 428H580V452H524"/>
-  <path class="ln" d="M410 236V406"/>
-  <path class="ln" d="M520 494H860V200H896"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 522" width="1200" height="522" role="img" aria-labelledby="t d">
+<title id="t">Kalis on Condense</title>
+<desc id="d">Kafka topics kalis_gen, kalis_injected, kalis_out, kalis_naive_out on the Condense sandbox cluster. Five blocks from one image run on our host until the Condense install: generator to kalis_gen; kalis_gen to inject; inject to kalis_injected; kalis_injected to correct; correct to kalis_out; kalis_injected to naive; naive to kalis_naive_out; kalis_out to relay; kalis_naive_out to relay; kalis_injected to relay (truth side); relay to dashboard. A Condense Data Simulator fills kalis_raw, which Kalis does not read.</desc>
+<style>.bg{fill:#fffcf6} .zone{fill:#f3efe6;stroke:#e3e1db;stroke-width:1.5} .cz{fill:none;stroke:#ff2f00;stroke-width:1.5} .box{fill:#fffcf6;stroke:#181818;stroke-width:1.5} .kalis{fill:#ff2f00;stroke:#181818;stroke-width:1.5} .topic{fill:#ffdfd4;stroke:#ff2f00;stroke-width:1.2} .ghost{fill:none;stroke:#57554f;stroke-dasharray:5 4} .z{font:600 15px Figtree,system-ui,sans-serif;fill:#181818} .h{font:600 15px 'Geist Mono',ui-monospace,monospace;fill:#181818} .hw{font:600 15px 'Geist Mono',ui-monospace,monospace;fill:#fffcf6} .b{font:12px Figtree,system-ui,sans-serif;fill:#57554f} .bw{font:12px Figtree,system-ui,sans-serif;fill:#fffcf6} .m{font:12.5px 'Geist Mono',ui-monospace,monospace;fill:#181818} .s{font:12px Figtree,system-ui,sans-serif;fill:#57554f} .ln{stroke:#181818;stroke-width:1.4;fill:none;marker-end:url(#a)} .lg{stroke:#57554f;stroke-width:1.2;fill:none;stroke-dasharray:4 4;marker-end:url(#a)}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#181818"/></marker></defs>
+<rect class="bg" width="1200" height="522"/>
+<rect class="zone" x="20" y="84" width="1160" height="312" rx="14"/>
+<text class="z" x="38" y="112" text-anchor="start">Our host · the same five blocks, until the Condense install</text>
+<rect class="topic" x="20" y="28" width="44" height="22" rx="11"/>
+<text class="s" x="76" y="44" text-anchor="start">Condense · Kafka on the sandbox cluster</text>
+<rect class="ghost" x="820" y="26" width="120" height="26" rx="6"/>
+<text class="b" x="880" y="44" text-anchor="middle">Data Simulator</text>
+<path class="lg" d="M940 39H970"/>
+<rect class="topic" x="972" y="26" width="96" height="26" rx="13"/>
+<text class="m" x="1020" y="44" text-anchor="middle">kalis_raw</text>
+<text class="s" x="1180" y="72" text-anchor="end">random positions, not read by Kalis</text>
+<path class="ln" d="M191 238H219"/>
+<path class="ln" d="M341 238H369"/>
+<path class="ln" d="M511 238H539"/>
+<path class="ln" d="M661 238H667V160H689"/>
+<path class="ln" d="M831 160H859"/>
+<path class="ln" d="M661 238H667V316H689"/>
+<path class="ln" d="M831 316H859"/>
+<path class="ln" d="M981 160H987V238H1009"/>
+<path class="ln" d="M981 316H987V238H1009"/>
+<path class="ln" d="M600 254V372H1046V267.0"/>
+<text class="s" x="823" y="364" text-anchor="middle">truth side</text>
+<rect class="box" x="49" y="209" width="142" height="58" rx="10"/>
+<text class="h" x="120" y="234" text-anchor="middle">generator</text>
+<text class="b" x="120" y="254" text-anchor="middle">20 simulated trucks</text>
+<rect class="box" x="369" y="209" width="142" height="58" rx="10"/>
+<text class="h" x="440" y="234" text-anchor="middle">inject</text>
+<text class="b" x="440" y="254" text-anchor="middle">adds the disturbances</text>
+<rect class="kalis" x="689" y="131" width="142" height="58" rx="10"/>
+<text class="hw" x="760" y="156" text-anchor="middle">correct</text>
+<text class="bw" x="760" y="176" text-anchor="middle">restores event time</text>
+<rect class="box" x="689" y="287" width="142" height="58" rx="10"/>
+<text class="h" x="760" y="312" text-anchor="middle">naive</text>
+<text class="b" x="760" y="332" text-anchor="middle">corrections off</text>
+<rect class="box" x="1009" y="209" width="142" height="58" rx="10"/>
+<text class="h" x="1080" y="234" text-anchor="middle">relay</text>
+<text class="b" x="1080" y="254" text-anchor="middle">sends to dashboard</text>
+<rect class="topic" x="219" y="222" width="122" height="32" rx="16"/>
+<text class="m" x="280" y="242" text-anchor="middle">kalis_gen</text>
+<rect class="topic" x="539" y="222" width="122" height="32" rx="16"/>
+<text class="m" x="600" y="242" text-anchor="middle">kalis_injected</text>
+<rect class="topic" x="859" y="144" width="122" height="32" rx="16"/>
+<text class="m" x="920" y="164" text-anchor="middle">kalis_out</text>
+<rect class="topic" x="859" y="300" width="122" height="32" rx="16"/>
+<text class="m" x="920" y="320" text-anchor="middle">kalis_naive_out</text>
+<rect class="zone" x="20" y="414" width="1160" height="88" rx="14"/>
+<text class="z" x="38" y="444" text-anchor="start">Our host · the dashboard</text>
+<path class="ln" d="M1080 267.0V428"/>
+<rect class="box" x="694" y="428" width="470" height="62" rx="10"/>
+<text class="h" x="710" y="454" text-anchor="start">Dashboard · MODE=web</text>
+<text class="b" x="710" y="476" text-anchor="start">kalis.sasateguh.com · scores Naive and Kalis against the truth side</text>
 </svg>
