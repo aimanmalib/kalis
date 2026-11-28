@@ -53,10 +53,13 @@
     for (const d of plan.routes) el("path", { d, class: "road" }, roads);
     const sites = el("g", {}, svg);
     const shapes = plan.sites.map((s) => el("path", { d: s.d, class: `site site-${s.class}` }, sites).getBBox());
+    // Site names sit in their own layer painted after the trucks, so a truck stopped at a site never covers its name.
+    const vehicles = el("g", { class: "vehicles" }, svg);
+    const names = el("g", { class: "site-names", "aria-hidden": "true" }, svg);
     const taken = [];
     plan.sites.forEach((s, i) => {
       if (s.class === "restricted") return;
-      const label = el("text", { class: "site-name", "data-label": "site" }, sites);
+      const label = el("text", { class: "site-name", "data-label": "site" }, names);
       label.textContent = s.name;
       // First spot (right, left, above, below) that stays on the sheet and clear of other sites and labels.
       const spots = [[s.cx + 14, s.cy + 5, "start"], [s.cx - 14, s.cy + 5, "end"], [s.cx, s.cy - 14, "middle"], [s.cx, s.cy + 24, "middle"]];
@@ -69,7 +72,7 @@
       }
       taken.push(box);
     });
-    return el("g", { class: "vehicles" }, svg);
+    return vehicles;
   }
 
   // ---- live page ------------------------------------------------------------------------------------------------
@@ -131,7 +134,7 @@
     const more = $("[data-more]");
     let filter = "all";
     let expanded = false;
-    function plan_feed_visible() { return (plan && plan.feed_visible) || 12; }
+    function plan_feed_visible() { return (plan && plan.feed_visible) || 1; }
     function applyFeed() {
       const items = [...feed.children];
       const match = items.filter((li) => filter === "all" || li.dataset.s === filter);

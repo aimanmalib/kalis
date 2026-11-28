@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -149,5 +150,14 @@ def test_feed_filter_and_short_language_link_render(client, lang):
     msgs = config.messages(lang)
     body = client.get(f"/?lang={lang}").text
     assert body.count('role="radio"') == 3
-    for key in ("live.filter_all", "live.filter_kalis", "live.filter_naive", "lang.short"):
+    for key in ("live.filter_all", "live.filter_all_short", "live.filter_kalis", "live.filter_naive", "lang.short"):
         assert f">{msgs[key]}<" in body
+
+
+def test_site_names_paint_after_truck_layer():
+    # A truck stopped at a site must not cover the site's name: the names layer is appended after the vehicles layer.
+    src = (Path(__file__).resolve().parent.parent / "static" / "app.js").read_text(encoding="utf-8")
+    base = src[src.index("function drawBase"):src.index("// ---- live page")]
+    assert 'class: "vehicles"' in base and 'class: "site-names"' in base
+    assert base.index('class: "vehicles"') < base.index('class: "site-names"')
+    assert '"site-name", "data-label": "site" }, names)' in base

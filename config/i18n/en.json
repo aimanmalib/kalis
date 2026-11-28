@@ -96,6 +96,7 @@
   "panel.naive_short": "Naive",
   "live.filter": "Show alerts from",
   "live.filter_all": "Both pipelines",
+  "live.filter_all_short": "Both",
   "live.filter_kalis": "Kalis only",
   "live.filter_naive": "Naive only",
   "live.feed_more": "Show {n} more",
