@@ -46,8 +46,9 @@ def test_share_card_meta_is_absolute_and_assets_are_versioned(tmp_path):
     web = config.load_json("web.json")
     body = TestClient(create_app(token="t" * 32, state_dir=tmp_path)).get("/").text
     image = re.search(r'property="og:image" content="([^"]+)"', body).group(1)
-    assert image == web["public_url"].rstrip("/") + web["share_image"] and image.startswith("https://")
     png = ROOT / "static" / web["share_image"].removeprefix("/static/")
+    card = hashlib.sha256(png.read_bytes()).hexdigest()[:10]
+    assert image == f"{web['public_url'].rstrip('/')}{web['share_image']}?v={card}" and image.startswith("https://")
     assert png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n" and png.stat().st_size <= 300 * 1024
     digest = hashlib.sha256(b"".join((ROOT / "static" / n).read_bytes() for n in web["asset_files"])).hexdigest()[:10]
     assert f"/static/app.css?v={digest}" in body and f"/static/app.js?v={digest}" in body

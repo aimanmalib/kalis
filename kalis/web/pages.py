@@ -26,14 +26,16 @@ def _template(name: str) -> str:
 def site_values() -> dict[str, str]:
     """Public base URL, share image and a short content hash of the static assets (`?v=`), from `config/web.json`.
 
-    The CDN in front keeps .css/.js for hours whatever the origin says, so every asset link carries the hash.
+    The CDN in front keeps .css/.js/.png for hours whatever the origin says, so every asset link carries the hash, and
+    the share image carries a hash of its own bytes (link previews must not show a replaced card).
     """
     web = config.load_json("web.json")
     digest = hashlib.sha256()
     for name in web["asset_files"]:
         digest.update((STATIC_DIR / name).read_bytes())
     base = web["public_url"].rstrip("/")
-    return {"site.url": base, "site.image": base + web["share_image"], "asset.v": digest.hexdigest()[:10]}
+    card = hashlib.sha256((STATIC_DIR / web["share_image"].removeprefix("/static/")).read_bytes()).hexdigest()[:10]
+    return {"site.url": base, "site.image": f"{base}{web['share_image']}?v={card}", "asset.v": digest.hexdigest()[:10]}
 
 
 def pick_lang(query: str | None, accept: str | None) -> str:
