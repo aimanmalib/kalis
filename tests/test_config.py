@@ -8,7 +8,7 @@ from kalis import modes
 from kalis.modes import MODES
 from kalis.schema import envelope
 
-# PRD appendix A, frozen here so a drift in config/kalis.json is a visible decision.
+# Design thresholds, frozen here so a drift in config/kalis.json is a visible decision.
 APPENDIX_A = {
     "allowed_lateness_s": 15, "history_min": 30, "finality_s": 120, "silence_s": 60, "max_speed_kmh": 180,
     "jump_max_records": 3, "dedupe_lru": 4096, "skew_threshold_s": 30, "skew_min_records": 20,

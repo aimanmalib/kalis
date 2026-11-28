@@ -1,15 +1,36 @@
 {
-  "_doc": "Maps one starter-kit message to the Kalis canonical record. Paths are dot-separated (list index allowed: a.0.b). The real kit format has not arrived yet; these paths are an assumed shape and are replaced once 5 to 10 sample messages are read.",
-  "assumed": true,
+  "_doc": "Maps one starter-kit message to the Kalis canonical record. Paths are dot-separated (list index allowed: a.0.b). Shape read from 10 messages of the Condense data simulator topic (tests/fixtures/kit-samples.jsonl, tools/kit_sample.py): vehicleId, timestamp in epoch seconds, location.lat/lon, speed, ignition as the words on/off. The kit sends no heading and no sequence number, so those canonical fields stay empty. Other kit fields (engineTemp, fuelLevel, rpm, tirePressure) are not used.",
+  "assumed": false,
   "fields": {
-    "device_id": {"path": "deviceId"},
-    "ts_event": {"path": "timestamp", "unit": "ms"},
-    "lat": {"path": "location.lat"},
-    "lon": {"path": "location.lon"},
-    "speed_kmh": {"path": "speed", "scale": 1.0},
-    "heading": {"path": "heading"},
-    "seq": {"path": "seq"},
-    "ignition": {"path": "ignition"}
+    "device_id": {
+      "path": "vehicleId"
+    },
+    "ts_event": {
+      "path": "timestamp",
+      "unit": "s"
+    },
+    "lat": {
+      "path": "location.lat"
+    },
+    "lon": {
+      "path": "location.lon"
+    },
+    "speed_kmh": {
+      "path": "speed",
+      "scale": 1.0
+    },
+    "ignition": {
+      "path": "ignition",
+      "true": [
+        "on"
+      ],
+      "false": [
+        "off"
+      ]
+    }
   },
-  "ts_valid_range_ms": [946684800000, 4102444800000]
+  "ts_valid_range_ms": [
+    946684800000,
+    4102444800000
+  ]
 }

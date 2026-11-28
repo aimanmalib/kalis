@@ -1,5 +1,5 @@
 {
-  "_doc": "Correction engine thresholds (PRD appendix A) plus Kafka naming. Change values here; code only reads them.",
+  "_doc": "Correction engine thresholds plus Kafka naming. Change values here; code only reads them.",
   "allowed_lateness_s": 15,
   "history_min": 30,
   "finality_s": 120,
@@ -24,7 +24,7 @@
   "match_tolerance_s": 30,
   "health_every_s": 10,
   "targets": {
-    "_doc": "PRD 2.2 targets for Kalis (final), used by tools/measure.py to mark pass or miss. Reported, never tuned for.",
+    "_doc": "Targets for Kalis (final), used by tools/measure.py to mark pass or miss. Reported, never tuned for.",
     "fp_per_100": 1,
     "fn_per_100": 1,
     "median_err_s": 2,
@@ -123,7 +123,7 @@
     }
   },
   "live": {
-    "_doc": "Live run over Kafka (Jalan A, ADR 0011), used only when KALIS_LIVE=1: the generator starts at the current minute instead of scenario start_utc, waits start_delay_s so consumers that start at the newest offset are listening, then sends records at pace_x times real time (1 = real time).",
+    "_doc": "Live run over Kafka (ADR 0011), used only when KALIS_LIVE=1: the generator starts at the current minute instead of scenario start_utc, waits start_delay_s so consumers that start at the newest offset are listening, then sends records at pace_x times real time (1 = real time).",
     "pace_x": 1.0,
     "start_delay_s": 30
   }

@@ -1,4 +1,4 @@
-"""Live run over Kafka (Jalan A, ADR 0011): the backup generator's records moved to the current minute and sent in real time.
+"""Live run over Kafka (ADR 0011): the backup generator's records moved to the current minute and sent in real time.
 
 Offline runs and tests keep the scenario's fixed start (byte-for-byte deterministic). A live run (`KALIS_LIVE=1`) shifts every
 `ts_event` by the same amount so the first record lands on the current minute, waits `start_delay_s` so consumers that start at

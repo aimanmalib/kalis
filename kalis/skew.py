@@ -1,4 +1,4 @@
-"""Clock skew estimate per device (PRD 4.4, ADR 0005).
+"""Clock skew estimate per device (ADR 0005).
 
 A record is *stable* when, against the record that arrived `skew_stable_span` arrivals earlier on the same device, the time
 between arrivals and the time between event stamps differ by less than `skew_stable_s` (a backlog burst arrives all at once,

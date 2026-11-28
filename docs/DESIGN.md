@@ -2,7 +2,7 @@
 
 Read before touching `static/`. Direction set in the dashboard slice; the owner reviews screenshots.
 
-## Context (assumed from the PRD, not from an interview)
+## Context (assumed from the product brief, not from an interview)
 
 - Who: hackathon judges and fleet operations people, on a laptop during judging and on a phone from the submission link.
 - Job: see, in seconds, that the same GPS data gives two different sets of alerts, and that Kalis's set matches ground truth.

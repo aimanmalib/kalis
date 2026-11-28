@@ -1,4 +1,4 @@
-"""Corrector (MODE=correct, PRD 4.4 and 4.12): invariants, the truth/label ban, and each repair on its own."""
+"""Corrector (MODE=correct): invariants, the truth/label ban, and each repair on its own."""
 
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ def _short_injected(seed: int = 1) -> list[dict]:
     return list(inject(generate(seed, sc, routes), seed, sc, pick_dead_zones(seed, sc, routes)))
 
 
-# ---- the ban: truth and label never reach the corrected stream (PRD 4.4) ----
+# ---- the ban: truth and label never reach the corrected stream ----
 
 def test_output_is_identical_with_or_without_truth_and_labels():
     mixed = _short_injected()
@@ -88,7 +88,7 @@ def test_truth_and_label_payloads_are_not_even_read():
     assert _run(poisoned) == []
 
 
-# ---- invariants over random arrival orders (PRD 4.12) ----
+# ---- invariants over random arrival orders ----
 
 @settings(max_examples=60, deadline=None)
 @given(n=st.integers(5, 80), data=st.data())

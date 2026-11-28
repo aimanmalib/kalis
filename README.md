@@ -120,7 +120,7 @@ The suite covers the starter kit adapter, the injector (same seed gives the same
 - Three targets are missed (false alerts, trip distance, false exits while silent). On seed 1 every remaining false alert is next to a GPS jump; the jump filter is the next thing to improve, with its own regression test and a fresh measurement.
 - A final alert waits for late data, about two minutes by default (`finality_s` in `config/kalis.json`). Provisional alerts are there for people who cannot wait.
 - Each role keeps its state in memory. After a restart it starts clean from the committed Kafka offset, so decisions near the restart can repeat.
-- The starter kit message shape in `config/kit-map.json` is still an assumption until real kit messages are read.
+- `config/kit-map.json` follows the starter kit's real message shape (read from ten messages of the Condense data simulator). That simulator puts vehicles at random points around the world, so the demo runs on Kalis's own route generator instead.
 - The disturbances are injected, not recorded from a real fleet. The injector and the ground truth are part of the repository so anyone can check them.
 - No public CI: tests run on the build host before each commit.
 

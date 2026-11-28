@@ -1,4 +1,4 @@
-"""Injector and backup generator (PRD 4.3, plan P1a): determinism, rates, and the shape of what comes out."""
+"""Injector and backup generator (plan P1a): determinism, rates, and the shape of what comes out."""
 
 from __future__ import annotations
 
@@ -133,10 +133,11 @@ def test_seed_one_rates_within_twenty_percent_of_the_scenario():
 def test_bad_input_lines_become_quarantine_and_kit_shape_is_mapped():
     kit_map = config.load_json("kit-map.json")
     lines = ["not json", '{"device_id":"truck-01","ts_event":1795833000000,"lat":13.0,"lon":77.5}',
-             '{"deviceId":"truck-02","timestamp":1795833000000,"location":{"lat":13.0,"lon":77.6}}', ""]
+             '{"vehicleId":"20101093","timestamp":1795833000,"location":{"lat":13.0,"lon":77.6},"ignition":"on"}', ""]
     got = list(stream.decode(lines, kit_map))
     assert got[0]["kind"] == "quarantine" and got[0]["payload"]["reason"] == "not_json"
-    assert got[1]["device_id"] == "truck-01" and got[2]["device_id"] == "truck-02"
+    assert got[1]["device_id"] == "truck-01" and got[2]["device_id"] == "20101093"
+    assert got[2]["ts_event"] == 1795833000000 and got[2]["ignition"] is True
     assert len(got) == 3
 
 

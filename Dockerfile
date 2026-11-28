@@ -1,4 +1,4 @@
-# One image, five roles: MODE=generator|inject|correct|naive|web (PRD 4.8). Built once; Condense runs it three times.
+# One image, five roles: MODE=generator|inject|correct|naive|web. Built once; Condense runs it three times.
 # Kafka settings and secrets are runtime environment only (docs/CONDENSE.md); nothing secret is copied in.
 # The build needs no package index: every runtime wheel is in deploy/vendor, pinned with sha256 in
 # deploy/requirements.txt (exported from uv.lock by tools/vendor_wheels.py). See docs/decisions/0016-offline-image-build.md.

@@ -1,4 +1,4 @@
-# Live run over the Condense sandbox Kafka cluster (Jalan A, PRD 4.9, ADR 0011): the same image as the dashboard, one
+# Live run over the Condense sandbox Kafka cluster (ADR 0011): the same image as the dashboard, one
 # container per role. generator -> kalis_gen -> inject -> kalis_injected -> correct -> kalis_out
 #                                                                      \-> naive   -> kalis_naive_out
 # relay reads kalis_out, kalis_naive_out and the truth side of kalis_injected and posts them to the dashboard.

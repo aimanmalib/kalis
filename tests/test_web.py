@@ -1,4 +1,4 @@
-"""MODE=web: ingest API rules (PRD 4.10), page rendering in both languages, live state and the snapshot."""
+"""MODE=web: ingest API rules, page rendering in both languages, live state and the snapshot."""
 
 from __future__ import annotations
 

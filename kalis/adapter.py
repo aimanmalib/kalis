@@ -1,4 +1,6 @@
-"""Starter-kit message -> canonical record, driven by `config/kit-map.json` (PRD 4.2).
+"""Starter-kit message -> canonical record, driven by `config/kit-map.json`.
+
+A boolean field may be sent as a word: the field's `true` / `false` lists in the map (lower case) say which words count.
 
 A message that lacks a usable device id, event time or position is not dropped silently: it becomes a
 quarantine result with a reason code, which the correct mode later emits as `kind=quarantine`.
@@ -91,11 +93,19 @@ def _position(lat: Any, lon: Any) -> tuple[float, float]:
     return la, lo
 
 
-def _optional(value: Any, kind: str, scale: float = 1.0) -> Any:
+def _optional(value: Any, kind: str, scale: float = 1.0, spec: dict[str, Any] | None = None) -> Any:
     if value is _MISSING or value is None:
         return None
     if kind == "bool":
-        return value if isinstance(value, bool) else None
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str) and spec:
+            word = value.strip().lower()
+            if word in spec.get("true", []):
+                return True
+            if word in spec.get("false", []):
+                return False
+        return None
     if kind == "int":
         num = _number(value)
         return int(num) if num is not None and num == int(num) else None
@@ -129,7 +139,7 @@ def adapt(message: bytes | str | dict[str, Any], kit_map: dict[str, Any]) -> Ada
         "speed_kmh": _optional(pick.get("speed_kmh", _MISSING), "float", fields.get("speed_kmh", {}).get("scale", 1.0)),
         "heading": _optional(pick.get("heading", _MISSING), "float"),
         "seq": _optional(pick.get("seq", _MISSING), "int"),
-        "ignition": _optional(pick.get("ignition", _MISSING), "bool"),
+        "ignition": _optional(pick.get("ignition", _MISSING), "bool", spec=fields.get("ignition")),
     }
     return Adapted(record={k: record[k] for k in CANONICAL_FIELDS})
 

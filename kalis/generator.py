@@ -1,7 +1,7 @@
-"""Backup clean GPS stream (MODE=generator, PRD 4.3): trucks loop stored Bengaluru routes at 1 Hz.
+"""Backup clean GPS stream (MODE=generator): trucks loop stored Bengaluru routes at 1 Hz.
 
 Used only while the starter kit has no continuous GPS feed. Deterministic for a given seed: the same seed gives the
-same records, byte for byte. Records are canonical (PRD 4.2) and come out in event-time order.
+same records, byte for byte. Records are canonical and come out in event-time order.
 """
 
 from __future__ import annotations

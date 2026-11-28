@@ -1,4 +1,4 @@
-"""Trip engine (PRD 4.5) and clock skew correction (PRD 4.4), alone and through the Kalis pipeline. ADR 0005."""
+"""Trip engine and clock skew correction, alone and through the Kalis pipeline. ADR 0005."""
 
 from __future__ import annotations
 

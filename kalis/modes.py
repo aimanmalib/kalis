@@ -1,4 +1,4 @@
-"""MODE -> entry point. One image, one entry (`python -m kalis`), five roles (PRD 4.8) plus the relay to the dashboard (ADR 0011)."""
+"""MODE -> entry point. One image, one entry (`python -m kalis`), five roles plus the relay to the dashboard (ADR 0011)."""
 
 from __future__ import annotations
 

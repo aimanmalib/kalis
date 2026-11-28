@@ -1,4 +1,4 @@
-"""FastAPI app for MODE=web (PRD 4.10): ingest, live state, SSE and the four pages. ADR 0009."""
+"""FastAPI app for MODE=web: ingest, live state, SSE and the four pages. ADR 0009."""
 
 from __future__ import annotations
 

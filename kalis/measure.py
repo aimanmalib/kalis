@@ -1,4 +1,4 @@
-"""The measurer (PRD 2.2, 4.7): naive and Kalis outputs scored against ground truth. ADR 0006.
+"""The measurer: naive and Kalis outputs scored against ground truth. ADR 0006.
 
 Reference = the same geofence and trip engines run over the `kind=truth` records in event-time order. A geofence event
 matches a reference event with the same device, site and type within `match_tolerance_s`; pairs are taken one to one,
@@ -120,7 +120,7 @@ def _in_spans(spans: list[tuple[int, int]], ts: int) -> bool:
 
 def score(cfg: dict[str, Any], ref_envs: list[dict[str, Any]], out_envs: list[dict[str, Any]],
           labels: list[dict[str, Any]], since_ms: int | None = None, until_ms: int | None = None) -> dict[str, Any]:
-    """Raw counts and samples for one pipeline over one run; `summarise` turns them into the PRD 2.2 numbers.
+    """Raw counts and samples for one pipeline over one run; `summarise` turns them into the reported numbers.
 
     A finished run passes neither bound. A run still going (the live dashboard, ADR 0020) passes `since_ms`, the start
     of its rolling window: alerts within one match tolerance of that edge may have lost their partner to the window and
@@ -209,7 +209,7 @@ def run_seed(seed: int, scenario: dict[str, Any], cfg: dict[str, Any], sites_geo
     for name, pipe in (("naive", NaivePipeline(cfg, canonical, sites_geojson)),
                        ("kalis", KalisPipeline(cfg, canonical, sites_geojson))):
         out: list[dict[str, Any]] = []
-        for env in records:  # the Split utility routes only kind=record to the pipelines (PRD 4.8)
+        for env in records:  # the Split utility routes only kind=record to the pipelines
             out.extend(pipe.feed(env))
         out.extend(pipe.flush())
         result[name] = score(cfg, ref, out, labels_p)

@@ -17,7 +17,7 @@ from kalis.schema import ENVELOPE_VERSION, KINDS, PIPELINES
 
 TOKEN_ENV = "KALIS_INGEST_TOKEN"
 TOKEN_FILE_ENV = "KALIS_INGEST_TOKEN_FILE"
-# Which envelope kinds each ingest stream may carry (PRD 4.8: truth carries the Split's secondary branch).
+# Which envelope kinds each ingest stream may carry (truth carries the Split's secondary branch).
 STREAM_KINDS = {
     "kalis": {"record", "event", "trip", "health", "quarantine"},
     "naive": {"record", "event", "trip", "health", "quarantine"},
@@ -63,7 +63,7 @@ def parse_body(raw: bytes, max_items: int) -> list[Any]:
 
 
 def check_envelope(env: Any, stream: str) -> dict[str, Any]:
-    """Validate one envelope against PRD 4.8; raise 422 with the first problem found."""
+    """Validate one envelope against the envelope schema; raise 422 with the first problem found."""
     if not isinstance(env, dict):
         raise IngestError(422, "envelope is not an object")
     if env.get("v") != ENVELOPE_VERSION:

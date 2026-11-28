@@ -1,4 +1,4 @@
-"""Geofence engine by event time (PRD 4.5): votes, ENTER/EXIT, finality, retract on late data, silence, naive mode."""
+"""Geofence engine by event time: votes, ENTER/EXIT, finality, retract on late data, silence, naive mode."""
 
 from __future__ import annotations
 

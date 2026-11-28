@@ -1,4 +1,4 @@
-"""Canonical record and the message envelope shared by every Kalis mode (PRD 4.2 and 4.8)."""
+"""Canonical record and the message envelope shared by every Kalis mode."""
 
 from __future__ import annotations
 

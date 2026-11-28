@@ -1,4 +1,4 @@
-"""Trip engine by event time (PRD 4.5, ADR 0005): trip start, end and distance, provisional -> final, or retracted.
+"""Trip engine by event time (ADR 0005): trip start, end and distance, provisional -> final, or retracted.
 
 A trip starts at the first point of a run above `trip_start_kmh` that lasts `trip_start_s`, and ends at the first point of a
 stop (at or below `trip_start_kmh`) that lasts `trip_end_s`. Distance is the haversine sum over the trip's points from start

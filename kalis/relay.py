@@ -1,7 +1,7 @@
 """MODE=relay (ADR 0011): Kafka topics -> the dashboard's `POST /ingest/<token>/<stream>`.
 
 The Condense workspace has no HTTPS output connector, so this role carries `out`, `naive_out` and the truth side of `injected`
-to the dashboard. The same image runs it on the host (Jalan A) or as a custom connector in Condense (Jalan B). Topic -> stream
+to the dashboard. The same image runs it on the host or as a custom connector in Condense. Topic -> stream
 and the kinds that pass come from `config/kalis.json` `kafka.relay`; the dashboard URL and ingest token from the runtime
 environment only (`KALIS_RELAY_URL`, `KALIS_INGEST_TOKEN`), never printed.
 """

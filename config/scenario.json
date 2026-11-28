@@ -1,5 +1,5 @@
 {
-  "_doc": "Disturbance scenario S1 (PRD appendix B). Fixed seeds; never tuned to make targets pass.",
+  "_doc": "Disturbance scenario S1. Fixed seeds; never tuned to make targets pass.",
   "seeds": [
     1,
     2,
@@ -55,7 +55,7 @@
   "_doc_drift_max_s": "Drift stops growing at this many seconds (0.5 s/min reaches it at minute 120, the end of an offline run). A live run never ends (ADR 0018).",
   "jitter_s": 3,
   "generator": {
-    "_doc": "Backup generator (PRD 4.3), used only while the starter kit has no continuous GPS feed. Vehicles loop the routes in config/routes/ at OSRM speeds times a per-vehicle pace, stopping at each site.",
+    "_doc": "Backup generator, used only while the starter kit has no continuous GPS feed. Vehicles loop the routes in config/routes/ at OSRM speeds times a per-vehicle pace, stopping at each site.",
     "start_utc": "2026-11-28T02:30:00Z",
     "device_id_format": "truck-{n:02d}",
     "pace_factor": [

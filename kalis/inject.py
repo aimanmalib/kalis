@@ -1,7 +1,7 @@
-"""Disturbance injector (MODE=inject, PRD 4.3): turn a clean GPS stream into the stream a real fleet sends.
+"""Disturbance injector (MODE=inject): turn a clean GPS stream into the stream a real fleet sends.
 
 Input: clean records in event-time order (canonical, or kit messages mapped by `config/kit-map.json`).
-Output: envelopes (PRD 4.8)
+Output: envelopes
   - `kind=truth`  the clean record, at once, in event-time order (ground truth for the measurer);
   - `kind=record` the disturbed record, in simulated arrival order (`ts_emit` = arrival ms);
   - `kind=label`  what was done to that record, next to it (for the measurer only; the corrector never reads it).

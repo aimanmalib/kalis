@@ -1,4 +1,4 @@
-"""Event-time decision ledger shared by the geofence and trip engines (PRD 4.5, ADR 0004, ADR 0005).
+"""Event-time decision ledger shared by the geofence and trip engines (ADR 0004, ADR 0005).
 
 A subclass supplies a per-point state machine: `_blank()` (state before any point), `_prepare(rec)` (the point's input, or
 None to skip it), `_step(state, item, ts)` -> (new state, fired decisions) and `_payload(ev)` (the envelope payload).

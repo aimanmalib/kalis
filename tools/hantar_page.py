@@ -1,4 +1,4 @@
-"""Owner's submission page (PRD 8.9, ADR 0015) -> `~/portal/uploads/kalis-HANTAR.html`.
+"""Owner's submission page (ADR 0015) -> `~/portal/uploads/kalis-HANTAR.html`.
 
 Run: `uv run --frozen python tools/hantar_page.py` (add `--out <file>` to write elsewhere).
 Form text comes from `docs/hantar/HANTAR.md` (one `## ` section per form field), the field order and literal values from

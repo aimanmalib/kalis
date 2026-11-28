@@ -1,4 +1,4 @@
-"""Naive pipeline (PRD 4.6) and the measurer (PRD 2.2, 4.7): fixtures only, never the owner's scenario numbers."""
+"""Naive pipeline and the measurer: fixtures only, never the owner's scenario numbers."""
 
 from __future__ import annotations
 
@@ -153,3 +153,16 @@ def test_measure_tool_renders_every_pipeline_and_target(tmp_path: Path, monkeypa
     run = {"seed": 9, "truth": 300, "records": 300, "held": 0, "injected_dups": 0, "naive": raw, "kalis": raw}
     text = tool.render([run], {"fp_per_100": 1, "dup_leaked": 0}, [9])
     assert "| 9 | 300 | 0 | 0 |" in text and tool.COMMAND in text and "## Targets missed" in text
+
+
+def test_measured_md_names_the_current_config_hashes():
+    """docs/MEASURED.md prints a sha256 prefix per config file; a stale prefix means the file was not regenerated."""
+    import hashlib
+    import re
+
+    root = Path(__file__).resolve().parent.parent
+    text = (root / "docs" / "MEASURED.md").read_text(encoding="utf-8")
+    for name in ("scenario.json", "kalis.json"):
+        got = re.search(rf"`config/{re.escape(name)}` \(sha256 `([0-9a-f]+)…`\)", text)
+        assert got, name
+        assert hashlib.sha256((root / "config" / name).read_bytes()).hexdigest().startswith(got.group(1)), name

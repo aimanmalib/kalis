@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Live run over the Condense sandbox Kafka cluster (Jalan A, ADR 0011), on the image the dashboard runs (deploy/CURRENT_TAG).
+# Live run over the Condense sandbox Kafka cluster (ADR 0011), on the image the dashboard runs (deploy/CURRENT_TAG).
 #   deploy/live.sh start [seed]   stop any earlier run, start a new one (new run id, consumers at the newest offset)
 #   deploy/live.sh fleet [seed]   Path B (ADR 0012): only generator and relay on the host; inject, correct and naive run in Condense
 #   deploy/live.sh stop           stop and remove the live containers (the dashboard keeps what it received)

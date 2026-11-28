@@ -1,7 +1,7 @@
-"""Kalis corrector (MODE=correct, PRD 4.4): repair a disturbed GPS stream per device, by event time.
+"""Kalis corrector (MODE=correct): repair a disturbed GPS stream per device, by event time.
 
 Input: envelopes from the disturbed topic. Only `kind=record` is read; every other kind (including `truth` and `label`)
-is dropped before its payload is touched, so ground truth can never leak into the corrected stream (PRD 4.4, ADR 0003).
+is dropped before its payload is touched, so ground truth can never leak into the corrected stream (ADR 0003).
 
 Per device:
   - duplicates are dropped (LRU of `dedupe_lru` keys, expiring `dedupe_ttl_s` behind the device's newest event time);

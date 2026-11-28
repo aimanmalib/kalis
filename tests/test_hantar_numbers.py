@@ -1,4 +1,4 @@
-"""Every number in the public submission text (docs/hantar/HANTAR.md) comes from docs/MEASURED.md (CLAUDE.md rule)."""
+"""Every number in the public submission text (docs/hantar/HANTAR.md) comes from docs/MEASURED.md (project rule: public numbers come from MEASURED)."""
 import re
 from pathlib import Path
 

@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 from hypothesis import given, settings
@@ -86,11 +87,12 @@ def test_every_reason_has_ui_text():
         assert {f"quarantine.{r}" for r in reasons} <= set(text)
 
 
-def test_bundled_kit_map_reads_its_own_assumed_shape():
+def test_bundled_kit_map_reads_its_own_shape():
     kit_map = load_json("kit-map.json")
     msg = {}
     for name, spec in kit_map["fields"].items():
-        value = {"device_id": "d1", "ts_event": 1764300000000, "lat": 12.9, "lon": 77.6}.get(name)
+        ts = 1764300000000 // {"ms": 1, "s": 1000}[kit_map["fields"]["ts_event"].get("unit", "ms")]
+        value = {"device_id": "d1", "ts_event": ts, "lat": 12.9, "lon": 77.6}.get(name)
         if value is None:
             continue
         node = msg
@@ -122,3 +124,35 @@ def test_never_raises_and_always_decides(value):
     assert res.ok != (res.reason is not None)
     if res.ok:
         assert -90 <= res.record["lat"] <= 90 and -180 <= res.record["lon"] <= 180
+
+
+FIXTURE = Path(__file__).parent / "fixtures" / "kit-samples.jsonl"
+
+
+def test_kit_map_is_measured_not_assumed():
+    assert load_json("kit-map.json")["assumed"] is False
+
+
+def test_kit_map_reads_ten_real_simulator_messages():
+    lines = [line for line in FIXTURE.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(lines) == 10
+    kit_map = load_json("kit-map.json")
+    for line in lines:
+        raw = json.loads(line)
+        got = adapt(line, kit_map)
+        assert got.ok, got.reason
+        rec = got.record
+        assert rec["device_id"] == str(raw["vehicleId"])
+        assert rec["ts_event"] == raw["timestamp"] * 1000
+        assert (rec["lat"], rec["lon"]) == (raw["location"]["lat"], raw["location"]["lon"])
+        assert rec["speed_kmh"] == raw["speed"]
+        assert rec["ignition"] is {"on": True, "off": False}[raw["ignition"]]
+
+
+def test_ignition_words_come_from_the_map():
+    spec = {**KIT, "fields": {**KIT["fields"], "ignition": {"path": "ign", "true": ["on"], "false": ["off"]}}}
+    base = {k: v for k, v in GOOD.items() if k != "ign"}
+    assert adapt({**base, "ign": "ON"}, spec).record["ignition"] is True
+    assert adapt({**base, "ign": "off"}, spec).record["ignition"] is False
+    assert adapt({**base, "ign": "maybe"}, spec).record["ignition"] is None
+    assert adapt({**base, "ign": "on"}, KIT).record["ignition"] is None

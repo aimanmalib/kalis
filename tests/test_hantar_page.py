@@ -66,7 +66,7 @@ def test_joined_sources() -> None:
 
 
 def test_prd_headings_kept() -> None:
-    """PRD section 6 headings stay in the text file next to the form's own sections."""
+    """The project-brief headings stay in the text file next to the form's own sections."""
     texts = load_tool().sections((ROOT / config.load_json("hantar.json")["text_file"]).read_text(encoding="utf-8"))
     for heading in ("Tagline", "Summary", "Description", "How we used Condense", "Built with", "AI disclosure", "Links"):
         assert heading in texts, heading

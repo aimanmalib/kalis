@@ -1,4 +1,4 @@
-"""Record the live run (Jalan A over the Condense sandbox Kafka cluster) into the last section of `docs/MEASURED.md`.
+"""Record the live run (over the Condense sandbox Kafka cluster) into the last section of `docs/MEASURED.md`.
 
     uv run --frozen python tools/live_record.py --run 202611281248 --seed 1
 

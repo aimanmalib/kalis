@@ -1,4 +1,4 @@
-"""The Kalis pipeline in one process: corrector (PRD 4.4) feeding the geofence and trip engines (PRD 4.5).
+"""The Kalis pipeline in one process: corrector feeding the geofence and trip engines.
 
 `MODE=correct` runs this. Corrected records go to the engine as they leave the corrector (late ones re-run it); after each
 input, the devices it touched get a finality check against the corrector's watermark and silence.

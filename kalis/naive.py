@@ -1,4 +1,4 @@
-"""The naive pipeline (MODE=naive, PRD 4.6): the same geofence and trip engines with every correction switched off.
+"""The naive pipeline (MODE=naive): the same geofence and trip engines with every correction switched off.
 
 Same input as Kalis (`kind=record` envelopes from `kalis-disturbed`), same adapter, same thresholds. No dedupe, no order
 buffer, no jump filter, no silence hold, no clock correction, no retract: each record goes to the engines in arrival order

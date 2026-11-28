@@ -1,6 +1,6 @@
 """Live dashboard state: positions, feed, health and the live scoreboard, kept in memory with a JSON snapshot.
 
-The measurer is the same code as `tools/measure.py` (PRD 4.7): reference = the geofence and trip engines run over the
+The measurer is the same code as `tools/measure.py`: reference = the geofence and trip engines run over the
 `kind=truth` records as they arrive (in event order on the truth topic); outputs = the alerts and trips each pipeline
 posted. Only what the scorer needs is kept (alerts, trips, silence labels, duplicate keys), so memory stays bounded:
 every window is a capped deque and the duplicate keys are an LRU of `dup_keys_max` keys per pipeline (ADR 0019).
@@ -214,7 +214,7 @@ class LiveState:
     # snapshot -----------------------------------------------------------------------------------------------------
 
     def save(self, folder: Path) -> Path:
-        """Write the window atomically; a restart reloads it (PRD 4.10)."""
+        """Write the window atomically; a restart reloads it."""
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / self.web["snapshot_file"]
         with self.lock:

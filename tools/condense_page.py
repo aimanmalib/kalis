@@ -1,4 +1,4 @@
-"""Owner's Condense install page (PRD 5.2, ADR 0008, Path B in ADR 0012) -> `~/portal/uploads/kalis-CONDENSE.html`.
+"""Owner's Condense install page (ADR 0008, Path B in ADR 0012) -> `~/portal/uploads/kalis-CONDENSE.html`.
 
 Run: `uv run --frozen python tools/condense_page.py` (add `--out <file>` to write elsewhere, `--env-file` for a test input).
 Three applications from one repo, five pipeline blocks (ADR 0017). Topic names come from `config/kalis.json`, Condense labels

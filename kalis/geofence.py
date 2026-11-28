@@ -1,4 +1,4 @@
-"""Geofence engine by event time (PRD 4.5): ENTER / EXIT, provisional -> final, or retracted when late data changes them.
+"""Geofence engine by event time: ENTER / EXIT, provisional -> final, or retracted when late data changes them.
 
 Input: canonical records (the corrector's `record` payloads, or raw records for the naive pipeline). Records with
 `quality=jump` are never used.

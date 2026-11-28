@@ -20,7 +20,7 @@ asks teams to stay under ten topics, and the Kafka user cannot create topics its
 through the Kafka console. Topic and consumer group names must start with the team prefix (`kalis_`), because the access rules
 only cover names with that prefix.
 
-Today (Jalan A) these roles run as containers on our host against the sandbox cluster: `deploy/live.sh start` (`deploy/live.yaml`).
+Today these roles run as containers on our host against the sandbox cluster: `deploy/live.sh start` (`deploy/live.yaml`).
 Inside Condense the same repo is published as three applications and deployed as five blocks, one per `MODE` (ADR 0017).
 
 ## Message format
@@ -122,5 +122,5 @@ be published, the three transforms stay in Condense and the fleet and relay run 
   restart can repeat.
 - On stop or idle exit the role flushes what it holds, which finalises decisions early. In streaming use, leave
   `KALIS_IDLE_EXIT_S` at `0`.
-- The starter kit's message shape and the Application's exact environment contract are still assumptions until the kit is read
-  (`config/kit-map.json` says `"assumed": true`).
+- `config/kit-map.json` maps the data simulator's real message shape (`vehicleId`, `timestamp` in seconds, `ignition` as
+  `on`/`off`; ten sample messages in `tests/fixtures/kit-samples.jsonl`). The kit sends no heading or sequence number.

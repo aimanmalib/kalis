@@ -1,4 +1,4 @@
-"""Offline measurement (PRD 2.2, 4.7): naive against Kalis on scenario S1, seeds 1 to 5 -> `docs/MEASURED.md`.
+"""Offline measurement: naive against Kalis on scenario S1, seeds 1 to 5 -> `docs/MEASURED.md`.
 
 Run: `uv run --frozen python tools/measure.py` (add `--jobs 3` to run seeds in parallel; the output does not change).
 No Kafka, no network: generator -> injector -> both pipelines on the disturbed records -> scored against the truth stream.

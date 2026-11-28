@@ -59,7 +59,7 @@ def test_zero_interval_prints_only_at_exit() -> None:
 
 
 def test_truth_and_label_are_counted_by_kind_only() -> None:
-    """The tally never opens a truth or label payload (PRD 4.4 spirit): a bogus payload changes nothing."""
+    """The tally never opens a truth or label payload: a bogus payload changes nothing."""
     tally = Tally("inject", 0, clock=Clock(), write=lambda _l: None)
     tally.gave(envelope("truth", "truth", "truck-01", 1, 2, {"order": "late", "quality": "jump", "duplicates": 9}))
     tally.gave(envelope("label", "truth", "truck-01", 1, 2, {"order": "late", "duplicates": 9}))
