@@ -32,11 +32,17 @@ Type: Figtree (display and body, 300 to 900), Geist Mono for numbers, times and 
 ## Components
 
 - Header: SVG mark (a K whose lower arm is the restored segment, in signal red) on the left, four plain links on the right.
-  Solid background, no blur, no sticky glass.
+  Solid background, no blur, no sticky glass. Under 420 px the language link shows its short code (`BM` / `EN`).
 - Hero: kinetic headline (words rise once on load; nothing under reduced motion) and one lede paragraph.
-- Map frame: one flat bordered panel; status bar (connection, stream counts) and legend inside it. Not a card in a card.
-- Comparison: a table, naive column in ink, Kalis column in signal ink. Numbers in Geist Mono, tabular.
-- Feed: two-column list on desktop, status as a pill (provisional dashed, final solid, Kalis final filled red, withdrawn red).
+- Map frame: one flat bordered panel; status bar (connection, stream counts with the number first, Kalis count in signal ink)
+  and legend inside it. Not a card in a card. Site and truck labels take the first clear spot (right, left, then above or
+  below); a truck label with no clear spot is hidden, its dot and link stay.
+- Comparison: a table, naive column in ink, Kalis column in signal ink. Numbers in Geist Mono, tabular, with thousands
+  separators. Sticky beside the map on desktop.
+- Feed: two-column list on desktop; each item is the alert sentence, then a meta line with the status pill (provisional dashed,
+  final solid, Kalis final filled red, withdrawn red) and the event time. A segmented control filters both / Kalis / naive
+  (ink fill marks the choice). The first `feed_visible` items (`config/web.json`) show; one outlined button shows the rest.
+- Screens of the deployed page: `docs/screens/` (desktop and iPhone 13, light and dark).
 
 ## Do not
 

@@ -40,4 +40,4 @@
   `kalis-cfg-uhyr/kalis`; `bash deploy/live.sh stop` before the boxes deploy, `bash deploy/live.sh fleet` once they are green
   (generator and relay only). Before the Sunday 10:00 MYT session the GitLab repo must hold the code (push recipe in the owner's
   kit notes; nothing pushed by the builder yet), and the session flow (helper drives a desktop tab, owner presses Publish) is untested.
-- Next slice: UI polish (P3a). Entry `masuk --repo` and `hantar.json` `demo.url` are done (P2d).
+- UI polish done (P3a, `docs/DESIGN.md` components, screens in `docs/screens/`). Next slice: README v1, AI_USAGE, HANTAR, FAHAM (P3b).
