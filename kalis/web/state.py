@@ -2,7 +2,8 @@
 
 The measurer is the same code as `tools/measure.py` (PRD 4.7): reference = the geofence and trip engines run over the
 `kind=truth` records as they arrive (in event order on the truth topic); outputs = the alerts and trips each pipeline
-posted. Only what the scorer needs is kept (alerts, trips, silence labels, duplicate keys), so memory stays bounded.
+posted. Only what the scorer needs is kept (alerts, trips, silence labels, duplicate keys), so memory stays bounded:
+every window is a capped deque and the duplicate keys are an LRU of `dup_keys_max` keys per pipeline (ADR 0019).
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ import json
 import os
 import threading
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from pathlib import Path
 from typing import Any
 
@@ -38,7 +39,8 @@ class LiveState:
         self.ref: deque = deque(maxlen=cap)
         self.scored: dict[str, deque] = {p: deque(maxlen=cap) for p in PIPES}
         self.labels: deque = deque(maxlen=cap)
-        self.dup_keys: dict[str, set] = {p: set() for p in PIPES}
+        self.dup_keys: dict[str, OrderedDict] = {p: OrderedDict() for p in PIPES}
+        self.dup_keys_max = int(web["dup_keys_max"])
         self.dups = {p: 0 for p in PIPES}
         self.positions: dict[str, dict[str, dict[str, Any]]] = {s: {} for s in web["streams"]}
         self.trails: dict[str, dict[str, deque]] = {s: {} for s in web["streams"]}
@@ -80,9 +82,14 @@ class LiveState:
             self.scored[stream].append(env)
         elif kind == "record":
             key = (p.get("device_id"), p.get("seq"), p.get("ts_raw", p.get("ts_event")), p.get("lat"), p.get("lon"))
-            if key in self.dup_keys[stream]:
+            seen = self.dup_keys[stream]
+            if key in seen:
                 self.dups[stream] += 1
-            self.dup_keys[stream].add(key)
+                seen.move_to_end(key)
+                return
+            seen[key] = None
+            if len(seen) > self.dup_keys_max:
+                seen.popitem(last=False)
 
     def _apply(self, stream: str, env: dict[str, Any], now: int) -> dict[str, Any] | None:
         kind, dev, p = env["kind"], env.get("device_id"), env["payload"]

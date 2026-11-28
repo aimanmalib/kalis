@@ -1,5 +1,9 @@
 """Soak test for the live run (ADR 0018): hours of the endless generator through injector, Kalis and naive, in one process.
 
+The dashboard (`MODE=web` LiveState) is fed what the relays would post: truth and labels on `truth`, each pipeline's output on
+its own stream. Its windows run at `web_window_max_envelopes` from `config/soak.json` (smaller than live, so the caps are
+reached inside the first half and a missing cap shows as growth); the duplicate-key cap is the live value (ADR 0019).
+
 Run: `uv run --frozen python tools/soak.py` (settings in `config/soak.json`) -> `docs/soak.json`, exit 1 when a check fails.
 No Kafka and no pacing: records go through as fast as the host allows, which is far above the live `pace_x` (the effective
 pace is reported). After every simulated hour it records the retained size of each role's state (`deep_size`, the objects
@@ -37,6 +41,7 @@ from kalis.naive import NaivePipeline  # noqa: E402
 from kalis.pipeline import KalisPipeline  # noqa: E402
 from kalis.stream import canonical_map  # noqa: E402
 from kalis.trips import TripEngine  # noqa: E402
+from kalis.web.state import LiveState  # noqa: E402
 
 HOUR_MS = 3_600_000
 SKIP = (type, types.ModuleType, types.FunctionType, types.BuiltinFunctionType, types.MethodType, types.CodeType)
@@ -90,12 +95,15 @@ class Bins:
         return got
 
 
-def soak(seed: int, hours: float) -> dict[str, Any]:
+def soak(seed: int, hours: float, web_window: int) -> dict[str, Any]:
     sc, cfg = config.load_json("scenario.json"), config.settings()
+    web_cfg = {**config.load_json("web.json"), "window_max_envelopes": web_window}
     routes, geo = load_routes(), config.load_json("geofences.geojson")
     canonical = canonical_map(config.load_json("kit-map.json"))
     inj = Injector(seed, sc, pick_dead_zones(seed, sc, routes))
-    roles = {"inject": inj, "kalis": KalisPipeline(cfg, canonical, geo), "naive": NaivePipeline(cfg, canonical, geo)}
+    web = LiveState(web_cfg, cfg, geo, clock=lambda: 0)
+    roles = {"inject": inj, "kalis": KalisPipeline(cfg, canonical, geo), "naive": NaivePipeline(cfg, canonical, geo),
+             "web": web}
     ref = (GeofenceEngine(cfg, load_sites(geo), "truth", event_time=False), TripEngine(cfg, "truth", event_time=False))
     shared = {id(cfg), id(sc), id(geo), id(canonical), id(routes)}
     margin_ms = int((cfg["finality_s"] + cfg["allowed_lateness_s"]) * 1000) + 600_000
@@ -122,7 +130,9 @@ def soak(seed: int, hours: float) -> dict[str, Any]:
     for rec in generate(seed, sc, routes, endless=True):
         if rec["ts_event"] >= end:
             break
-        for env in inj.feed(rec):
+        envs = inj.feed(rec)
+        web.add("truth", [e for e in envs if e["kind"] in ("truth", "label")])
+        for env in envs:
             if env["kind"] == "truth":
                 for eng in ref:
                     for out in eng.add(env["payload"], int(env["payload"]["ts_event"])):
@@ -132,7 +142,9 @@ def soak(seed: int, hours: float) -> dict[str, Any]:
             else:
                 records += 1
                 for name in ("kalis", "naive"):
-                    for out in roles[name].feed(env):
+                    outs = roles[name].feed(env)
+                    web.add(name, outs)
+                    for out in outs:
                         bins.add(name, out)
         while scored < int(hours) and rec["ts_event"] >= t0 + (scored + 1) * HOUR_MS + margin_ms:
             sample(scored)
@@ -142,6 +154,7 @@ def soak(seed: int, hours: float) -> dict[str, Any]:
         scored += 1
     busy_s = time.monotonic() - wall0 - sampling
     return {"seed": seed, "hours": int(hours), "margin_s": margin_ms // 1000, "pipeline_s": round(busy_s, 1),
+            "web_window_max_envelopes": web_window, "web_dup_keys_max": web_cfg["dup_keys_max"],
             "sampling_s": round(sampling, 1), "effective_pace_x": round((end - t0) / 1000 / max(busy_s, 1e-9), 1),
             "rows": rows}
 
@@ -173,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--hours", type=float, default=limits["hours"])
     ap.add_argument("--out", type=Path, default=ROOT / "docs" / "soak.json")
     args = ap.parse_args(argv)
-    result = soak(args.seed, args.hours)
+    result = soak(args.seed, args.hours, int(limits["web_window_max_envelopes"]))
     result["failed"] = checks(result, limits)
     args.out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     for row in result["rows"]:

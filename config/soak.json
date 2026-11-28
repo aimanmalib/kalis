@@ -1,6 +1,8 @@
 {
   "_doc": "Soak test of the live run (tools/soak.py, ADR 0018): simulated hours of the endless generator through injector, Kalis and naive. The largest state of each role in the second half may exceed its largest in the first half by at most memory_tolerance_pct; Kalis false and missed alerts per 100 reference events in the second half may exceed the first half by at most metric_tolerance_per_100.",
   "seed": 1,
+  "_web_window_max_envelopes": "Dashboard windows in the soak only (live value in web.json): small enough to fill inside the first half, so an uncapped structure shows as growth.",
+  "web_window_max_envelopes": 300,
   "hours": 8,
   "memory_tolerance_pct": 10,
   "metric_tolerance_per_100": 5

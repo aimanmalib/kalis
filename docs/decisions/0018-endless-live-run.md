@@ -25,14 +25,14 @@ over `minutes`, and truck 7's clock drift (0.5 s per minute) has no bound, which
    as the page check. It is skipped while pages fail, because that warning already went out.
 5. `tools/soak.py` (settings `config/soak.json`) runs eight simulated hours through the injector, Kalis and naive in one
    process, unpaced (effective pace is reported; it must be at least the 20 the review asked for). After each hour it records
-   the retained size of each role's state and the process RSS, and scores the hour with the offline measurer. Pass = each
-   role's state at the end within 10 % of hour 1, and Kalis's false and missed alerts in the second half no worse than the
+   the retained size of each role's state and the process RSS, and scores the hour with the offline measurer. Pass = the largest
+   state of each role in the second half within 10 % of its largest in the first half, and Kalis's false and missed alerts in the second half no worse than the
    first half plus 5 per 100 reference events. Result: `docs/soak.json`.
 
 ## Not covered
 
-The dashboard's own state (`kalis/web/state.py`) is not part of the soak: its rolling window is PJ6(c). Its duplicate-key sets
-grow with the run until then.
+The dashboard's own state was not part of the soak at first, and its duplicate-key sets grew with the run. ADR 0019 caps them
+and adds the dashboard to the soak.
 
 ## Undo
 

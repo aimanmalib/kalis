@@ -26,6 +26,8 @@
   "feed_max": 60,
   "feed_visible": 12,
   "window_max_envelopes": 60000,
+  "_dup_keys_max": "Record keys remembered per pipeline to count leaked duplicates (oldest dropped first, ADR 0019). 30000 keys = 25 min of the live run at 20 records/s, above the longest outage plus duplicate delay in scenario.json.",
+  "dup_keys_max": 30000,
   "trail_max_points": 400,
   "metrics_every_s": 5,
   "silent_after_s": 60,
