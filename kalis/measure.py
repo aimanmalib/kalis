@@ -202,3 +202,21 @@ def run_seed(seed: int, scenario: dict[str, Any], cfg: dict[str, Any], sites_geo
         out.extend(pipe.flush())
         result[name] = score(cfg, ref, out, labels_p)
     return result
+
+
+LIVE_HEADING = "## Live run"
+
+
+def splice_live(markdown: str, section: str | None) -> str:
+    """Replace the live-run section (from `LIVE_HEADING` to the end) of a MEASURED.md text; None keeps the text as is.
+    The offline tool regenerates everything above it, the live tool only this section, so neither erases the other."""
+    if section is None:
+        return markdown
+    at = markdown.find("\n" + LIVE_HEADING)
+    head = markdown if at < 0 else markdown[:at]
+    return head.rstrip("\n") + "\n\n" + section.strip("\n") + "\n"
+
+
+def live_section(markdown: str) -> str | None:
+    at = markdown.find("\n" + LIVE_HEADING)
+    return None if at < 0 else markdown[at + 1:]

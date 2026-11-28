@@ -5,14 +5,16 @@ picks the role:
 
 | MODE | Role | Reads | Writes |
 |---|---|---|---|
-| `generator` | Fallback GPS source (only when the starter kit has no continuous GPS) | `config/routes/*.geojson` | `kalis_raw` |
-| `inject` | Adds dead zones, outages, duplicates, GPS jumps, clock skew and jitter; keeps the clean stream as ground truth | `kalis_raw` | `kalis_injected` (`record`, `truth`, `label`) |
-| `correct` | Kalis: dedupe, per-device ordering with a watermark, jump filter, silence detection, clock skew, then geofence and trips by event time | `kalis_disturbed` | `kalis_out` |
-| `naive` | Same engine with every correction switched off, in arrival order | `kalis_disturbed` | `kalis_naive_out` |
-| `web` | Dashboard: naive and Kalis side by side, scored against ground truth | HTTPS ingest from Condense | browser |
+| `generator` | Fallback GPS source (only when the starter kit has no continuous GPS) | `config/routes/*.geojson` | `kalis_gen` |
+| `inject` | Adds dead zones, outages, duplicates, GPS jumps, clock skew and jitter; keeps the clean stream as ground truth | `kalis_gen` | `kalis_injected` (`record`, `truth`, `label`) |
+| `correct` | Kalis: dedupe, per-device ordering with a watermark, jump filter, silence detection, clock skew, then geofence and trips by event time | `kalis_injected` | `kalis_out` |
+| `naive` | Same engine with every correction switched off, in arrival order | `kalis_injected` | `kalis_naive_out` |
+| `relay` | Posts `kalis_out`, `kalis_naive_out` and the truth side of `kalis_injected` to the dashboard (Condense has no HTTPS output) | those topics | HTTPS ingest |
+| `web` | Dashboard: naive and Kalis side by side, scored against ground truth | HTTPS ingest | browser |
 
-Inside Condense the image is deployed three times (`inject`, `correct`, `naive`) and a Split utility routes `kind == "record"` to
-`kalis_disturbed`. Every message uses one envelope:
+The roles run as containers on our host against the team's topics on Condense's sandbox Kafka cluster (`deploy/live.sh`,
+ADR 0011); inside Condense the same image is deployed once per MODE. There is no Split: `correct` and `naive` read
+`kalis_injected` and drop truth and labels. Diagram: `docs/architecture.svg`. Every message uses one envelope:
 `{"v":1,"kind":…,"pipeline":…,"device_id":…,"ts_event":…,"ts_emit":…,"payload":{…}}`. The correct mode never reads `kind=truth` or
 `kind=label`; a test proves it.
 

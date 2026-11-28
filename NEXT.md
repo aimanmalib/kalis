@@ -27,5 +27,15 @@
 - Live at `https://kalis.sasateguh.com` (ADR 0010). Redeploy: commit, `bash deploy/deploy.sh`, then commit `deploy/CURRENT_TAG`
   and `deploy/PREVIOUS_TAG`. `--status`, `--rollback`. Host values in `deploy/hos.env` (not tracked); the container token file is
   named there. Cron `KALIS-UPTIME` (`deploy/uptime.sh`, settings `config/web.json` `uptime`) removes itself after 2026-12-10.
-  The live dashboard starts empty: filling it is the end-to-end slice. Share card: `tools/og_image.py` on the empty dashboard only (it refuses one holding data).
-- Next slice: end-to-end (Condense or a labelled offline replay into the live dashboard), `docs/MEASURED.md` v1, `docs/architecture.svg`.
+  Share card: `tools/og_image.py` on the empty dashboard only (it refuses one holding data).
+- Live run (Jalan A, ADR 0011): `bash deploy/live.sh start [seed]` runs generator, inject, correct, naive and relay as containers
+  on the dashboard's image against the sandbox cluster (topics `kalis_gen`, `kalis_injected`, `kalis_out`, `kalis_naive_out`,
+  created once with `tools/kafka_topics.py`; with the simulator's `kalis_raw` that is 5 of 10). `status`, `stop`. One run = 120
+  real minutes, then the generator exits. A new run gets a new id and fresh consumer groups, but the dashboard keeps the old
+  run's data: clear the `kalis-state` volume (stop `kalis-web` first) before a clean rerun, e.g. for the video.
+- Live numbers: `uv run --frozen python tools/live_record.py --run <id>` rewrites only the live section of `docs/MEASURED.md`
+  and `docs/live-run.json`. Run it again after the run ends for the full-run figures; `tools/measure.py` keeps that section.
+- The install page (`~/portal/uploads/kalis-CONDENSE.html`, P1g) is out of date: it still shows a Split Utility, three HTTP
+  outputs and a token in a URL, none of which fit the workspace (kit notes in the owner's file drop). Rewrite it for Jalan B
+  (custom transforms + relay as a custom connector, GitLab repo) before the Sunday 10:00 MYT install session.
+- Next slice: entry `masuk --repo` and `hantar.json` `demo.url` (P2d), then UI polish (P3a).

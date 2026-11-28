@@ -1,0 +1,57 @@
+{
+ "counts": {
+  "kalis": 9230,
+  "naive": 8825,
+  "truth": 17525
+ },
+ "metrics": {
+  "kalis": {
+   "dup_leaked": 0,
+   "events": 11,
+   "exit_in_silence": 0,
+   "fn": 5,
+   "fn_per_100": 31.25,
+   "fp": 0,
+   "fp_per_100": 0.0,
+   "lat_final_p50": 136.177,
+   "lat_final_p95": 137.843,
+   "lat_prov_p50": 17.055,
+   "lat_prov_p95": 51.921,
+   "median_err_s": 0.0,
+   "prov_announced": 18,
+   "prov_fp": 2,
+   "prov_fp_per_100": 12.5,
+   "ref_events": 16,
+   "ref_trips": 0,
+   "retracts": 2,
+   "trip_dist_err_pct": 0.0,
+   "trips": 0
+  },
+  "naive": {
+   "dup_leaked": 163,
+   "events": 18,
+   "exit_in_silence": 0,
+   "fn": 2,
+   "fn_per_100": 12.5,
+   "fp": 4,
+   "fp_per_100": 25.0,
+   "lat_final_p50": 2.387,
+   "lat_final_p95": 51.921,
+   "lat_prov_p50": 2.387,
+   "lat_prov_p95": 51.921,
+   "median_err_s": 0.0,
+   "prov_announced": 0,
+   "prov_fp": 0,
+   "prov_fp_per_100": 0.0,
+   "ref_events": 16,
+   "ref_trips": 0,
+   "retracts": 0,
+   "trip_dist_err_pct": 0.0,
+   "trips": 0
+  },
+  "truth_records": 17365
+ },
+ "recorded_utc": "2026-11-28T12:56:00+00:00",
+ "run": "202611281248",
+ "seed": 1
+}
