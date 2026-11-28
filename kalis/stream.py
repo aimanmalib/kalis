@@ -115,3 +115,17 @@ def run_correct() -> int:
 
     write_all(run(), sys.stdout)
     return 0
+
+
+def run_naive() -> int:
+    from kalis.naive import NaivePipeline
+
+    naive = NaivePipeline(config.settings(), canonical_map(config.load_json("kit-map.json")))
+
+    def run() -> Iterator[dict[str, Any]]:
+        for env in read_envelopes(sys.stdin):
+            yield from naive.feed(env)
+        yield from naive.flush()
+
+    write_all(run(), sys.stdout)
+    return 0

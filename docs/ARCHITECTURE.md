@@ -29,6 +29,9 @@ Inside Condense the image is deployed three times (`inject`, `correct`, `naive`)
 - `kalis/skew.py`: clock skew estimate per device against the fleet baseline.
 - `kalis/pipeline.py`: `MODE=correct` in one process, corrector feeding both engines, finality held while silent or settling.
   It drops every envelope that is not `kind=record` before reading its payload (ADR 0003).
+- `kalis/naive.py`: `MODE=naive`, the same engines in arrival order with every correction off (ADR 0006).
+- `kalis/measure.py` and `tools/measure.py`: scoring against the truth stream and the offline run that writes
+  `docs/MEASURED.md` (ADR 0006). The only code that reads truth and labels.
 - `kalis/modes.py` and `kalis/__main__.py`: `MODE` to entry point. A mode is registered when its slice lands; until then the
   process exits with code 2 and says so.
 

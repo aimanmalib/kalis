@@ -23,6 +23,15 @@
   "trip_end_s": 300,
   "match_tolerance_s": 30,
   "health_every_s": 10,
+  "targets": {
+    "_doc": "PRD 2.2 targets for Kalis (final), used by tools/measure.py to mark pass or miss. Reported, never tuned for.",
+    "fp_per_100": 1,
+    "fn_per_100": 1,
+    "median_err_s": 2,
+    "trip_dist_err_pct": 2,
+    "dup_leaked": 0,
+    "exit_in_silence": 0
+  },
   "kafka": {
     "_doc": "team_prefix arrives with the Condense Kafka login (ACL on resources that start with it). Topic names are joined as prefix + name.",
     "team_prefix": "",

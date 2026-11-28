@@ -13,7 +13,8 @@
 - `docs/hantar/HANTAR.md` is written in the README and submission slice (the house template failed the public text style check, so it was not kept).
 - `MODE=correct` also emits `trip` envelopes (start, end, distance; provisional, final, retract) and corrects clock skew
   (records carry `ts_raw`, `skew_s`, `skew_corrected`; health carries `skew_s` and `skew_estimate_s`). ADR 0005.
-- Next slice: naive pipeline `MODE=naive` (corrector off: `GeofenceEngine(..., event_time=False)` and
-  `TripEngine(..., event_time=False)` on raw records in arrival order), the measurer, and `tools/measure.py` over seeds 1 to 5
-  writing `docs/MEASURED.md`. Reference = both engines on `kind=truth` sorted by event time. Report targets that are missed;
-  never tune the scenario.
+- `MODE=naive` works the same way (`... | MODE=naive python -m kalis`). Offline numbers: `uv run --frozen python tools/measure.py`
+  (`--jobs 3`, about 5 minutes) writes `docs/MEASURED.md` and `docs/measured.json`; definitions in ADR 0006. Kalis misses three
+  targets (false alerts, trip distance, false exits while silent); on seed 1 every false alert is next to a GPS jump. Report as
+  measured; an engine fix needs its own regression test and a rerun.
+- Next slice: Dockerfile and Kafka I/O (`confluent-kafka`, SASL/TLS from runtime env), I/O tests on a local Redpanda, `docs/CONDENSE.md`.
