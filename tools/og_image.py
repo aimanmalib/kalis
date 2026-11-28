@@ -2,20 +2,30 @@
 
     uv run --frozen --with playwright==1.58.0 python tools/og_image.py --url http://127.0.0.1:8781
 
-Feed the dashboard first (tools/replay.py) so the card shows live numbers, not an empty map. The size limit comes
-from link-preview clients (WhatsApp drops larger images); the run fails when the file is over it.
+Run it against a dashboard that has received nothing: the card shows the real page (map, panels, legend) with no
+numbers. Numbers from an offline replay are not reviewed figures (`docs/MEASURED.md` is the only source of public
+numbers), so the run refuses when `/api/state` reports any record. The size limit comes from link-preview clients
+(WhatsApp drops larger images); the run fails when the file is over it.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+import urllib.request
 from pathlib import Path
-
-from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 LIMIT_BYTES = 300 * 1024
+
+
+def fed_streams(state: dict) -> list[str]:
+    """Streams that already hold data; the card must be made before any replay so it carries no unreviewed number."""
+    streams = [s for s, n in (state.get("counts") or {}).items() if n]
+    if state.get("feed") or state.get("vehicles"):
+        streams.append("feed")
+    return sorted(set(streams))
 
 
 def main() -> int:
@@ -26,6 +36,13 @@ def main() -> int:
     ap.add_argument("--anchor", default=".stage", help="element scrolled to the top of the card (the map and scores)")
     args = ap.parse_args()
     out = Path(args.out)
+    with urllib.request.urlopen(args.url + "/api/state", timeout=10) as r:
+        fed = fed_streams(json.load(r))
+    if fed:
+        print(f"refusing: the dashboard already holds data ({', '.join(fed)}); start it empty", file=sys.stderr)
+        return 2
+    from playwright.sync_api import sync_playwright
+
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1200, "height": 630}, device_scale_factor=1, color_scheme="light")

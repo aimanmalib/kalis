@@ -24,8 +24,8 @@ rollback image survives image cleanup, and what a link preview shows.
    excluded so the live stream is not buffered.
 6. **CDN caching:** the CDN keeps `.css`/`.js` for hours whatever the origin says, so every asset link carries `?v=` with a
    short hash of `config/web.json` `asset_files`.
-7. **Link preview:** `static/og.png` is the real dashboard (map and alert table, 1200 x 630) made by `tools/og_image.py` after
-   an offline replay; absolute URL from `public_url` + `share_image`; `twitter:card` `summary_large_image`.
+7. **Link preview:** `static/og.png` is the real dashboard, empty (map, panels and legend, 1200 x 630) made by `tools/og_image.py` before
+   any data arrives (the tool refuses a dashboard holding replay data, whose numbers are not in `docs/MEASURED.md`); absolute URL from `public_url` + `share_image`; `twitter:card` `summary_large_image`.
 8. **Uptime:** `deploy/uptime.sh` from cron tagged `KALIS-UPTIME`; paths, failure count and end date in `config/web.json`
    `uptime`. After the end date the job copies the crontab to `~/.config/kalis/` and removes its own line.
 
