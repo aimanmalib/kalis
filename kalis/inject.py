@@ -15,6 +15,7 @@ from __future__ import annotations
 import heapq
 import math
 import random
+from collections import deque
 from collections.abc import Iterable, Iterator
 from typing import Any
 
@@ -41,27 +42,40 @@ class _Device:
 
     def __init__(self, seed: int, device: str, first_ts: int, scenario: dict[str, Any]):
         self.rng = random.Random(f"kalis-inject:{seed}:{device}")
+        self.later = random.Random(f"kalis-inject-later:{seed}:{device}")  # outages past the scenario length (ADR 0018)
         self.first_ts = first_ts
         self.held: list[tuple[dict[str, Any], int, list[str]]] = []
         self.jump_left = 0
         self.jump_offset = (0.0, 0.0)
-        self.outages = self._outage_windows(scenario)
+        self.outages: deque[tuple[int, int]] = deque()
+        self.next_outage_s = 0.0
+        self._outage_windows(scenario)
 
-    def _outage_windows(self, sc: dict[str, Any]) -> list[tuple[int, int]]:
+    def _outage_windows(self, sc: dict[str, Any]) -> None:
         """Poisson-timed outages over the scenario length, each `outage_s` long."""
         rate_per_s = sc["random_outage_per_hour"] / 3600.0
         horizon = sc["minutes"] * 60.0
-        windows, t = [], 0.0
+        self.rate_per_s, self.outage_s = rate_per_s, sc["outage_s"]
+        t = 0.0
         while rate_per_s > 0:
             t += self.rng.expovariate(rate_per_s)
             if t >= horizon:
                 break
             length = self.rng.uniform(*sc["outage_s"])
-            windows.append((self.first_ts + int(t * 1000), self.first_ts + int((t + length) * 1000)))
+            self.outages.append((self.first_ts + int(t * 1000), self.first_ts + int((t + length) * 1000)))
             t += length
-        return windows
+        self.next_outage_s = t  # the first start past the horizon; drawn on demand by a live run that never ends
+        self.scenario_outages = len(self.outages)  # how many fall inside the scenario length (rate check)
 
     def in_outage(self, ts: int) -> bool:
+        """Is `ts` inside an outage? Called with each device's records in event-time order, so past windows are dropped."""
+        while self.rate_per_s > 0 and self.first_ts + self.next_outage_s * 1000 <= ts:
+            length = self.later.uniform(*self.outage_s)
+            start = self.next_outage_s
+            self.outages.append((self.first_ts + int(start * 1000), self.first_ts + int((start + length) * 1000)))
+            self.next_outage_s = start + length + self.later.expovariate(self.rate_per_s)
+        while self.outages and self.outages[0][1] <= ts:
+            self.outages.popleft()
         return any(a <= ts < b for a, b in self.outages)
 
 
@@ -104,6 +118,8 @@ class Injector:
         number = _vehicle_number(rec["device_id"])
         skew_s = sc["skew"].get(number, 0)
         drift_s = sc["drift_s_per_min"].get(number, 0) * (rec["ts_event"] - dev.first_ts) / 60000.0
+        cap = float(sc["drift_max_s"])  # a live run lasts days; unbounded drift would leave the clock hours off
+        drift_s = max(-cap, min(cap, drift_s))
         if skew_s:
             kinds.append("skew")
         if drift_s:

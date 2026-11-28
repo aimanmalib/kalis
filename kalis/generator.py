@@ -7,6 +7,7 @@ same records, byte for byte. Records are canonical (PRD 4.2) and come out in eve
 from __future__ import annotations
 
 import bisect
+import itertools
 import json
 import random
 from collections.abc import Iterator
@@ -79,8 +80,12 @@ class Vehicle:
 
 
 def generate(seed: int, scenario: dict[str, Any] | None = None,
-             routes: list[dict[str, Any]] | None = None) -> Iterator[dict[str, Any]]:
-    """Clean canonical records for every vehicle, in event-time order (ties by device id)."""
+             routes: list[dict[str, Any]] | None = None, endless: bool = False) -> Iterator[dict[str, Any]]:
+    """Clean canonical records for every vehicle, in event-time order (ties by device id).
+
+    Offline runs stop after the scenario's `minutes`. `endless=True` (the live run, ADR 0018) keeps going: positions are
+    periodic in each vehicle's loop, so the first `minutes` are the same records and the stream simply never ends.
+    """
     sc = scenario or config.load_json("scenario.json")
     routes = routes or load_routes()
     gen = sc["generator"]
@@ -92,7 +97,8 @@ def generate(seed: int, scenario: dict[str, Any] | None = None,
     fleet.sort(key=lambda item: item[0])
     t0 = start_ms(sc)
     step_ms = int(round(1000 / sc["hz"]))
-    for tick in range(int(sc["minutes"] * 60 * sc["hz"])):
+    ticks = itertools.count() if endless else range(int(sc["minutes"] * 60 * sc["hz"]))
+    for tick in ticks:
         ts = t0 + tick * step_ms
         for dev, veh in fleet:
             lat, lon, speed, heading, ignition = veh.at(tick * step_ms / 1000)

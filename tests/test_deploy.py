@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import http.server
+import json
 import os
 import re
 import subprocess
@@ -57,10 +58,13 @@ def test_share_card_meta_is_absolute_and_assets_are_versioned(tmp_path):
 
 class _Flaky(http.server.BaseHTTPRequestHandler):
     status = 200
+    health: bytes = b""  # body of /api/health (last_post per stream, epoch ms)
 
     def do_GET(self):  # noqa: N802
         self.send_response(type(self).status)
         self.end_headers()
+        if self.path == config.load_json("web.json")["uptime"]["fresh_path"]:
+            self.wfile.write(type(self).health)
 
     def log_message(self, *args):
         pass
@@ -109,3 +113,41 @@ def test_uptime_stops_after_end_date(tmp_path, site):
         assert not (tmp_path / "state").exists()
     finally:
         _Flaky.status = 200
+
+
+def _health(now_s: int, age_s: int | None) -> bytes:
+    streams = config.load_json("web.json")["uptime"]["fresh_streams"]
+    last = {s: None if age_s is None else (now_s - age_s) * 1000 for s in streams}
+    return json.dumps({"devices": [], "counts": {}, "last_post": last}).encode()
+
+
+def test_uptime_warns_once_on_stale_data_then_recovers(tmp_path, site):
+    """A frozen map still answers 200 (PRAHANTAR 5a: generator exited, last_post 2,430 s old, no warning)."""
+    url = f"http://127.0.0.1:{site.server_port}"
+    now = 1_796_000_000
+    limit = config.load_json("web.json")["uptime"]["fresh_s"]
+    try:
+        _Flaky.health = _health(now, limit + 180)
+        assert _run(tmp_path, url, now) == []
+        sent = _run(tmp_path, url, now + 300)
+        assert [x.split()[0] for x in sent] == ["warn"] and "frozen" in sent[0]
+        _Flaky.health = _health(now + 600, limit + 300)
+        assert len(_run(tmp_path, url, now + 600)) == 1  # still stale: no second warning
+        _Flaky.health = _health(now + 900, 5)
+        assert [x.split()[0] for x in _run(tmp_path, url, now + 900)] == ["warn", "info"]
+    finally:
+        _Flaky.health = b""
+
+
+def test_uptime_fresh_data_and_missing_stream(tmp_path, site):
+    url = f"http://127.0.0.1:{site.server_port}"
+    now = 1_796_000_000
+    try:
+        for t in (now, now + 300):
+            _Flaky.health = _health(t, 10)
+            assert _run(tmp_path, url, t) == []
+        _Flaky.health = _health(now, None)  # a stream that never posted counts as stale
+        assert _run(tmp_path, url, now + 600) == []
+        assert [x.split()[0] for x in _run(tmp_path, url, now + 900)] == ["warn"]
+    finally:
+        _Flaky.health = b""

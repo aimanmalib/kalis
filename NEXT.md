@@ -33,8 +33,9 @@
   Share card: `tools/og_image.py` on the empty dashboard only (it refuses one holding data).
 - Live run (Jalan A, ADR 0011): `bash deploy/live.sh start [seed]` runs generator, inject, correct, naive and relay as containers
   on the dashboard's image against the sandbox cluster (topics `kalis_gen`, `kalis_injected`, `kalis_out`, `kalis_naive_out`,
-  created once with `tools/kafka_topics.py`; with the simulator's `kalis_raw` that is 5 of 10). `status`, `stop`. One run = 120
-  real minutes, then the generator exits. A new run gets a new id and fresh consumer groups, but the dashboard keeps the old
+  created once with `tools/kafka_topics.py`; with the simulator's `kalis_raw` that is 5 of 10). `status`, `stop`. The live generator never stops (ADR 0018: endless loop, outages keep coming, drift capped by
+  `drift_max_s`); `KALIS-UPTIME` warns when `/api/health` `last_post` is older than `uptime.fresh_s`. Soak: `uv run --frozen python
+  tools/soak.py` (8 simulated hours, `config/soak.json`, result `docs/soak.json`). A new run gets a new id and fresh consumer groups, but the dashboard keeps the old
   run's data: clear the `kalis-state` volume (stop `kalis-web` first) before a clean rerun, e.g. for the video.
 - Live numbers: `uv run --frozen python tools/live_record.py --run <id>` rewrites only the live section of `docs/MEASURED.md`
   and `docs/live-run.json`. Run it again after the run ends for the full-run figures; `tools/measure.py` keeps that section.

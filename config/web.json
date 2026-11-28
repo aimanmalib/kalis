@@ -61,13 +61,20 @@
   ],
   "time_zone": "Asia/Kolkata",
   "uptime": {
-    "_doc": "Cron KALIS-UPTIME (deploy/uptime.sh): public paths checked every 5 min; two failures in a row = one warning; the job removes itself after `until` (UTC date). ADR 0010.",
+    "_doc": "Cron KALIS-UPTIME (deploy/uptime.sh): public paths checked every 5 min; two failures in a row = one warning; the job removes itself after `until` (UTC date). ADR 0010. Data freshness: the newest last_post of fresh_streams on fresh_path must be under fresh_s seconds old (ADR 0018); fail_after stale runs in a row = one warning.",
     "paths": [
       "/",
       "/about",
       "/api/health"
     ],
     "fail_after": 2,
-    "until": "2026-12-10"
+    "until": "2026-12-10",
+    "fresh_path": "/api/health",
+    "fresh_streams": [
+      "kalis",
+      "naive",
+      "truth"
+    ],
+    "fresh_s": 120
   }
 }

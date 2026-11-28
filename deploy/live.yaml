@@ -20,7 +20,7 @@ services:
   kalis-live-generator:
     <<: *role
     container_name: kalis-live-generator
-    restart: "no"  # one scenario run (120 simulated minutes); a rerun is a new KALIS_RUN
+    # endless in live mode (ADR 0018): positions loop, disturbances keep coming; a restart starts again at the current minute
     environment: {MODE: generator, KALIS_LIVE: "1", SEED: "${KALIS_SEED:-1}"}
   kalis-live-inject:
     <<: *role

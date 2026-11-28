@@ -1,0 +1,235 @@
+{
+ "seed": 1,
+ "hours": 8,
+ "margin_s": 735,
+ "pipeline_s": 1282.2,
+ "sampling_s": 124.9,
+ "effective_pace_x": 23.0,
+ "rows": [
+  {
+   "hour": 1,
+   "rss_kb": 116252,
+   "records": 88417,
+   "state_bytes": {
+    "inject": 178195,
+    "kalis": 53201026,
+    "naive": 43169
+   },
+   "kalis": {
+    "ref_events": 130,
+    "fp": 6,
+    "fn": 0,
+    "fp_per_100": 4.62,
+    "fn_per_100": 0.0,
+    "exit_in_silence": 2,
+    "trip_dist_err_pct": 6.42
+   },
+   "naive": {
+    "ref_events": 130,
+    "fp": 109,
+    "fn": 13,
+    "fp_per_100": 83.85,
+    "fn_per_100": 10.0,
+    "exit_in_silence": 13,
+    "trip_dist_err_pct": 346.38
+   }
+  },
+  {
+   "hour": 2,
+   "rss_kb": 118000,
+   "records": 161530,
+   "state_bytes": {
+    "inject": 381463,
+    "kalis": 53132343,
+    "naive": 43545
+   },
+   "kalis": {
+    "ref_events": 146,
+    "fp": 0,
+    "fn": 0,
+    "fp_per_100": 0.0,
+    "fn_per_100": 0.0,
+    "exit_in_silence": 0,
+    "trip_dist_err_pct": 5.91
+   },
+   "naive": {
+    "ref_events": 146,
+    "fp": 147,
+    "fn": 23,
+    "fp_per_100": 100.68,
+    "fn_per_100": 15.75,
+    "exit_in_silence": 10,
+    "trip_dist_err_pct": 372.45
+   }
+  },
+  {
+   "hour": 3,
+   "rss_kb": 149524,
+   "records": 235098,
+   "state_bytes": {
+    "inject": 274425,
+    "kalis": 53097840,
+    "naive": 43457
+   },
+   "kalis": {
+    "ref_events": 127,
+    "fp": 6,
+    "fn": 0,
+    "fp_per_100": 4.72,
+    "fn_per_100": 0.0,
+    "exit_in_silence": 3,
+    "trip_dist_err_pct": 15.43
+   },
+   "naive": {
+    "ref_events": 127,
+    "fp": 137,
+    "fn": 15,
+    "fp_per_100": 107.87,
+    "fn_per_100": 11.81,
+    "exit_in_silence": 11,
+    "trip_dist_err_pct": 362.61
+   }
+  },
+  {
+   "hour": 4,
+   "rss_kb": 148660,
+   "records": 308701,
+   "state_bytes": {
+    "inject": 169746,
+    "kalis": 53132729,
+    "naive": 43361
+   },
+   "kalis": {
+    "ref_events": 134,
+    "fp": 8,
+    "fn": 0,
+    "fp_per_100": 5.97,
+    "fn_per_100": 0.0,
+    "exit_in_silence": 3,
+    "trip_dist_err_pct": 15.81
+   },
+   "naive": {
+    "ref_events": 134,
+    "fp": 115,
+    "fn": 16,
+    "fp_per_100": 85.82,
+    "fn_per_100": 11.94,
+    "exit_in_silence": 10,
+    "trip_dist_err_pct": 310.67
+   }
+  },
+  {
+   "hour": 5,
+   "rss_kb": 149808,
+   "records": 381990,
+   "state_bytes": {
+    "inject": 250111,
+    "kalis": 53078398,
+    "naive": 43433
+   },
+   "kalis": {
+    "ref_events": 135,
+    "fp": 4,
+    "fn": 0,
+    "fp_per_100": 2.96,
+    "fn_per_100": 0.0,
+    "exit_in_silence": 1,
+    "trip_dist_err_pct": 1.03
+   },
+   "naive": {
+    "ref_events": 135,
+    "fp": 114,
+    "fn": 19,
+    "fp_per_100": 84.44,
+    "fn_per_100": 14.07,
+    "exit_in_silence": 10,
+    "trip_dist_err_pct": 309.4
+   }
+  },
+  {
+   "hour": 6,
+   "rss_kb": 151104,
+   "records": 455540,
+   "state_bytes": {
+    "inject": 169660,
+    "kalis": 53074577,
+    "naive": 43409
+   },
+   "kalis": {
+    "ref_events": 141,
+    "fp": 0,
+    "fn": 0,
+    "fp_per_100": 0.0,
+    "fn_per_100": 0.0,
+    "exit_in_silence": 0,
+    "trip_dist_err_pct": 14.5
+   },
+   "naive": {
+    "ref_events": 141,
+    "fp": 132,
+    "fn": 18,
+    "fp_per_100": 93.62,
+    "fn_per_100": 12.77,
+    "exit_in_silence": 13,
+    "trip_dist_err_pct": 349.62
+   }
+  },
+  {
+   "hour": 7,
+   "rss_kb": 153256,
+   "records": 529011,
+   "state_bytes": {
+    "inject": 176658,
+    "kalis": 53100205,
+    "naive": 43289
+   },
+   "kalis": {
+    "ref_events": 129,
+    "fp": 6,
+    "fn": 0,
+    "fp_per_100": 4.65,
+    "fn_per_100": 0.0,
+    "exit_in_silence": 1,
+    "trip_dist_err_pct": 8.23
+   },
+   "naive": {
+    "ref_events": 129,
+    "fp": 145,
+    "fn": 19,
+    "fp_per_100": 112.4,
+    "fn_per_100": 14.73,
+    "exit_in_silence": 14,
+    "trip_dist_err_pct": 312.16
+   }
+  },
+  {
+   "hour": 8,
+   "rss_kb": 153264,
+   "records": 602266,
+   "state_bytes": {
+    "inject": 324159,
+    "kalis": 53036929,
+    "naive": 43329
+   },
+   "kalis": {
+    "ref_events": 135,
+    "fp": 0,
+    "fn": 0,
+    "fp_per_100": 0.0,
+    "fn_per_100": 0.0,
+    "exit_in_silence": 0,
+    "trip_dist_err_pct": 9.34
+   },
+   "naive": {
+    "ref_events": 135,
+    "fp": 143,
+    "fn": 15,
+    "fp_per_100": 105.93,
+    "fn_per_100": 11.11,
+    "exit_in_silence": 12,
+    "trip_dist_err_pct": 336.76
+   }
+  }
+ ],
+ "failed": []
+}

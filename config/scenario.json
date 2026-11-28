@@ -51,6 +51,8 @@
   "drift_s_per_min": {
     "7": 0.5
   },
+  "drift_max_s": 60,
+  "_doc_drift_max_s": "Drift stops growing at this many seconds (0.5 s/min reaches it at minute 120, the end of an offline run). A live run never ends (ADR 0018).",
   "jitter_s": 3,
   "generator": {
     "_doc": "Backup generator (PRD 4.3), used only while the starter kit has no continuous GPS feed. Vehicles loop the routes in config/routes/ at OSRM speeds times a per-vehicle pace, stopping at each site.",

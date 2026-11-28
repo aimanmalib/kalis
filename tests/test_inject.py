@@ -118,7 +118,7 @@ def test_seed_one_rates_within_twenty_percent_of_the_scenario():
     count = collections.Counter(k for lb in labels for k in lb["kinds"])
     assert count["dup"] / clean == pytest.approx(sc["dup_p"], rel=0.2)
     assert count["jump_start"] / clean == pytest.approx(sc["jump_p"], rel=0.2)
-    outages = sum(len(d.outages) for d in inj.devices.values())
+    outages = sum(d.scenario_outages for d in inj.devices.values())
     expected = sc["random_outage_per_hour"] * sc["vehicles"] * sc["minutes"] / 60
     assert outages == pytest.approx(expected, rel=0.2)
     bursts = {(lb["device_id"], lb["arrival"], k) for lb in labels for k in lb["kinds"] if k.startswith("burst_")}
