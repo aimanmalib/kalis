@@ -117,3 +117,24 @@ def test_open_slots_flagged(page_html: str) -> None:
 def test_no_secret_shaped_values(page_html: str) -> None:
     assert not re.search(r"(?i)(password|token)\s*[=:]\s*\S{8,}", page_html)
     assert "KAFKA_SASL_PASSWORD" not in page_html
+
+
+def test_refuses_uncommitted_tree(monkeypatch, tmp_path, capsys) -> None:
+    """Regression: the page was rendered before the last commit and printed a stale commit id."""
+    tool = load_tool()
+    monkeypatch.setattr(tool, "git", lambda *a: " M docs/hantar/HANTAR.md" if a[0] == "status" else "f" * 40)
+    out = tmp_path / "page.html"
+    assert tool.main(["--out", str(out)]) == 1
+    assert not out.exists()
+    assert "uncommitted" in capsys.readouterr().err
+    assert tool.main(["--out", str(out), "--allow-dirty"]) == 0
+    assert "belum dikomit" in out.read_text(encoding="utf-8")
+
+
+def test_renders_clean_tree(monkeypatch, tmp_path) -> None:
+    tool = load_tool()
+    monkeypatch.setattr(tool, "git", lambda *a: "unknown" if a[0] == "status" else "e" * 40)
+    out = tmp_path / "page.html"
+    assert tool.main(["--out", str(out)]) == 0
+    text = out.read_text(encoding="utf-8")
+    assert "e" * 40 in text and "belum dikomit" not in text

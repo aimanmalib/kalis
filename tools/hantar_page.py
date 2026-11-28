@@ -4,7 +4,8 @@ Run: `uv run --frozen python tools/hantar_page.py` (add `--out <file>` to write 
 Form text comes from `docs/hantar/HANTAR.md` (one `## ` section per form field), the field order and literal values from
 `config/hantar.json`, the words around them from `tools/hantar-page.html`. Every `<<TBD` slot still open in the text is listed
 at the top of the page, so the owner sees at once whether it is ready to submit. Re-render after the last commit: the page
-prints the full commit id the form asks for.
+prints the full commit id the form asks for. It refuses to render from a tree with uncommitted changes (the commit id would
+name a commit without them); `--allow-dirty` renders a preview anyway, marked as such in the footer.
 """
 
 from __future__ import annotations
@@ -115,6 +116,12 @@ def git(*args: str) -> str:
     return out.stdout.strip() or "unknown"
 
 
+def dirty() -> list[str]:
+    """Paths `git status --porcelain` reports; empty outside a git checkout (an exported archive has no commit to name)."""
+    status = git("status", "--porcelain")
+    return [] if status == "unknown" else status.splitlines()
+
+
 def render(page: dict[str, Any], text: str, sha: str, rendered: str) -> str:
     texts = sections(text)
     form = []
@@ -148,9 +155,15 @@ def main(argv: list[str] | None = None) -> int:
     page = config.load_json("hantar.json")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default=page["page_out"])
+    ap.add_argument("--allow-dirty", action="store_true", help="render a preview from uncommitted changes")
     args = ap.parse_args(argv)
+    changed = dirty()
+    if changed and not args.allow_dirty:
+        print(f"refusing: {len(changed)} uncommitted change(s), commit first (or --allow-dirty for a preview)",
+              file=sys.stderr)
+        return 1
     text = (ROOT / page["text_file"]).read_text(encoding="utf-8")
-    rendered = datetime.now(MYT).strftime("%d %b %Y %H:%M MYT")
+    rendered = datetime.now(MYT).strftime("%d %b %Y %H:%M MYT") + (" (pratonton, belum dikomit)" if changed else "")
     out_html = render(page, text, git("rev-parse", "HEAD"), rendered)
     out = Path(os.path.expanduser(args.out))
     write_atomic(out, out_html)

@@ -15,7 +15,7 @@
   `uv run --frozen pytest -q -m io -s tests/test_kafka_redpanda.py`.
 - Submission (ADR 0015): `docs/hantar/HANTAR.md` = one section per form field (rules V1.1 section 10), two Condense versions.
   Owner page: `uv run --frozen python tools/hantar_page.py` writes `~/portal/uploads/kalis-HANTAR.html` (full commit id at
-  render time, open `<<TBD` slots listed). Re-render after every commit and after filling a slot. Open: `condense-version`
+  render time, open `<<TBD` slots listed). Re-render after every commit and after filling a slot (it refuses an uncommitted tree). Open: `condense-version`
   (after the install), `youtube-url` (after the owner uploads). Field names follow the form once its screenshots arrive.
 - `MODE=correct` also emits `trip` envelopes (start, end, distance; provisional, final, retract) and corrects clock skew
   (records carry `ts_raw`, `skew_s`, `skew_corrected`; health carries `skew_s` and `skew_estimate_s`). ADR 0005.
