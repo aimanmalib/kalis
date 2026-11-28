@@ -57,7 +57,6 @@ class LiveState:
         self.window_ms = int(web["score_window_min"] * 60_000)
         self.horizon_ms = int(web["final_horizon_s"] * 1000)
         self.event_now: int | None = None
-        self.lags: dict[str, deque] = {s: deque(maxlen=int(web["lag_samples"])) for s in web["streams"]}
         self.holds: dict[str, deque] = {p: deque(maxlen=int(web["lag_samples"])) for p in PIPES}
         self.dup_keys: dict[str, OrderedDict] = {p: OrderedDict() for p in PIPES}
         self.dup_keys_max = int(web["dup_keys_max"])
@@ -82,10 +81,8 @@ class LiveState:
             self.counts[stream] += len(envs)
             self.last_post[stream] = now
             for env in envs:
-                if env["kind"] in ("record", "truth"):
-                    self.lags[stream].append(max(0, now - int(env["ts_emit"])))
-                    if stream in self.holds and env["payload"].get("ts_ingest") is not None:
-                        self.holds[stream].append(max(0, int(env["ts_emit"]) - int(env["payload"]["ts_ingest"])))
+                if env["kind"] == "record" and stream in self.holds and env["payload"].get("ts_ingest") is not None:
+                    self.holds[stream].append(max(0, int(env["ts_emit"]) - int(env["payload"]["ts_ingest"])))
                 self._measure(stream, env)
                 upd = self._apply(stream, env, now)
                 if upd:
@@ -172,9 +169,9 @@ class LiveState:
                     "last_post": dict(self.last_post), "metrics": self._metrics}
 
     def _path(self, now: int) -> dict[str, Any]:
-        """Data path strip: median delivery lag per stream, median hold per pipeline, seconds since the last post."""
-        return {"lag_s": {s: _median(d) for s, d in self.lags.items()},
-                "hold_s": {p: _median(d) for p, d in self.holds.items()},
+        """Data path strip: median hold per pipeline (both stamps in the pipeline's own time), seconds since the last post.
+        No delivery delay: pipeline stamps follow the simulated event clock, which the live generator floors to a minute."""
+        return {"hold_s": {p: _median(d) for p, d in self.holds.items()},
                 "age_s": {s: None if t is None else round((now - t) / 1000.0, 1) for s, t in self.last_post.items()}}
 
     def device(self, dev: str) -> dict[str, Any] | None:

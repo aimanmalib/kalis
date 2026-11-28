@@ -116,7 +116,7 @@
   "path.naive": "Naive pipeline",
   "path.naive_v": "passes each record at once",
   "path.relay": "Relay",
-  "path.relay_v": "delivered in {n} s",
+  "path.relay_v": "{n} messages posted",
   "path.page": "This page",
   "path.page_v": "last update {n} s ago",
   "path.where_host": "Every block is the same container image. The topics are on Condense's Kafka cluster; the blocks run on our server until the Condense install is done.",

@@ -25,8 +25,10 @@ The "Median time error" row read 0.0 s | 0.0 s on both sides and said nothing.
    at or above `finality_s + silence_s`. Both in `config/web.json`.
 3. The table shows "Awaiting confirmation" as its own row and "False exits while a truck was silent" in place of the
    median time error.
-4. A Data path strip names the five blocks (the Condense application names) with live figures: Kalis's median hold, the
-   median delivery delay to this page and the age of the last post (`lag_samples` recent records per stream). Where the
+4. A Data path strip names the five blocks (the Condense application names) with live figures: Kalis's median hold
+   (`lag_samples` recent records), the messages the relay posted and the age of the last post. No delivery delay is shown:
+   pipeline stamps follow the simulated event clock, which the live generator floors to the start minute, so wall clock
+   minus stamp measured 44 s on a healthy run and would have been a wrong number. Where the
    blocks run comes from `blocks_on` in `config/web.json` (`host` now, `condense` after the install), so the sentence
    changes without a code change.
 5. Hero links (video, pipeline, source) come from `links` in `config/web.json`; an empty URL hides the link.

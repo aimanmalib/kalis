@@ -35,7 +35,7 @@
   "window_max_envelopes": 60000,
   "_dup_keys_max": "Record keys remembered per pipeline to count leaked duplicates (oldest dropped first, ADR 0019). 30000 keys = 25 min of the live run at 20 records/s, above the longest outage plus duplicate delay in scenario.json.",
   "dup_keys_max": 30000,
-  "_score_window": "Live scoreboard (ADR 0020): a rolling window of score_window_min minutes of event time, so a gap ages out on its own; a reference event younger than final_horizon_s is shown as awaiting confirmation, not missed, for both pipelines (above finality_s + silence_s in kalis.json). lag_samples = recent records kept per stream for the Data path strip medians.",
+  "_score_window": "Live scoreboard (ADR 0020): a rolling window of score_window_min minutes of event time, so a gap ages out on its own; a reference event younger than final_horizon_s is shown as awaiting confirmation, not missed, for both pipelines (above finality_s + silence_s in kalis.json). lag_samples = recent Kalis and naive records kept for the median hold on the Data path strip.",
   "score_window_min": 60,
   "final_horizon_s": 300,
   "lag_samples": 600,

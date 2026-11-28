@@ -190,7 +190,6 @@
       const p = m.path;
       pathV("gen").textContent = t("path.gen_v", { n: num.format(vehicles.size) });
       pathV("correct").textContent = fill("path.correct_v", p.hold_s.kalis);
-      pathV("relay").textContent = fill("path.relay_v", p.lag_s.kalis);
       pathV("page").textContent = fill("path.page_v", p.age_s.kalis);
       note.textContent = t("live.compare_note", { window: m.window_min, horizon: Math.round(m.horizon_s / 60) });
     }
@@ -203,6 +202,7 @@
       }
     }
     function showCounts() {
+      pathV("relay").textContent = t("path.relay_v", { n: num.format((total.kalis || 0) + (total.naive || 0) + (total.truth || 0)) });
       counts.replaceChildren(...["naive", "kalis", "truth"].map((s) => {
         const c = document.createElement("span");
         c.className = `count count-${s}`;

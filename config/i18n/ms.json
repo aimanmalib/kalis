@@ -116,7 +116,7 @@
   "path.naive": "Saluran naif",
   "path.naive_v": "melepaskan setiap rekod serta-merta",
   "path.relay": "Geganti",
-  "path.relay_v": "sampai dalam {n} s",
+  "path.relay_v": "{n} mesej dihantar",
   "path.page": "Halaman ini",
   "path.page_v": "kemas kini {n} s lalu",
   "path.where_host": "Setiap blok ialah imej kontena yang sama. Topik berada dalam kluster Kafka Condense; blok berjalan di pelayan kami sehingga pemasangan Condense selesai.",
