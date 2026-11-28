@@ -33,11 +33,12 @@
     "exit_in_silence": 0
   },
   "kafka": {
-    "_doc": "Topic = team prefix + short name; the Condense sandbox ACL only allows topics and groups that start with the prefix, and clients cannot create topics (created once in the console, 6 of the 10 allowed). KAFKA_TOPIC_PREFIX from the login overrides team_prefix. modes = input and output topic per MODE (ADR 0007). idle_exit_s 0 = stream until stopped.",
+    "_doc": "Topic = team prefix + short name; the Condense sandbox ACL only allows topics and groups that start with the prefix, and clients cannot create topics (tools/kafka_topics.py creates `create` once through the Kafka console; the sandbox asks for under ten). KAFKA_TOPIC_PREFIX from the login overrides team_prefix. modes = input and output topic per MODE (ADR 0007, ADR 0011: no Split Utility in the workspace, so correct and naive read `injected` and drop truth and label themselves). relay = topic to dashboard stream, and which kinds pass. idle_exit_s 0 = stream until stopped. `disturbed` and `truth` are the Split route of the first install page only (not created, not wired; the page is rewritten with the next Condense install slice).",
     "team_prefix": "kalis_",
     "consumer_group": "transform",
     "topics": {
       "raw": "raw",
+      "gen": "gen",
       "injected": "injected",
       "disturbed": "disturbed",
       "truth": "truth",
@@ -45,15 +46,86 @@
       "naive_out": "naive_out"
     },
     "modes": {
-      "generator": {"out": "raw"},
-      "inject": {"in": "raw", "out": "injected"},
-      "correct": {"in": "disturbed", "out": "out"},
-      "naive": {"in": "disturbed", "out": "naive_out"}
+      "generator": {
+        "out": "gen"
+      },
+      "inject": {
+        "in": "gen",
+        "out": "injected"
+      },
+      "correct": {
+        "in": "injected",
+        "out": "out"
+      },
+      "naive": {
+        "in": "injected",
+        "out": "naive_out"
+      }
     },
     "poll_s": 0.5,
     "idle_exit_s": 0,
     "flush_timeout_s": 30,
-    "producer": {"acks": "all", "linger.ms": 20, "compression.type": "lz4"},
-    "consumer": {"auto.offset.reset": "earliest", "enable.auto.commit": true}
+    "producer": {
+      "acks": "all",
+      "linger.ms": 20,
+      "compression.type": "lz4"
+    },
+    "consumer": {
+      "auto.offset.reset": "earliest",
+      "enable.auto.commit": true
+    },
+    "create": [
+      "gen",
+      "injected",
+      "out",
+      "naive_out"
+    ],
+    "create_spec": {
+      "partitions": 2,
+      "replication": 1
+    },
+    "relay": {
+      "_doc": "MODE=relay (ADR 0011): reads these topics and posts each envelope to the dashboard ingest stream named here. Only the listed kinds pass (the injected topic also carries the disturbed records, which the dashboard does not need).",
+      "group": "relay",
+      "topics": {
+        "out": {
+          "stream": "kalis",
+          "kinds": [
+            "record",
+            "event",
+            "trip",
+            "health",
+            "quarantine"
+          ]
+        },
+        "naive_out": {
+          "stream": "naive",
+          "kinds": [
+            "record",
+            "event",
+            "trip",
+            "health",
+            "quarantine"
+          ]
+        },
+        "injected": {
+          "stream": "truth",
+          "kinds": [
+            "truth",
+            "label"
+          ]
+        }
+      },
+      "batch": 500,
+      "flush_s": 1.0,
+      "retry_s": 1.0,
+      "retries": 60,
+      "timeout_s": 20
+    }
+  },
+  "live": {
+    "_doc": "Live run over Kafka (Jalan A, ADR 0011), used only when KALIS_LIVE=1: the generator starts at the current minute instead of scenario start_utc, waits start_delay_s so consumers that start at the newest offset are listening, then sends records at pace_x times real time (1 = real time).",
+    "pace_x": 1.0,
+    "start_delay_s": 30
   }
 }

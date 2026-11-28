@@ -6,17 +6,22 @@ Condense the same Application is deployed three times (`inject`, `correct`, `nai
 ## Pipeline
 
 ```
-[Input: starter kit or MODE=generator]  ->  kalis_raw
-[Custom Transform  MODE=inject]   kalis_raw        -> kalis_injected   (record, truth, label)
-[Split Utility     kind == record] kalis_injected  -> kalis_disturbed (primary) | kalis_truth (secondary)
-[Custom Transform  MODE=correct]  kalis_disturbed  -> kalis_out
-[Custom Transform  MODE=naive]    kalis_disturbed  -> kalis_naive_out
-[Output: HTTPS]  kalis_out, kalis_naive_out, kalis_truth -> https://kalis.sasateguh.com/ingest/<token>/{kalis|naive|truth}
+[Input: MODE=generator (backup GPS feed)]  ->  kalis_gen
+[Custom Transform  MODE=inject]   kalis_gen       -> kalis_injected   (record, truth, label)
+[Custom Transform  MODE=correct]  kalis_injected  -> kalis_out
+[Custom Transform  MODE=naive]    kalis_injected  -> kalis_naive_out
+[MODE=relay]  kalis_out, kalis_naive_out, truth side of kalis_injected -> dashboard /ingest/<token>/{kalis|naive|truth}
 ```
 
-Six topics. The sandbox asks teams to stay under ten, and the Kafka user cannot create topics itself, so they are created once in
-the Kafka console. Topic and consumer group names must start with the team prefix (`kalis_`), because the access rules only cover
-names with that prefix.
+Four topics of our own plus `kalis_raw`, which a Condense data simulator fills with random worldwide positions (kept apart from
+the backup feed). The workspace has no Split Utility and no HTTPS output connector, so `correct` and `naive` read the injected
+topic and drop `truth` and `label` themselves, and the `relay` role carries results to the dashboard (ADR 0011). The sandbox
+asks teams to stay under ten topics, and the Kafka user cannot create topics itself: `tools/kafka_topics.py` creates them once
+through the Kafka console. Topic and consumer group names must start with the team prefix (`kalis_`), because the access rules
+only cover names with that prefix.
+
+Today (Jalan A) these roles run as containers on our host against the sandbox cluster: `deploy/live.sh start` (`deploy/live.yaml`).
+Inside Condense (Jalan B) the same image is deployed as an Application once per `MODE`.
 
 ## Message format
 
@@ -27,9 +32,7 @@ Every message is one JSON object in UTF-8, keyed by `device_id` (so one device s
  "ts_emit": 1795800001200, "payload": {"lat": 3.0738, "lon": 101.5183, "speed_kmh": 42.0}}
 ```
 
-`kind` is one of `record`, `truth`, `label`, `event`, `trip`, `health`, `quarantine`. The Split Utility routes on `kind` only.
-The corrector and the naive pipeline drop `truth` and `label` without reading them, so they stay correct even if a Split rule
-is missing (a test feeds them mixed input and checks the output is unchanged).
+`kind` is one of `record`, `truth`, `label`, `event`, `trip`, `health`, `quarantine`. The corrector and the naive pipeline drop `truth` and `label` without reading them, so no Split rule is needed (a test feeds them mixed input and checks the output is unchanged).
 
 The starter kit's own message shape is mapped to the canonical record by `config/kit-map.json`. A message that cannot be mapped
 becomes a `quarantine` envelope with a reason; the stream never stops on a bad message.
@@ -40,7 +43,7 @@ Set at deploy time only. Nothing here is stored in the repository or printed in 
 
 | Variable | Needed | Meaning |
 |---|---|---|
-| `MODE` | always | `generator`, `inject`, `correct`, `naive` or `web` |
+| `MODE` | always | `generator`, `inject`, `correct`, `naive`, `web` or `relay` |
 | `KAFKA_BOOTSTRAP_SERVERS` | for Kafka | Broker list. When it is empty the role reads stdin and writes stdout instead |
 | `KAFKA_SECURITY_PROTOCOL` | for Kafka | `PLAINTEXT`, `SASL_PLAINTEXT` or `SASL_SSL`, as the cluster requires |
 | `KAFKA_SASL_MECHANISM` | with SASL | For example `SCRAM-SHA-512` |
@@ -50,6 +53,9 @@ Set at deploy time only. Nothing here is stored in the repository or printed in 
 | `KALIS_TOPIC_IN`, `KALIS_TOPIC_OUT` | optional | Full topic names, when the Application's topics are picked in the console |
 | `KALIS_GROUP` | optional | Consumer group; default is prefix + `transform-<mode>` |
 | `KALIS_IDLE_EXIT_S` | optional | Seconds without input before the role flushes and exits; `0` (default) streams until stopped |
+| `KALIS_OFFSET_RESET` | optional | `earliest` or `latest`: where a new consumer group starts (a live run uses `latest`) |
+| `KALIS_LIVE` | optional | `1`: the generator starts at the current minute and sends in real time (`config/kalis.json` `live`) |
+| `KALIS_RELAY_URL`, `KALIS_INGEST_TOKEN` | relay | Dashboard base URL and ingest token for `MODE=relay` |
 | `SEED` | optional | Scenario seed for `generator` and `inject`; default is the first seed in `config/scenario.json` |
 
 Topic names, the mode to topic wiring and client tuning live in `config/kalis.json` under `kafka`. Changing a topic is a config
@@ -88,7 +94,8 @@ uv run --frozen pytest -q -m io -s tests/test_kafka_redpanda.py
 
 The owner installs the Application with a step-by-step page rendered from config (`uv run --frozen python tools/condense_page.py`,
 ADR 0008). Every value on it (topics, ENVs, version, Split rule, output URLs) comes from `config/kalis.json` and
-`config/condense.json`, so the page and the code cannot disagree on a topic name.
+`config/condense.json`, so the page and the code cannot disagree on a topic name. The first version still shows the Split
+Utility and HTTPS outputs the workspace turned out not to offer; it is rewritten with the next install slice (ADR 0011).
 
 ## Limits
 

@@ -1,11 +1,11 @@
-"""MODE -> entry point. One image, one entry (`python -m kalis`), five roles (PRD 4.8)."""
+"""MODE -> entry point. One image, one entry (`python -m kalis`), five roles (PRD 4.8) plus the relay to the dashboard (ADR 0011)."""
 
 from __future__ import annotations
 
 import importlib
 from collections.abc import Callable
 
-MODES = ("generator", "inject", "correct", "naive", "web")
+MODES = ("generator", "inject", "correct", "naive", "web", "relay")
 
 # module:function for each mode; a mode is listed here once its slice lands.
 ENTRY_POINTS: dict[str, str] = {
@@ -14,6 +14,7 @@ ENTRY_POINTS: dict[str, str] = {
     "correct": "kalis.stream:run_correct",
     "naive": "kalis.stream:run_naive",
     "web": "kalis.web.app:run_web",
+    "relay": "kalis.relay:run_relay",
 }
 
 

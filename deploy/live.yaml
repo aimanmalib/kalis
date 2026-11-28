@@ -1,0 +1,52 @@
+# Live run over the Condense sandbox Kafka cluster (Jalan A, PRD 4.9, ADR 0011): the same image as the dashboard, one
+# container per role. generator -> kalis_gen -> inject -> kalis_injected -> correct -> kalis_out
+#                                                                      \-> naive   -> kalis_naive_out
+# relay reads kalis_out, kalis_naive_out and the truth side of kalis_injected and posts them to the dashboard.
+# Run through deploy/live.sh (it sets KALIS_TAG and KALIS_RUN and reads deploy/hos.env). Consumer groups carry the run id
+# and start at the newest offset, so a new run never reads what an earlier run left in the topics.
+name: kalis-live
+x-role: &role
+  image: kalis:${KALIS_TAG:?}
+  env_file:
+    - ${KALIS_KAFKA_ENV_FILE:?set KALIS_KAFKA_ENV_FILE in deploy/hos.env}
+  read_only: true
+  tmpfs: [/tmp]
+  cpus: 0.5
+  mem_limit: 512m
+  restart: unless-stopped
+  networks: [kalis-live]
+
+services:
+  kalis-live-generator:
+    <<: *role
+    container_name: kalis-live-generator
+    restart: "no"  # one scenario run (120 simulated minutes); a rerun is a new KALIS_RUN
+    environment: {MODE: generator, KALIS_LIVE: "1", SEED: "${KALIS_SEED:-1}"}
+  kalis-live-inject:
+    <<: *role
+    container_name: kalis-live-inject
+    environment: {MODE: inject, SEED: "${KALIS_SEED:-1}", KALIS_OFFSET_RESET: latest, KALIS_GROUP: "kalis_${KALIS_RUN:?}-inject"}
+  kalis-live-correct:
+    <<: *role
+    container_name: kalis-live-correct
+    environment: {MODE: correct, KALIS_OFFSET_RESET: latest, KALIS_GROUP: "kalis_${KALIS_RUN:?}-correct"}
+  kalis-live-naive:
+    <<: *role
+    container_name: kalis-live-naive
+    environment: {MODE: naive, KALIS_OFFSET_RESET: latest, KALIS_GROUP: "kalis_${KALIS_RUN:?}-naive"}
+  kalis-live-relay:
+    <<: *role
+    container_name: kalis-live-relay
+    env_file:
+      - ${KALIS_KAFKA_ENV_FILE:?}
+      - ${KALIS_ENV_FILE:?set KALIS_ENV_FILE in deploy/hos.env}
+    environment: {MODE: relay, KALIS_RELAY_URL: "http://kalis-web:8000", KALIS_OFFSET_RESET: latest,
+                  KALIS_GROUP: "kalis_${KALIS_RUN:?}-relay"}
+    networks: [kalis-live, proxy]
+
+networks:
+  kalis-live:
+    name: kalis-live
+  proxy:
+    name: ${KALIS_NETWORK:?set KALIS_NETWORK in deploy/hos.env}
+    external: true

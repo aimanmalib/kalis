@@ -76,6 +76,18 @@ def group_for(mode: str, cfg: dict[str, Any], env: Mapping[str, str]) -> str:
     return env.get("KALIS_GROUP", "").strip() or f"{prefix(cfg, env)}{cfg['kafka']['consumer_group']}-{mode}"
 
 
+def consumer_conf(cfg: dict[str, Any], env: Mapping[str, str]) -> dict[str, Any]:
+    """Configured consumer tuning; `KALIS_OFFSET_RESET` (`earliest` or `latest`) overrides where a new group starts.
+    A live run starts its groups at `latest` so messages left in the topics by an earlier run are not mixed in."""
+    conf = dict(cfg["kafka"]["consumer"])
+    reset = env.get("KALIS_OFFSET_RESET", "").strip().lower()
+    if reset:
+        if reset not in ("earliest", "latest"):
+            raise KafkaSetupError("KALIS_OFFSET_RESET must be earliest or latest")
+        conf["auto.offset.reset"] = reset
+    return conf
+
+
 def idle_exit_s(cfg: dict[str, Any], env: Mapping[str, str]) -> float:
     """Seconds without a message before the role flushes and exits; 0 = run until stopped (the streaming default)."""
     raw = env.get("KALIS_IDLE_EXIT_S", "").strip()
@@ -157,6 +169,7 @@ def run(mode: str, role: Callable[[Iterable[str]], Iterator[dict[str, Any]]], cf
     try:
         conf = client_conf(env)
         t_in, t_out = topics_for(mode, cfg, env)
+        cons_conf = consumer_conf(cfg, env)
     except KafkaSetupError as err:
         print(f"kalis: {err}", file=sys.stderr)
         return 2
@@ -166,7 +179,7 @@ def run(mode: str, role: Callable[[Iterable[str]], Iterator[dict[str, Any]]], cf
     flag.install()
     consumer = None
     if t_in is not None:
-        consumer = Consumer({**conf, **kafka["consumer"], "group.id": group_for(mode, cfg, env)})
+        consumer = Consumer({**conf, **cons_conf, "group.id": group_for(mode, cfg, env)})
         consumer.subscribe([t_in])
     print(f"kalis: MODE={mode} {t_in or '-'} -> {t_out}", file=sys.stderr)
     try:

@@ -27,7 +27,7 @@ REDPANDA = os.environ.get("KALIS_REDPANDA_IMAGE", "docker.redpanda.com/redpandad
 IMAGE = os.environ.get("KALIS_IMAGE", "kalis:dev")
 N_INPUT = int(os.environ.get("KALIS_IO_RECORDS", "3000"))
 CPUS = "0.75"
-TOPICS = ("kalis_raw", "kalis_injected", "kalis_disturbed", "kalis_out", "kalis_naive_out")
+TOPICS = ("kalis_gen", "kalis_injected", "kalis_out", "kalis_naive_out")
 
 
 def _docker(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -120,7 +120,7 @@ def _comparable(objs: list[dict]) -> list[dict]:
 def test_roles_through_kafka_match_in_process(broker):
     os.environ.pop("KAFKA_BOOTSTRAP_SERVERS", None)
     raw = [stream.encode(o) for o in islice(stream.role_generator(()), N_INPUT)]
-    _produce(broker["bootstrap"], "kalis_raw", raw)
+    _produce(broker["bootstrap"], "kalis_gen", raw)
 
     log = _run_role(broker, "inject")
     want_inj = list(stream.role_inject(raw))
@@ -128,9 +128,8 @@ def test_roles_through_kafka_match_in_process(broker):
     assert _comparable(got_inj) == _comparable(want_inj), log[-500:]
     print("inject", len(raw), "in ->", dict(Counter(o["kind"] for o in got_inj)))
 
-    # what Condense's Split Utility does: records only (truth and labels never reach the corrector)
-    disturbed = [stream.encode(o) for o in got_inj if o["kind"] == "record"]
-    _produce(broker["bootstrap"], "kalis_disturbed", disturbed)
+    # no Split Utility in the workspace (ADR 0011): both pipelines read `injected` and drop truth and labels themselves
+    disturbed = [stream.encode(o) for o in got_inj]
     for mode, topic, role in (("correct", "kalis_out", stream.role_correct),
                               ("naive", "kalis_naive_out", stream.role_naive)):
         log = _run_role(broker, mode)

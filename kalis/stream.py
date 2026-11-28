@@ -64,10 +64,12 @@ def seed_from_env(scenario: dict[str, Any]) -> int:
 
 
 def role_generator(_lines: Iterable[str]) -> Iterator[dict[str, Any]]:
+    from kalis import live
     from kalis.generator import generate
 
     sc = config.load_json("scenario.json")
-    yield from generate(seed_from_env(sc), sc)
+    records = generate(seed_from_env(sc), sc)
+    yield from live.paced(records, config.settings()["live"]) if live.enabled() else records
 
 
 def role_inject(lines: Iterable[str]) -> Iterator[dict[str, Any]]:

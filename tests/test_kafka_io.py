@@ -41,7 +41,7 @@ def test_every_role_has_wiring_and_prefixed_names():
         assert t_out.startswith(pre)
         assert t_in is None if mode == "generator" else t_in.startswith(pre)
         assert kafka_io.group_for(mode, c, {}).startswith(pre)
-    # the corrector and the naive pipeline read the same disturbed stream and write different topics
+    # the corrector and the naive pipeline read the same injected stream and write different topics
     assert kafka_io.topics_for("correct", c, {})[0] == kafka_io.topics_for("naive", c, {})[0]
     assert kafka_io.topics_for("correct", c, {})[1] != kafka_io.topics_for("naive", c, {})[1]
 
