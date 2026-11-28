@@ -19,6 +19,17 @@ been killed and restarted about every 8 hours during judging.
 3. `tools/soak.py` feeds the dashboard state what the relays would post and reports its size as `state_bytes.web`. Its
    windows run at `web_window_max_envelopes` (`config/soak.json`, 300) so they are full inside the first half; the duplicate
    cap is the live value. The same peak-growth check applies.
+4. `tools/web_capacity.py` fills every dashboard window to its live cap from a real snapshot and reports the process memory,
+   because the live windows take days to fill and a 30-minute RSS sample cannot show their ceiling.
+
+## Measured (28 Nov 2026)
+
+- Soak, 8 simulated hours at x67.9: dashboard state 22.76 to 22.86 MB every hour; `failed` empty (`docs/soak.json`).
+- Live container after the deploy: RSS 64.6 MB at start, rising while the LRU filled (25 minutes), then 95 to 106 MB over the
+  next 15 minutes as the capped windows keep filling (labels 160 a minute, alerts about 15 a minute).
+- `tools/web_capacity.py` on the live snapshot, all windows at 60000 and both LRUs at 30000: RSS 431 MB after filling, peak
+  563 MB while scoring and saving, 441 MB after a second full window (no growth past the caps). The container limit is 768 MiB;
+  the server itself adds about 40 MB. At the live rates the alert windows reach their cap after about three days.
 
 ## Consequences
 
