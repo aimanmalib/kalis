@@ -41,3 +41,26 @@ def site_centre(feature: dict[str, Any]) -> tuple[float, float]:
     ring = geom["coordinates"][0]
     pts = ring[:-1] if ring[0] == ring[-1] else ring
     return sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+
+
+def _local_xy(lat0: float, lon0: float, lat: float, lon: float) -> tuple[float, float]:
+    """Equirectangular metres around (lat0, lon0); accurate to well under a metre across a few kilometres."""
+    k = math.radians(1.0) * EARTH_M
+    return (lon - lon0) * k * math.cos(math.radians(lat0)), (lat - lat0) * k
+
+
+def polygon_signed_distance_m(ring: list[list[float]], lat: float, lon: float) -> float:
+    """Distance in metres from (lat, lon) to a GeoJSON ring's edge: negative inside, positive outside."""
+    pts = [_local_xy(lat, lon, p[1], p[0]) for p in ring]
+    if pts[0] != pts[-1]:
+        pts.append(pts[0])
+    inside = False
+    best = math.inf
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        if (y1 > 0) != (y2 > 0) and 0 < (x2 - x1) * (0 - y1) / (y2 - y1) + x1:
+            inside = not inside
+        dx, dy = x2 - x1, y2 - y1
+        seg = dx * dx + dy * dy
+        t = 0.0 if seg == 0 else max(0.0, min(1.0, -(x1 * dx + y1 * dy) / seg))
+        best = min(best, math.hypot(x1 + t * dx, y1 + t * dy))
+    return -best if inside else best

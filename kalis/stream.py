@@ -104,9 +104,9 @@ def read_envelopes(lines: Iterable[str]) -> Iterator[Any]:
 
 
 def run_correct() -> int:
-    from kalis.correct import Corrector
+    from kalis.pipeline import KalisPipeline
 
-    corr = Corrector(config.settings(), canonical_map(config.load_json("kit-map.json")))
+    corr = KalisPipeline(config.settings(), canonical_map(config.load_json("kit-map.json")))
 
     def run() -> Iterator[dict[str, Any]]:
         for env in read_envelopes(sys.stdin):
