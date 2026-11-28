@@ -90,3 +90,28 @@ def run_inject() -> int:
 
     write_all(run(), sys.stdout)
     return 0
+
+
+def read_envelopes(lines: Iterable[str]) -> Iterator[Any]:
+    """JSON lines -> parsed objects; a line that is not JSON comes out as the raw string (the reader decides)."""
+    for line in lines:
+        line = line.strip()
+        if line:
+            try:
+                yield json.loads(line)
+            except ValueError:
+                yield line
+
+
+def run_correct() -> int:
+    from kalis.correct import Corrector
+
+    corr = Corrector(config.settings(), canonical_map(config.load_json("kit-map.json")))
+
+    def run() -> Iterator[dict[str, Any]]:
+        for env in read_envelopes(sys.stdin):
+            yield from corr.feed(env)
+        yield from corr.flush()
+
+    write_all(run(), sys.stdout)
+    return 0

@@ -22,6 +22,8 @@ Inside Condense the image is deployed three times (`inject`, `correct`, `naive`)
 - `kalis/schema.py`: canonical record fields and the envelope.
 - `kalis/adapter.py`: starter-kit message to canonical record, driven by `config/kit-map.json`. A message without a usable device
   id, event time or position becomes a quarantine result with a reason code instead of disappearing.
+- `kalis/correct.py`: the corrector (dedupe, per-device heap and watermark, late and too_late, jump filter, silence, health).
+  It drops every envelope that is not `kind=record` before reading its payload (ADR 0003).
 - `kalis/modes.py` and `kalis/__main__.py`: `MODE` to entry point. A mode is registered when its slice lands; until then the
   process exits with code 2 and says so.
 
