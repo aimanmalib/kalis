@@ -6,68 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Pasang Kalis dalam Condense</title>
 <style>
-:root {
-  --bg: #fffcf6; --ink: #181818; --soft: #ffdfd4; --line: #e3e1db; --accent: #ff2f00;
-  --muted: #5b5853; --panel: #ffffff; --ok: #1d6b45;
-  --sans: Figtree, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #0b1010; --ink: #fafafa; --soft: #2d140e; --line: #282c2c; --muted: #a9adab; --panel: #121818; --ok: #5fd39a; }
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--sans); }
-.wrap { max-width: 46rem; margin: 0 auto; padding: 24px 16px 64px; }
-header.top { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
-header.top svg { flex: none; }
-header.top .brand { font-weight: 700; letter-spacing: -0.01em; }
-header.top .ctx { color: var(--muted); font-size: 14px; }
-h1 { font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 16px; font-weight: 800; }
-.lede { font-size: 1.1rem; margin: 0 0 8px; max-width: 38rem; }
-.meter { margin: 24px 0 40px; }
-.meter .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
-.meter .fill { height: 100%; width: 0; background: var(--accent); transition: width .25s ease-out; }
-.meter p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
-.rule { border: 1.5px solid var(--accent); background: var(--soft); padding: 16px; border-radius: 8px; margin: 0 0 40px; }
-.rule h2 { font-size: 1.15rem; margin: 0 0 8px; }
-.rule p, .rule li { margin: 0 0 8px; }
-.rule ul { margin: 0; padding-left: 20px; }
-ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
-.step { counter-increment: s; position: relative; padding: 0 0 40px 56px; }
-.step::before { content: counter(s); position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%;
-  border: 2px solid var(--ink); display: grid; place-items: center; font-weight: 700; }
-.step::after { content: ""; position: absolute; left: 19px; top: 48px; bottom: 8px; width: 2px; background: var(--line); }
-.step:last-child::after { display: none; }
-.step.done::before { content: "\2713"; background: var(--ok); border-color: var(--ok); color: var(--bg); }
-.step h2 { font-size: 1.4rem; line-height: 1.2; margin: 6px 0 4px; letter-spacing: -0.01em; }
-.time { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
-.step p { margin: 0 0 12px; }
-.step ul, .step ol.sub { margin: 0 0 16px; padding-left: 20px; }
-.step li { margin: 0 0 6px; }
-.vals { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin: 0 0 16px; }
-.vals h3 { font-size: 15px; margin: 0; padding: 12px 12px 4px; }
-.val { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 12px;
-  border-top: 1px solid var(--line); }
-.vals h3 + .val { border-top: 0; }
-.val .k { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
-code { overflow-wrap: anywhere; }
-.val code { min-width: 0; font: 500 14px/1.45 var(--mono); }
-button.copy { font: 600 14px/1 var(--sans); min-height: 40px; min-width: 76px; padding: 0 14px; border-radius: 8px; cursor: pointer;
-  border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
-button.copy.ok { background: var(--ok); border-color: var(--ok); color: var(--bg); }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.if { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 0 0 16px; }
-.if dt { font-weight: 700; }
-.if dd { margin: 0 0 10px; }
-.if dd:last-child { margin-bottom: 0; }
-label.tick { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; min-height: 44px; }
-label.tick input { width: 22px; height: 22px; accent-color: var(--accent); }
-.note { font-size: 14px; color: var(--muted); }
-footer { border-top: 1px solid var(--line); padding-top: 16px; font-size: 14px; color: var(--muted); }
-@media (min-width: 48rem) { .wrap { padding-top: 48px; } .step { padding-left: 72px; } }
-@media (prefers-reduced-motion: reduce) { .meter .fill { transition: none; } }
+$style
 </style>
 </head>
 <body>
@@ -238,45 +177,7 @@ $rows_note
 </footer>
 </div>
 <script>
-(function () {
-  var steps = document.querySelectorAll('.step');
-  var fill = document.getElementById('fill');
-  var count = document.getElementById('count');
-  function update() {
-    var n = 0;
-    steps.forEach(function (s) {
-      var box = s.querySelector('input[type=checkbox]');
-      s.classList.toggle('done', box.checked);
-      if (box.checked) { n += 1; }
-    });
-    fill.style.width = (100 * n / steps.length) + '%';
-    count.textContent = n + ' daripada ' + steps.length + ' langkah siap';
-  }
-  document.addEventListener('change', function (e) {
-    if (e.target.matches('.step input[type=checkbox]')) { update(); }
-  });
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest('button.copy');
-    if (!btn) { return; }
-    var text = btn.parentNode.querySelector('code').textContent;
-    var area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.top = '0';
-    area.style.opacity = '0';
-    document.body.appendChild(area);
-    area.select();
-    area.setSelectionRange(0, text.length);
-    var ok = false;
-    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
-    document.body.removeChild(area);
-    btn.textContent = ok ? 'Disalin' : 'Pilih dan salin';
-    btn.classList.toggle('ok', ok);
-    setTimeout(function () { btn.textContent = 'Salin'; btn.classList.remove('ok'); }, 1600);
-  });
-  update();
-})();
+$script
 </script>
 </body>
 </html>

@@ -1,50 +1,119 @@
 # Kalis: submission text
 
-Copy each section into the matching form field. Numbers come from `docs/MEASURED.md` only.
+One section per field of the submission form (Configure 2026 rules V1.1, section 10). Numbers come from `docs/MEASURED.md` only.
+A slot still open is marked TBD between double angle brackets and is filled once the fact exists (Condense install, video upload).
 
-## Tagline
+## Project title
 
-Fleet alerts that stay correct through dead zones: one Condense transform that restores event time before geofence alerts fire.
+Kalis: fleet alerts that stay correct through dead zones
 
-## Summary
+## Short description
 
-When a truck's tracker loses signal in a tunnel or a basement, it buffers its GPS points and sends them later in one burst: late, out of order, some twice, some off by kilometres. A pipeline that trusts arrival order raises alerts like "Truck 12 left customer site" when the truck never moved. Kalis is one Condense transform that sits in front of the fleet pipeline. It drops duplicates, puts each vehicle's records back in event time order behind a watermark, filters impossible jumps and notices silence, then runs geofence and trip logic. In our offline measurement over five seeds, false alerts fell from 82.89 to 3.02 per 100 reference events, with no missed alerts.
+Telematics devices store GPS when there is no signal and send it later: late, twice, or out of order. A pipeline that trusts arrival order raises alerts for things that never happened. Kalis is a Condense transform that puts every record back at the moment it happened before geofence and trip logic runs.
 
-## Description
+## Target user
 
-Fleet operators run geofence alerts on live GPS. Real trackers do not deliver live GPS. When coverage drops, a tracker buffers its points and sends them later, all at once. The records arrive late, out of order, sometimes twice, and now and then with a position kilometres away. A pipeline that processes records as they land believes all of it. A truck parked in a basement loading bay "leaves" the customer site and "comes back", and a dispatcher has to check an alert that should never have been raised.
+The dispatcher at a truck fleet, who calls a driver or a customer each time a geofence alert fires. Behind that screen, the platform engineer who owns the alerting pipeline and wants one stage to put in front of it.
 
-Kalis fixes the order before the alert logic sees it. It is one Python container with one entry point; an environment variable picks the role. In Condense, the same image runs as three custom transforms:
+## The mobility problem
 
-- `inject` adds dead zones, outages, duplicates, GPS jumps, clock skew and jitter to a clean fleet feed, and keeps the clean copy as ground truth.
-- `correct` is Kalis. Per vehicle it keeps a small heap and a watermark, drops duplicates, releases records in event time order, filters jumps, detects silence and corrects clock skew. Geofence and trip events are provisional first and final once the watermark has passed them. If late data changes the answer, the provisional event is withdrawn.
-- `naive` is the same code with every correction switched off, so the comparison is fair.
+A truck drives into a basement loading bay, under a flyover or along a rural stretch with no signal. The device keeps recording. When coverage returns it sends everything at once: minutes of positions in one burst, some repeated, some out of order, now and then a jump of a few kilometres or a clock that is 90 seconds off.
 
-A dashboard at kalis.sasateguh.com shows both pipelines side by side on the same data and scores them against the ground truth with the same rules. Each truck has a page plotting event time against arrival time, so a burst after a dead zone is visible as a vertical line.
+A pipeline that handles records as they arrive sees the truck leave a customer site while it is only silent, then enter and leave again when the burst lands. The dispatcher gets alerts for things that never happened and misses some that did.
 
-We measured an offline run of a fixed scenario: 20 vehicles, 120 simulated minutes at 1 Hz, 3 dead zones, five seeds. False alerts per 100 reference events fell from 82.89 (naive) to 3.02 (Kalis). Missed alerts fell from 7.98 to 0. Duplicate records let through fell from 14418 to 0. Trip distance error fell from 326.86 % to 3.81 %.
+I measured it. 20 simulated trucks in Bengaluru, 2 hours, 3 dead zones, 5 seeds. The true number of geofence events was 1391. The arrival-order pipeline raised 2433. Of those, 1153 were false, and it missed 111 real ones. It let 14418 duplicate records through, and its trip distances were off by 326.86 %. Someone has to check each alert by hand, and a fleet that bills by the kilometre bills wrong.
 
-We also report what Kalis did not reach. Three of our own targets were missed: false alerts (target 1 or fewer per 100), trip distance error (target 2 %), and false exit alerts while a vehicle was silent (17 against a target of 0). The price of correctness is latency: a final Kalis alert comes a median 136.4 s after the event, because it waits for late data. The scenario was not tuned to pass.
+## The solution
 
-## How we used Condense
+Kalis sits between the raw telemetry topic and whatever reads it. For each truck it removes duplicates, holds records for a short time and releases them in the order they happened, drops GPS jumps no truck could drive, notices when a truck has gone silent, and works out a wrong device clock.
 
-- The team's Kafka topics on the Condense sandbox cluster carry every stream: the fleet feed, the disturbed feed with ground truth, the Kalis output and the naive output.
-- The three roles (`inject`, `correct`, `naive`) are built from one Dockerfile as Condense custom transforms, deployed from our Git repository, each with its own input and output topic. Status in the workspace: <<TBD condense-install-status>>
-- Before the workspace install, the same roles ran as containers on our host against the sandbox cluster; that live run is reported separately from the offline numbers.
-- The workspace has no HTTPS output connector, so a small relay role carries results from Kafka to the dashboard. In a real deployment that relay stands for the customer system.
-- Condense pipeline screenshot: <<TBD condense-screenshot>>
+Alerts come out in two steps. A provisional alert goes out early. It becomes final once the data behind it has settled. If late data proves an alert wrong, Kalis withdraws it and says so.
 
-## Built with
+On the same input as above, Kalis raised 1433 alerts against 1391 true ones: 42 false, 0 missed, 0 duplicates let through, trip distance off by 3.81 %. The dashboard runs both pipelines side by side on live data and scores them against ground truth, so you can watch the gap.
 
-Python 3.12, uv, confluent-kafka (SASL over TLS), FastAPI and uvicorn, Hypothesis for property tests, MapLibre GL JS, Docker, Condense (Kafka and custom transforms), Traefik on our own host. Routes from OSRM over OpenStreetMap data (ODbL).
+## How I used Condense
 
-## AI disclosure
+Use the version that matches the workspace on the day of submission: <<TBD condense-version>>
 
-I directed this project and made the product decisions. Claude Code, an AI coding assistant, wrote the code, tests and documents under my direction during the build window. The video narration is an AI clone of my own voice, and the video says so. Details are in `AI_USAGE.md` in the repository.
+### If all five blocks run in Condense
+
+Everything between the vehicles and the browser runs in my Condense workspace, Kalis. Three custom applications, built in the Condense IDE from one repository and one Dockerfile, run as five deployments:
+
+1. kalis-gen, an input connector. 20 simulated trucks on Bengaluru routes, one record per truck per second, into kalis_gen.
+2. kalis as a transform with MODE=inject. It adds the dead zones, duplicates, jumps and clock errors, and keeps the clean copy as ground truth. Output: kalis_injected.
+3. kalis as a transform with MODE=correct. This is Kalis: the corrector plus the geofence and trip engines. Output: kalis_out.
+4. kalis as a transform with MODE=naive. The same engines, in arrival order, with every correction off. Output: kalis_naive_out.
+5. kalis-relay, an output connector. It posts both outputs and the ground truth to the dashboard over HTTPS.
+
+The stages only talk through topics on the Condense-managed Kafka cluster. Every message is keyed by vehicle, so one truck stays in one partition and in order. The Kafka password and the dashboard token are Password variables in Condense. They are not in the repository.
+
+The workspace has no Split utility and no HTTP output connector, so I did both in my own code: the corrector and the naive pipeline read the same topic and drop ground-truth messages themselves (a test proves the corrector never reads them), and the relay is my own connector.
+
+Only the dashboard runs outside Condense, on my own server. It computes no alerts. It shows what the pipeline sends.
+
+### If only the three transforms run in Condense
+
+The three processing stages run in my Condense workspace, Kalis, as three deployments of one custom transform built in the Condense IDE from this repository: inject (adds the dead zones, duplicates, jumps and clock errors, and keeps ground truth), correct (Kalis) and naive (the same engines in arrival order). They read and write my team's topics on the Condense-managed Kafka cluster, keyed by vehicle.
+
+Two parts are still on my own server: the fleet generator that writes kalis_gen, and the relay that carries the output topics to the dashboard. I ran out of time to publish them as Condense connectors. The image and the code are the same; only where they run differs.
+
+## Challenges
+
+- No Split utility and no HTTP output in the workspace. I had planned around both. The pipeline now needs neither.
+- The Kafka user cannot create topics. I create them once through the Kafka console and keep every name under my team prefix.
+- The cluster uses SASL without TLS. I had planned for TLS, so the protocol is a setting and not code.
+- Too many withdrawn alerts. My first geofence engine withdrew 899 alerts on one seed, 443 of them after they were final. A rule that waits for a late burst to settle brought that to 7, none after final.
+- Correct alerts cost time. Holding an alert until its data has settled makes it slower. I show a provisional alert early and say when it becomes final.
+
+## Limitations
+
+- All vehicle data is simulated: generated trucks on stored Bengaluru routes, with faults injected on purpose so the result can be scored against ground truth. No real fleet has run through Kalis.
+- Kalis missed three of its own targets. False alerts: 3.02 per 100 true events (target 1). Trip distance error: 3.81 % (target 2 %). False exits while a truck was silent: 17 (target 0). I report them as measured and did not tune the scenario.
+- Kalis is slower than the pipeline it replaces. Half of its provisional alerts arrive within 17.38 seconds, and half of its final alerts within 136.4 seconds. The arrival-order pipeline takes 2.58 seconds.
+- The baseline is simple on purpose: the same engines with every correction switched off. I have not measured Kalis against a pipeline that already sorts by device time.
+- Each stage keeps its state in memory. After a restart it starts clean, and decisions near the restart can repeat.
+- The live dashboard covers only its current window. The reviewed numbers are in the measurement file in the repository, with the command that produced them.
+
+## Next steps
+
+1. Run Kalis on stored-and-forwarded records from real devices, through a Condense input connector.
+2. Tune the hold time per device type instead of one value for the fleet.
+3. Checkpoint state so a restart does not repeat decisions.
+4. Package the corrector as a transform any Condense fleet pipeline can put in front of its own alerting, with a field map per device family.
+
+## Tech stack
+
+Python 3.12 with confluent-kafka (librdkafka). One Docker image, role picked by MODE. Condense custom applications on the Condense-managed Kafka cluster (SASL login). FastAPI and server-sent events for the dashboard, plain HTML, CSS and JavaScript with an SVG map and no map tiles. pytest and Hypothesis for tests. Routes from OSRM on OpenStreetMap data.
+
+## Declarations
+
+Built in the window. Everything in the repository was written during the build window. The first commit is 23fa85b, 28 November 2026, 00:35 IST. Nothing from an earlier project is reused. The dashboard's colours and typefaces follow a style I already use on my other sites; its code is new.
+
+Data. Synthetic only. The ten truck routes were fetched once from the public OSRM demo server (OpenStreetMap data, ODbL) and are stored in config/routes.
+
+Third-party code. confluent-kafka (Apache-2.0), FastAPI (MIT), Uvicorn (BSD-3-Clause). For tests: pytest (MIT), Hypothesis (MPL-2.0), httpx (BSD-3-Clause). Fonts: Figtree and Geist Mono (SIL Open Font License 1.1). Licence of this project: MIT.
+
+AI tools. I chose to enter with this problem and I decide what is submitted. The idea and the written plan were drafted with Claude before the build window and approved by me; no code existed before the window opened. Claude Code (Anthropic) then wrote the code, the tests, the documents and the dashboard from that plan, and a separate Claude session reviewed each slice of work before it was accepted. I checked the result through the test suite, the measurement run in the repository (it can be rerun with one command), the sabotage checks listed in the build log, and the live dashboard. The video narration is an AI clone of my own voice, made with ElevenLabs. This write-up was drafted with Claude and edited by me.
+
+Outside help. None. The organizers posted my Kafka login in my team thread on Discord.
+
+## Judge access to the Condense pipeline
+
+Condense: organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The organizers created this workspace for my team.
+
+Kafka: my team's topics are kalis_gen, kalis_injected, kalis_out and kalis_naive_out. kalis_raw is filled by a Condense Data Simulator connector in the same workspace.
+
+Live dashboard, no login: https://kalis.sasateguh.com
+
+The Condense applications build from a private GitLab mirror of the public GitHub repository, with the same commits. I used a separate GitLab account that holds only this repository, because the GitHub connection in Condense asks for access to all private repositories on the account.
+
+No password is in this form or in the repository. If you need another kind of access, message me in my team thread (Kalis, CFG-UHYR).
 
 ## Links
 
-- Live demo: https://kalis.sasateguh.com
+- Live app: https://kalis.sasateguh.com
 - Repository: https://github.com/aimanmalib/kalis
+- Commit: the full commit id entered in the submission form, which is the last commit of the build
 - Video: <<TBD youtube-url>>
-- Slides: <<TBD deck-url>>
+- Architecture diagram: https://github.com/aimanmalib/kalis/blob/main/docs/architecture.svg
+- Slides: https://github.com/aimanmalib/kalis/blob/main/docs/deck.pdf

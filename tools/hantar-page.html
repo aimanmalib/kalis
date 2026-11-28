@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hantar Kalis ke Configure 2026</title>
+<style>
+$style
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Kalis">
+    <rect width="40" height="40" rx="10" fill="#ff2f00"/>
+    <path d="M8 29 L16 21 L19 24 L31 11" fill="none" stroke="#fffcf6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="31" cy="11" r="3.6" fill="#181818" stroke="#fffcf6" stroke-width="2"/>
+  </svg>
+  <div><div class="brand">Kalis</div><div class="ctx">Langkah hantar Configure 2026, untuk Aiman sahaja</div></div>
+</header>
+
+<h1>Hantar Kalis</h1>
+<p class="lede">Lebih kurang $total_min minit, di komputer. Sasaran: $deadline_target. Had terakhir: $deadline_hard.
+Anda boleh menghantar semula sebelum borang ditutup, jadi hantar awal.</p>
+<p class="lede">Setiap nilai ada butang Salin. Tandakan Siap di hujung setiap langkah. Tanda ini hilang bila halaman dimuat semula.</p>
+<div class="meter" aria-live="polite">
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <p id="count">0 daripada $steps_n langkah siap</p>
+</div>
+
+$state
+
+<section class="rule">
+  <h2>Tiga peraturan sebelum mula</h2>
+  <ul>
+    <li>Jangan hantar sebagai lengkap jika tiada sekurang-kurangnya tiga transform Kalis berwarna hijau dalam kanvas Condense.
+      Peraturan acara menyaring «pipeline runs on Condense» sebelum juri memberi markah.</li>
+    <li>Jangan letak kata laluan, token atau alamat broker dalam borang, video atau repo. Akses juri diterangkan dengan perkataan.</li>
+    <li>Selepas Submit: tiada komit, tiada deploy, tiada ganti video. Juri menilai komit yang anda hantar.</li>
+  </ul>
+</section>
+
+<ol class="steps">
+<li class="step">
+  <h2>Semak keadaan Condense</h2>
+  <p class="time">±$min_check minit</p>
+  <p>Buka kanvas Pipelines dalam ruang kerja Kalis di Condense dan kira blok yang berwarna hijau (Running).</p>
+  <dl class="if">
+    <dt>Lima blok hijau (kalis-gen, inject, correct, naive, kalis-relay)</dt>
+    <dd>Pada langkah 5, tampal versi «lima blok» untuk medan Condense.</dd>
+    <dt>Hanya tiga transform hijau (inject, correct, naive)</dt>
+    <dd>Pada langkah 5, tampal versi «tiga transform». Ia berkata jujur bahawa penjana dan relay masih di pelayan kita.</dd>
+    <dt>Kurang daripada tiga</dt>
+    <dd>Berhenti di sini. Hantar nota <code>configure info condense belum</code>. Pembina akan menulis langkah seterusnya.</dd>
+  </dl>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
+  <h2>Sahkan tiga ayat tentang anda</h2>
+  <p class="time">±$min_declare minit</p>
+  <p>Bahagian Declarations dalam borang bercakap bagi pihak anda. Baca tiga ayat ini. Semuanya mesti benar.</p>
+  <ul>
+    <li>Tiada bantuan luar selain pengumuman penganjur dan log masuk Kafka dalam thread pasukan.</li>
+    <li>Suara dalam video ialah klon AI suara anda sendiri (ElevenLabs).</li>
+    <li>Anda yang menekan Publish dan Deploy dalam Condense.</li>
+  </ul>
+  <dl class="if">
+    <dt>Satu ayat tidak benar</dt>
+    <dd>Jangan hantar lagi. Nota <code>configure info deklarasi &lt;ayat yang salah&gt;</code>; pembina membetulkan teks dan menjana semula halaman ini.</dd>
+  </dl>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
+  <h2>Jadikan repo awam</h2>
+  <p class="time">±$min_repo minit</p>
+  <p>Peraturan acara mewajibkan repo GitHub awam hingga pemenang diumum.</p>
+  <ol class="sub">
+    <li>Buka tetapan repo (pautan di bawah), tatal ke bawah ke «Danger Zone».</li>
+    <li>«Change repository visibility» → «Change to public». GitHub meminta anda menaip nama repo: taip <code>aimanmalib/kalis</code>.</li>
+    <li>Buka pautan repo dalam tetingkap peribadi. README dengan logo Kalis kelihatan = siap.</li>
+  </ol>
+  <div class="vals">
+$rows_repo
+  </div>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
+  <h2>Muat naik video ke YouTube</h2>
+  <p class="time">±$min_video minit</p>
+  <ol class="sub">
+    <li>Ambil fail <code>$video_file</code> dari FILE DROP.</li>
+    <li>YouTube Studio → Create → Upload videos. Tampal tajuk dan keterangan di bawah.</li>
+    <li>Audience: «No, it's not made for kids».</li>
+    <li>Altered or synthetic content: «Yes» (suara ialah klon AI).</li>
+    <li>Visibility: «Unlisted». Salin pautan video.</li>
+  </ol>
+  <div class="vals">
+$rows_youtube
+  </div>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
+  <h2>Isi borang hantar</h2>
+  <p class="time">±$min_form minit</p>
+  <p>Borang Google ada dalam Discord Condense Community, saluran #announcements. Nama medan dalam borang mungkin berbeza sedikit:
+    padankan ikut maksud. Medan bertanda jalur merah masih ada slot kosong; isi atau minta pembina menjana semula halaman ini.</p>
+  <div class="vals">
+$rows_form
+  </div>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
+  <h2>Submit dan simpan resit</h2>
+  <p class="time">±$min_receipt minit</p>
+  <ol class="sub">
+    <li>Tekan Submit. Tangkap skrin halaman pengesahan dan simpan ke FILE DROP sebagai <code>kalis-resit.png</code>.</li>
+    <li>Hantar nota ini (tambah pautan YouTube di hujung).</li>
+  </ol>
+  <div class="vals">
+$rows_note
+  </div>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+</ol>
+<footer>
+  <p>Dijana dari repo kalis, komit $commit_short, pada $rendered. Tiada kata laluan atau token dalam halaman ini.</p>
+</footer>
+</div>
+<script>
+$script
+</script>
+</body>
+</html>

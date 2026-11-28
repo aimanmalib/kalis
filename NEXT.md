@@ -13,7 +13,10 @@
   topics are created once in the Kafka console (budget: under ten) when the kit's input topic is known. Image: `kalis:dev`
   (`git ls-files -co --exclude-standard | tar -T - -cf - | ~/bin/bina-imej.sh -t kalis:dev -`). I/O test:
   `uv run --frozen pytest -q -m io -s tests/test_kafka_redpanda.py`.
-- `docs/hantar/HANTAR.md` is written in the README and submission slice (the house template failed the public text style check, so it was not kept).
+- Submission (ADR 0015): `docs/hantar/HANTAR.md` = one section per form field (rules V1.1 section 10), two Condense versions.
+  Owner page: `uv run --frozen python tools/hantar_page.py` writes `~/portal/uploads/kalis-HANTAR.html` (full commit id at
+  render time, open `<<TBD` slots listed). Re-render after every commit and after filling a slot. Open: `condense-version`
+  (after the install), `youtube-url` (after the owner uploads). Field names follow the form once its screenshots arrive.
 - `MODE=correct` also emits `trip` envelopes (start, end, distance; provisional, final, retract) and corrects clock skew
   (records carry `ts_raw`, `skew_s`, `skew_corrected`; health carries `skew_s` and `skew_estimate_s`). ADR 0005.
 - `MODE=naive` works the same way (`... | MODE=naive python -m kalis`). Offline numbers: `uv run --frozen python tools/measure.py`
@@ -43,13 +46,11 @@
 - UI polish done (P3a, `docs/DESIGN.md` components, screens in `docs/screens/`).
 - README v1, `AI_USAGE.md`, `docs/hantar/HANTAR.md`, CONTRIBUTING and `.github` templates done (P3b); `gilap readme ~/kalis` passes.
   README images: `docs/brand/logo.svg`, `docs/images/` (GIF from `tools/gif.py` against the live site; PNG crops of
-  `docs/screens/`). README links the slides; the video link comes in P3d. HANTAR slots `<<TBD …>>` (video URL, slides URL,
-  Condense screenshot, install status) are filled in P3e or after the owner's install. Before the repo goes public: CLAUDE.md,
+  `docs/screens/`). README links the slides; the video link comes in P3d. HANTAR open slots: see the submission line above. Before the repo goes public: CLAUDE.md,
   NEXT.md and the house templates in `docs/hantar/` (GALERI, NARATOR, POLISI-AI, SKRIP-VIDEO) are internal notes (gilap warns);
   the repo description is unset. Rerun `tools/live_record.py --run 202611281248` once that run has ended.
 - Slides (P3c, ADR 0013): edit `deck/kandungan.json`, images from `tools/deck_img.py`, rebuild with `python3 -P -E ~/hackathon/pakej dek ~/kalis`, check with the
   engine's `semak.py` and `ukur_saiz.py … 24`, look at every page, copy `docs/deck.pdf` to `~/portal/uploads/kalis-deck.pdf` (same sha256).
-- Next slice: video (P3d).
 - Demo video (ADR 0014): `python3 -P -E ~/hackathon/pakej video bina ~/kalis` then `video akhir` rebuilds `video/demo.mp4` and
   `video/JANA.json` from `video/skrip.json`, `video/filem.json` and `video/index.tmpl` (voice cache in `video/work/`, not tracked;
   a changed narration line costs voice credits). Stills before a render: `tools/video_stills.py`. Copy the result to

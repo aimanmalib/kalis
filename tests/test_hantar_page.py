@@ -1,0 +1,106 @@
+"""Owner's submission page (tools/hantar_page.py, ADR 0015)."""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+from pathlib import Path
+
+import pytest
+
+from kalis import config
+
+ROOT = Path(__file__).resolve().parent.parent
+TOOL = ROOT / "tools" / "hantar_page.py"
+
+SAMPLE = """# Title
+
+Intro with no slot.
+
+## Short description
+
+One two three.
+
+## How I used Condense
+
+Pick: <<TBD condense-version>>
+
+### Five blocks
+
+All in Condense.
+
+### Three transforms
+
+Some in Condense.
+
+## Links
+
+- Video: <<TBD youtube-url>>
+"""
+
+
+def load_tool():
+    spec = importlib.util.spec_from_file_location("hantar_page", TOOL)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_sections_split_on_headings() -> None:
+    texts = load_tool().sections(SAMPLE)
+    assert texts["Short description"] == "One two three."
+    assert texts["How I used Condense"] == "Pick: <<TBD condense-version>>"
+    assert texts["How I used Condense/Five blocks"] == "All in Condense."
+    assert texts["How I used Condense/Three transforms"] == "Some in Condense."
+    assert "Title" not in texts
+
+
+def test_open_slots_listed() -> None:
+    assert load_tool().open_slots(SAMPLE) == ["condense-version", "youtube-url"]
+    assert load_tool().open_slots("no slot here") == []
+
+
+def test_every_form_source_exists_in_the_real_text() -> None:
+    """A renamed heading in HANTAR.md must not silently drop a form field."""
+    tool = load_tool()
+    page = config.load_json("hantar.json")
+    texts = tool.sections((ROOT / page["text_file"]).read_text(encoding="utf-8"))
+    for field in page["form"]:
+        value, _ = tool.resolve(field["source"], texts, "f" * 40)
+        assert value.strip(), field["label"]
+
+
+@pytest.fixture(scope="module")
+def page_html() -> str:
+    tool = load_tool()
+    page = config.load_json("hantar.json")
+    text = (ROOT / page["text_file"]).read_text(encoding="utf-8")
+    return tool.render(page, text, "0123456789abcdef0123456789abcdef01234567", "28 Nov 2026 23:00 MYT")
+
+
+def test_page_is_complete_and_self_contained(page_html: str) -> None:
+    assert "$" not in re.sub(r"<script>.*?</script>", "", page_html, flags=re.S)
+    assert "0123456789abcdef0123456789abcdef01234567" in page_html
+    assert page_html.count('<li class="step">') == len(config.load_json("hantar.json")["minutes"])
+    for banned in ("localStorage", "sessionStorage", "<link ", "src=\"http"):
+        assert banned not in page_html
+    assert "document.execCommand('copy')" in page_html
+
+
+def test_every_form_field_rendered(page_html: str) -> None:
+    for field in config.load_json("hantar.json")["form"]:
+        assert field["label"].replace("(", "") in page_html.replace("(", "")
+
+
+def test_open_slots_flagged(page_html: str) -> None:
+    text = (ROOT / config.load_json("hantar.json")["text_file"]).read_text(encoding="utf-8")
+    slots = load_tool().open_slots(text)
+    if slots:
+        assert f"Belum sedia: {len(slots)} slot kosong" in page_html
+    else:
+        assert "Teks sedia" in page_html
+
+
+def test_no_secret_shaped_values(page_html: str) -> None:
+    assert not re.search(r"(?i)(password|token)\s*[=:]\s*\S{8,}", page_html)
+    assert "KAFKA_SASL_PASSWORD" not in page_html

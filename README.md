@@ -39,7 +39,7 @@ The naive pipeline is the same code with every correction switched off, so the d
 | Part | What runs | File |
 |---|---|---|
 | Kafka topics on the Condense sandbox cluster | `kalis_gen`, `kalis_injected`, `kalis_out`, `kalis_naive_out`, created once | [`tools/kafka_topics.py`](tools/kafka_topics.py), [`config/kalis.json`](config/kalis.json) |
-| Kafka client (SASL and TLS from runtime environment) | every role reads and writes Condense topics | [`kalis/kafka_io.py`](kalis/kafka_io.py) |
+| Kafka client (SASL login, protocol and credentials from runtime environment) | every role reads and writes Condense topics | [`kalis/kafka_io.py`](kalis/kafka_io.py) |
 | One image, one entry point per role | `MODE=inject`, `correct`, `naive` as Condense custom transforms | [`Dockerfile`](Dockerfile), [`kalis/modes.py`](kalis/modes.py) |
 | Install steps for the Condense workspace | the three transforms from a GitLab repo, each with its own input and output topic | [`docs/CONDENSE.md`](docs/CONDENSE.md), [`config/condense.json`](config/condense.json), ADR [0012](docs/decisions/0012-condense-install-path-b.md) |
 | Live run against the sandbox cluster | generator, transforms and relay as containers on our host | [`deploy/live.sh`](deploy/live.sh), ADR [0011](docs/decisions/0011-live-run-and-relay.md) |

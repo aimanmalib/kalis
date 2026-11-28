@@ -6,7 +6,8 @@ Kalis was built during Configure 2026 (28 to 29 Nov 2026) by one person working 
 
 | Part | Done by |
 |---|---|
-| The idea, the problem to solve and the product decisions | The owner, Aiman Malib, in a written plan approved before the build window opened |
+| The idea and the written plan | Drafted with Claude before the build window; chosen and approved by the owner, Aiman Malib. No code existed before the window opened |
+| The product decisions and what is submitted | The owner |
 | Code, tests, configuration and deployment scripts | Claude Code (an AI coding assistant, Anthropic models), under the owner's direction |
 | Documents in this repository (README, ADRs, measurement report, install page) | Claude Code, reviewed against the plan |
 | Dashboard design | Claude Code, following the owner's measured design preferences |

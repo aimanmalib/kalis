@@ -24,8 +24,15 @@ sys.path.insert(0, str(ROOT))
 from kalis import config  # noqa: E402
 from kalis.kafka_io import topics_for  # noqa: E402
 
-TEMPLATE = Path(__file__).resolve().parent / "condense-page.html"
+TOOLS = Path(__file__).resolve().parent
+TEMPLATE = TOOLS / "condense-page.html"
 INDENT = "    "
+
+
+def shared() -> dict[str, str]:
+    """Style and script both owner pages share (tools/owner-page.css, tools/owner-page.js)."""
+    return {"style": (TOOLS / "owner-page.css").read_text(encoding="utf-8").rstrip("\n"),
+            "script": (TOOLS / "owner-page.js").read_text(encoding="utf-8").rstrip("\n")}
 
 
 def row(label: str, value: str) -> str:
@@ -101,6 +108,7 @@ def render(cfg: dict[str, Any], page: dict[str, Any], commit: str, kafka_env: di
         "dashboard": html.escape(page["dashboard"]),
         "rows_note": row("Nota", "configure condense siap"),
         "commit": html.escape(commit),
+        **shared(),
     }
     return Template(TEMPLATE.read_text(encoding="utf-8")).substitute(values)
 
