@@ -1,0 +1,70 @@
+"""Live scoreboard (ADR 0020): a run still going scores missed alerts only past the finality horizon, for both pipelines.
+
+Fixture = the repo's own seed-1 run cut at minute 42 of arrival without flushing the pipelines, which is what the live
+dashboard sees mid-run. Before ADR 0020 Kalis showed every event younger than its confirmation time as missed.
+"""
+
+from functools import lru_cache
+
+from kalis import config, stream
+from kalis.generator import generate, load_routes
+from kalis.inject import inject, pick_dead_zones
+from kalis.naive import NaivePipeline
+from kalis.pipeline import KalisPipeline
+from kalis.web.state import LiveState
+
+CUT_MIN = 42
+
+
+@lru_cache(maxsize=1)
+def _run_cut() -> dict[str, list[dict]]:
+    sc, cfg, sites = config.load_json("scenario.json"), config.settings(), config.load_json("geofences.geojson")
+    canon = stream.canonical_map(config.load_json("kit-map.json"))
+    envs = list(inject(generate(1, sc, load_routes()), 1, sc, pick_dead_zones(1, sc, load_routes())))
+    start = min(e["ts_emit"] for e in envs)
+    envs = [e for e in envs if e["ts_emit"] < start + CUT_MIN * 60_000]
+    out = {"truth": [e for e in envs if e["kind"] in ("truth", "label")]}
+    recs = [e for e in envs if e["kind"] == "record"]
+    for name, pipe in (("naive", NaivePipeline(cfg, canon, sites)), ("kalis", KalisPipeline(cfg, canon, sites))):
+        out[name] = [o for e in recs for o in pipe.feed(e)]
+    return out
+
+
+def _metrics(web_over: dict | None = None, lost: tuple[int, int] | None = None) -> dict:
+    web = {**config.load_json("web.json"), **(web_over or {})}
+    st = LiveState(web, config.settings(), config.load_json("geofences.geojson"), clock=lambda: 0)
+    run = _run_cut()
+    start = min(e["ts_emit"] for e in run["truth"])
+    for s in ("truth", "naive", "kalis"):
+        envs = run[s]
+        if lost:  # posts lost while the dashboard was down: both pipelines miss the same arrival minutes
+            envs = [e for e in envs if s == "truth" or not lost[0] <= (e["ts_emit"] - start) // 60_000 < lost[1]]
+        st.add(s, envs)
+    return st.metrics(force=True)
+
+
+def test_missed_counts_only_past_the_horizon_for_both_pipelines():
+    m = _metrics()
+    assert (m["naive"]["fn"], m["kalis"]["fn"]) == (9, 0)  # PRAHANTAR appendix D, minute 42, seed 1
+    assert (m["naive"]["fp"], m["kalis"]["fp"]) == (91, 6)
+    assert m["kalis"]["awaiting"] > 0  # the young events are shown apart, not hidden
+    assert m["kalis"]["exit_in_silence"] < m["naive"]["exit_in_silence"]
+
+
+def test_horizon_zero_brings_back_the_young_events_as_missed():
+    m = _metrics({"final_horizon_s": 0})
+    assert m["kalis"]["fn"] > 0 and m["kalis"]["awaiting"] == 0
+
+
+def test_horizon_is_past_kalis_confirmation():
+    web, cfg = config.load_json("web.json"), config.settings()
+    assert web["final_horizon_s"] >= cfg["finality_s"] + cfg["silence_s"]
+
+
+def test_a_dashboard_gap_ages_out_of_the_rolling_window():
+    gap = (5, 10)
+    whole = _metrics({"score_window_min": 10_000}, lost=gap)
+    assert whole["kalis"]["fn"] > 0  # without a window the lost minutes stay "missed" for good
+    rolled = _metrics({"score_window_min": 20}, lost=gap)
+    assert rolled["kalis"]["fn"] == 0
+    assert rolled["kalis"]["ref_events"] < whole["kalis"]["ref_events"]

@@ -180,9 +180,22 @@
       if (!m) return "–";
       const v = m[key];
       if (v == null) return "–";
-      return key === "median_err_s" ? t("metric.seconds", { n: v.toFixed(1) }) : num.format(v);
+      return num.format(v);
     };
+    const note = document.querySelector("[data-note]");
+    const pathV = (p) => document.querySelector(`[data-p="${p}"] [data-v]`);
+    const fill = (key, v) => (v == null ? "–" : t(key, { n: v.toFixed(1) }));
+    function dataPath(m) {
+      if (!m || !m.path) return;
+      const p = m.path;
+      pathV("gen").textContent = t("path.gen_v", { n: num.format(vehicles.size) });
+      pathV("correct").textContent = fill("path.correct_v", p.hold_s.kalis);
+      pathV("relay").textContent = fill("path.relay_v", p.lag_s.kalis);
+      pathV("page").textContent = fill("path.page_v", p.age_s.kalis);
+      note.textContent = t("live.compare_note", { window: m.window_min, horizon: Math.round(m.horizon_s / 60) });
+    }
     function metrics(m) {
+      dataPath(m);
       for (const row of document.querySelectorAll("[data-m]")) {
         const [naive, kalis] = row.querySelectorAll("td");
         naive.textContent = fmt(row.dataset.m, m && m.naive);

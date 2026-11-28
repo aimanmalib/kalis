@@ -35,7 +35,9 @@ def site_values() -> dict[str, str]:
         digest.update((STATIC_DIR / name).read_bytes())
     base = web["public_url"].rstrip("/")
     card = hashlib.sha256((STATIC_DIR / web["share_image"].removeprefix("/static/")).read_bytes()).hexdigest()[:10]
-    return {"site.url": base, "site.image": f"{base}{web['share_image']}?v={card}", "asset.v": digest.hexdigest()[:10]}
+    links = {f"link.{k}": v for k, v in web["links"].items()}
+    return {"site.url": base, "site.image": f"{base}{web['share_image']}?v={card}", "asset.v": digest.hexdigest()[:10],
+            "blocks_on": web["blocks_on"], **links}
 
 
 def pick_lang(query: str | None, accept: str | None) -> str:
@@ -54,6 +56,7 @@ def render(page: str, lang: str, extra: dict[str, Any] | None = None) -> str:
     msgs = config.messages(lang)
     other = "ms" if lang == "en" else "en"
     values = {**msgs, **site_values(), "lang": lang, "title": msgs[f"{page}.title"].replace("{device}", str((extra or {}).get("device", ""))), "lang.other": other, "page": page,
+              "path.where": msgs[f"path.where_{site_values()['blocks_on']}"],
               "i18n.json": json.dumps(msgs, ensure_ascii=False), **(extra or {})}
     return _SLOT.sub(lambda m: html.escape(str(values[m.group(1)])) if m.group(1) in values else m.group(0),
                      _template("_layout").replace("{{> body}}", _template(page)))

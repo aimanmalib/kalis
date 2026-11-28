@@ -4,6 +4,8 @@ The measurer is the same code as `tools/measure.py` (PRD 4.7): reference = the g
 `kind=truth` records as they arrive (in event order on the truth topic); outputs = the alerts and trips each pipeline
 posted. Only what the scorer needs is kept (alerts, trips, silence labels, duplicate keys), so memory stays bounded:
 every window is a capped deque and the duplicate keys are an LRU of `dup_keys_max` keys per pipeline (ADR 0019).
+The scoreboard is a rolling window in event time (`score_window_min`): a gap (a redeploy, a lost post) ages out on its
+own, and a reference event younger than `final_horizon_s` is "awaiting", not "missed", for both pipelines (ADR 0020).
 """
 
 from __future__ import annotations
@@ -27,6 +29,19 @@ def _now_ms() -> int:
     return int(time.time() * 1000)
 
 
+def _event_ms(env: dict[str, Any]) -> int:
+    """Event time of a stored envelope or label: what the rolling window prunes by."""
+    if "ts_true" in env:
+        return int(env["ts_true"])
+    p = env.get("payload", {})
+    return int(env.get("ts_event") or p.get("ts_event") or p.get("ts_start") or 0)
+
+
+def _median(xs: deque) -> float | None:
+    s = sorted(xs)
+    return None if not s else round(s[len(s) // 2] / 1000.0, 1)
+
+
 class LiveState:
     def __init__(self, web: dict[str, Any], cfg: dict[str, Any], sites_geojson: dict[str, Any], clock=_now_ms):
         self.web, self.cfg, self.clock = web, cfg, clock
@@ -39,6 +54,11 @@ class LiveState:
         self.ref: deque = deque(maxlen=cap)
         self.scored: dict[str, deque] = {p: deque(maxlen=cap) for p in PIPES}
         self.labels: deque = deque(maxlen=cap)
+        self.window_ms = int(web["score_window_min"] * 60_000)
+        self.horizon_ms = int(web["final_horizon_s"] * 1000)
+        self.event_now: int | None = None
+        self.lags: dict[str, deque] = {s: deque(maxlen=int(web["lag_samples"])) for s in web["streams"]}
+        self.holds: dict[str, deque] = {p: deque(maxlen=int(web["lag_samples"])) for p in PIPES}
         self.dup_keys: dict[str, OrderedDict] = {p: OrderedDict() for p in PIPES}
         self.dup_keys_max = int(web["dup_keys_max"])
         self.dups = {p: 0 for p in PIPES}
@@ -62,6 +82,10 @@ class LiveState:
             self.counts[stream] += len(envs)
             self.last_post[stream] = now
             for env in envs:
+                if env["kind"] in ("record", "truth"):
+                    self.lags[stream].append(max(0, now - int(env["ts_emit"])))
+                    if stream in self.holds and env["payload"].get("ts_ingest") is not None:
+                        self.holds[stream].append(max(0, int(env["ts_emit"]) - int(env["payload"]["ts_ingest"])))
                 self._measure(stream, env)
                 upd = self._apply(stream, env, now)
                 if upd:
@@ -73,8 +97,12 @@ class LiveState:
         kind, p = env["kind"], env["payload"]
         if stream == "truth":
             if kind == "truth":
+                ts = int(env["ts_event"])
                 for eng in self.ref_engines:
-                    self.ref.extend(eng.add(p, int(env["ts_event"])))
+                    self.ref.extend(eng.add(p, ts))
+                if self.event_now is None or ts > self.event_now:
+                    self.event_now = ts
+                    self._prune(ts - self.window_ms)
             elif kind == "label" and p.get("copy", 0) == 0 and any(k in measure.SILENT_KINDS for k in p.get("kinds", ())):
                 self.labels.append(p)
             return
@@ -90,6 +118,12 @@ class LiveState:
             seen[key] = None
             if len(seen) > self.dup_keys_max:
                 seen.popitem(last=False)
+
+    def _prune(self, cutoff: int) -> None:
+        """Drop what fell out of the rolling event-time window (deques are close to event order)."""
+        for dq in (self.ref, self.labels, *self.scored.values()):
+            while dq and _event_ms(dq[0]) < cutoff:
+                dq.popleft()
 
     def _apply(self, stream: str, env: dict[str, Any], now: int) -> dict[str, Any] | None:
         kind, dev, p = env["kind"], env.get("device_id"), env["payload"]
@@ -137,6 +171,12 @@ class LiveState:
             return {"vehicles": vehicles, "feed": list(self.feed), "counts": dict(self.counts),
                     "last_post": dict(self.last_post), "metrics": self._metrics}
 
+    def _path(self, now: int) -> dict[str, Any]:
+        """Data path strip: median delivery lag per stream, median hold per pipeline, seconds since the last post."""
+        return {"lag_s": {s: _median(d) for s, d in self.lags.items()},
+                "hold_s": {p: _median(d) for p, d in self.holds.items()},
+                "age_s": {s: None if t is None else round((now - t) / 1000.0, 1) for s, t in self.last_post.items()}}
+
     def device(self, dev: str) -> dict[str, Any] | None:
         with self.lock:
             if not any(dev in t for t in self.trails.values()) and dev not in self.health:
@@ -158,12 +198,17 @@ class LiveState:
                 return None
             ref, labels = list(self.ref), list(self.labels)
             outs, dups = {p: list(self.scored[p]) for p in PIPES}, dict(self.dups)
+            end = self.event_now or 0
+            path = self._path(now)
+        since, until = end - self.window_ms, end - self.horizon_ms
         result: dict[str, Any] = {}
         for p in PIPES:
-            raw = measure.score(self.cfg, ref, outs[p], labels)
+            raw = measure.score(self.cfg, ref, outs[p], labels, since_ms=since, until_ms=until)
             raw["dup_leaked"] = dups[p]
-            result[p] = measure.summarise([raw])
+            result[p] = {**measure.summarise([raw]), "awaiting": raw["awaiting"]}
         result["truth_records"] = self.counts["truth"]
+        result["window_min"], result["horizon_s"] = self.web["score_window_min"], self.web["final_horizon_s"]
+        result["path"] = path
         self._metrics, self._metrics_at = result, now
         return result
 
@@ -175,7 +220,7 @@ class LiveState:
         path = folder / self.web["snapshot_file"]
         with self.lock:
             data = {"v": 2, "saved": self.clock(), "ref": list(self.ref), "labels": list(self.labels),
-                    "scored": {p: list(d) for p, d in self.scored.items()}, "dups": self.dups, "counts": self.counts,
+                    "scored": {p: list(d) for p, d in self.scored.items()}, "dups": self.dups, "counts": self.counts, "event_now": self.event_now,
                     "positions": self.positions, "health": self.health, "feed": list(self.feed),
                     "trails": {s: {d: list(t) for d, t in tr.items()} for s, tr in self.trails.items()}}
         tmp = path.with_suffix(f".{os.getpid()}.tmp")
@@ -202,6 +247,7 @@ class LiveState:
                 for d, t in data["trails"].get(s, {}).items():
                     self.trails[s][d] = deque(t, maxlen=cap)
                 self.counts[s] = int(data["counts"].get(s, 0))
+            self.event_now = data.get("event_now") or max((_event_ms(e) for e in self.ref), default=None)
             self.health.update(data["health"])
             self.feed.extend(data["feed"])
             self.version += 1

@@ -187,3 +187,31 @@ p { margin: 0; }
   .seg { width: 100%; }
   .seg button { flex: 1 1 auto; padding-inline: 8px; font-size: 13px; }
 }
+
+.for { font-size: var(--h3); font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; max-width: 34ch; }
+.links { display: flex; flex-wrap: wrap; gap: var(--u) calc(1.5 * var(--u)); }
+.links a[href=""] { display: none; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 calc(2.25 * var(--u)); border-radius: 999px;
+  background: var(--signal); color: #fff; font-weight: 650; text-decoration: none; border: 1.5px solid var(--signal); }
+.btn-2 { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn:hover { text-decoration: none; }
+.btn-2:hover { border-color: var(--signal); }
+
+.path { padding-bottom: calc(5 * var(--u)); display: grid; gap: calc(1.5 * var(--u)); }
+.path-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--u); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.path-list > li { position: relative; display: grid; align-content: start; gap: 2px; padding: calc(1.5 * var(--u));
+  border: 1px solid var(--rule); border-radius: var(--radius); min-width: 0; font-size: 14px; }
+.path-list > li.k { border-color: var(--signal); grid-column: 1 / -1; }
+.path-list b { font-weight: 650; }
+.path-list .mono { font-size: var(--small); color: var(--ink-2); overflow-wrap: anywhere; }
+.path-list i { font-style: normal; font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 13px; }
+.path-list .k > i { color: var(--signal-ink); }
+.path-alt { display: grid; gap: 2px; margin-top: var(--u); padding-top: var(--u); border-top: 1px dashed var(--rule); }
+@media (min-width: 900px) {
+  .path-list { grid-template-columns: 1fr 1fr 1.4fr 1fr 1fr; gap: calc(3 * var(--u)); }
+  .path-list > li.k { grid-column: auto; }
+  .path-list > li:not(:last-child)::after { content: ""; position: absolute; top: 50%; right: calc(-2.5 * var(--u));
+    width: calc(2 * var(--u)); height: 1.5px; background: var(--ink-2); }
+}
+@media (max-width: 899px) { .hero { padding-block: calc(4 * var(--u)) calc(4 * var(--u)); } }
+.osm { margin-left: auto; color: var(--ink-2); font-size: var(--small); }

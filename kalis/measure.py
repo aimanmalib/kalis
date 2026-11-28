@@ -119,12 +119,23 @@ def _in_spans(spans: list[tuple[int, int]], ts: int) -> bool:
 
 
 def score(cfg: dict[str, Any], ref_envs: list[dict[str, Any]], out_envs: list[dict[str, Any]],
-          labels: list[dict[str, Any]]) -> dict[str, Any]:
-    """Raw counts and samples for one pipeline over one run; `summarise` turns them into the PRD 2.2 numbers."""
+          labels: list[dict[str, Any]], since_ms: int | None = None, until_ms: int | None = None) -> dict[str, Any]:
+    """Raw counts and samples for one pipeline over one run; `summarise` turns them into the PRD 2.2 numbers.
+
+    A finished run passes neither bound. A run still going (the live dashboard, ADR 0020) passes `since_ms`, the start
+    of its rolling window: alerts within one match tolerance of that edge may have lost their partner to the window and
+    are not counted as false or missed. It also passes `until_ms`, the finality horizon: a reference event newer than
+    that is not "missed" yet but `awaiting` (no pipeline could have confirmed it), the same rule for both pipelines.
+    """
     tol = int(cfg["match_tolerance_s"] * 1000)
     ref_ev, ref_tr = standing(ref_envs, "event"), standing(ref_envs, "trip")
     ev, tr = standing(out_envs, "event"), standing(out_envs, "trip")
     pairs, fp, fn = match(ev, ref_ev, _event_key, "ts_event", tol)
+    if since_ms is not None:
+        fp = [o for o in fp if o["ts_event"] >= since_ms + tol]
+        fn = [r for r in fn if r["ts_event"] >= since_ms + tol]
+    awaiting = [r for r in fn if until_ms is not None and r["ts_event"] > until_ms]
+    fn = [r for r in fn if until_ms is None or r["ts_event"] <= until_ms]
     prov = announced(out_envs, "event")
     prov_fp = sum(1 for p in prov if not any(abs(p["ts_event"] - r["ts_event"]) <= tol
                                              for r in ref_ev if _event_key(r) == _event_key(p)))
@@ -149,6 +160,7 @@ def score(cfg: dict[str, Any], ref_envs: list[dict[str, Any]], out_envs: list[di
         + sum(r["distance_m"] for r in trip_fn) + sum(o["distance_m"] for o in trip_fp),
         "trip_ref_m": sum(r["distance_m"] for r in ref_tr),
         "dup_leaked": duplicates_leaked(e for e in out_envs if e["kind"] == "record"),
+        **({"awaiting": len(awaiting)} if until_ms is not None else {}),
     }
 
 

@@ -1,6 +1,24 @@
 <section class="hero">
   <h1 class="kinetic">{{live.title}}</h1>
+  <p class="for">{{live.for}}</p>
   <p class="lede">{{live.lede}}</p>
+  <p class="links">
+    <a class="btn" href="{{link.video}}">{{live.link_video}}</a>
+    <a class="btn btn-2" href="{{link.pipeline}}">{{live.link_pipeline}}</a>
+    <a class="btn btn-2" href="{{link.repo}}">{{live.link_repo}}</a>
+  </p>
+</section>
+<section class="path" aria-labelledby="path-h">
+  <h2 id="path-h">{{path.title}}</h2>
+  <ol class="path-list" data-path>
+    <li data-p="gen"><b>{{path.gen}}</b><span class="mono">kalis-gen</span><i data-v></i></li>
+    <li data-p="inject"><b>{{path.inject}}</b><span class="mono">kalis · inject</span><i data-v>{{path.inject_v}}</i></li>
+    <li data-p="correct" class="k"><b>{{path.correct}}</b><span class="mono">kalis · correct</span><i data-v></i>
+      <span class="path-alt"><b>{{path.naive}}</b><span class="mono">kalis · naive</span><i>{{path.naive_v}}</i></span></li>
+    <li data-p="relay"><b>{{path.relay}}</b><span class="mono">kalis-relay</span><i data-v></i></li>
+    <li data-p="page"><b>{{path.page}}</b><span class="mono">kalis web</span><i data-v></i></li>
+  </ol>
+  <p class="note">{{path.where}}</p>
 </section>
 <section class="stage" aria-label="{{live.map_label}}">
   <figure class="map-frame">
@@ -19,6 +37,7 @@
       <span><i class="key key-depot"></i>{{live.legend_depot}}</span>
       <span><i class="key key-customer"></i>{{live.legend_customer}}</span>
       <span><i class="key key-restricted"></i>{{live.legend_restricted}}</span>
+      <a class="osm" href="https://www.openstreetmap.org/copyright">{{map.osm}}</a>
     </figcaption>
   </figure>
   <section class="compare" aria-labelledby="compare-h">
@@ -29,12 +48,13 @@
         <tr data-m="events"><th scope="row">{{metric.alerts_issued}}</th><td></td><td class="k"></td></tr>
         <tr data-m="fp"><th scope="row">{{metric.false_alerts}}</th><td></td><td class="k"></td></tr>
         <tr data-m="fn"><th scope="row">{{metric.missed_alerts}}</th><td></td><td class="k"></td></tr>
-        <tr data-m="median_err_s"><th scope="row">{{metric.median_err}}</th><td></td><td class="k"></td></tr>
+        <tr data-m="awaiting"><th scope="row">{{metric.awaiting}}</th><td></td><td class="k"></td></tr>
+        <tr data-m="exit_in_silence"><th scope="row">{{metric.false_exits}}</th><td></td><td class="k"></td></tr>
         <tr data-m="dup_leaked"><th scope="row">{{metric.dups_leaked}}</th><td></td><td class="k"></td></tr>
         <tr data-m="retracts"><th scope="row">{{metric.retracts}}</th><td></td><td class="k"></td></tr>
       </tbody>
     </table>
-    <p class="note">{{live.compare_note}}</p>
+    <p class="note" data-note></p>
   </section>
 </section>
 <section class="feed" aria-labelledby="feed-h">

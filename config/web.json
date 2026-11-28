@@ -8,6 +8,13 @@
     "app.js",
     "mark.svg"
   ],
+  "_links": "Hero links on the live page (ADR 0020). An empty url hides the link (the video link waits for the published video). blocks_on = where the five blocks run: host or condense; it picks the Data path sentence (path.where_<value> in config/i18n).",
+  "links": {
+    "video": "",
+    "pipeline": "/about#pipeline",
+    "repo": "https://github.com/aimanmalib/kalis"
+  },
+  "blocks_on": "host",
   "streams": [
     "kalis",
     "naive",
@@ -28,6 +35,10 @@
   "window_max_envelopes": 60000,
   "_dup_keys_max": "Record keys remembered per pipeline to count leaked duplicates (oldest dropped first, ADR 0019). 30000 keys = 25 min of the live run at 20 records/s, above the longest outage plus duplicate delay in scenario.json.",
   "dup_keys_max": 30000,
+  "_score_window": "Live scoreboard (ADR 0020): a rolling window of score_window_min minutes of event time, so a gap ages out on its own; a reference event younger than final_horizon_s is shown as awaiting confirmation, not missed, for both pipelines (above finality_s + silence_s in kalis.json). lag_samples = recent records kept per stream for the Data path strip medians.",
+  "score_window_min": 60,
+  "final_horizon_s": 300,
+  "lag_samples": 600,
   "trail_max_points": 400,
   "metrics_every_s": 5,
   "silent_after_s": 60,

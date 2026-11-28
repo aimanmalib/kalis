@@ -161,3 +161,16 @@ def test_site_names_paint_after_truck_layer():
     assert 'class: "vehicles"' in base and 'class: "site-names"' in base
     assert base.index('class: "vehicles"') < base.index('class: "site-names"')
     assert '"site-name", "data-label": "site" }, names)' in base
+
+
+@pytest.mark.parametrize("lang", ["en", "ms"])
+def test_live_page_names_the_user_links_and_data_path(client, lang):
+    msgs, web = config.messages(lang), config.load_json("web.json")
+    html = client.get(f"/?lang={lang}").text
+    assert "{{" not in html
+    for key in ("live.for", "path.title", "path.correct", "path.naive", "metric.false_exits", "metric.awaiting", "map.osm"):
+        assert msgs[key].replace("'", "&#x27;") in html, key
+    assert msgs[f"path.where_{web['blocks_on']}"].replace("'", "&#x27;") in html
+    for url in web["links"].values():
+        assert f'href="{url}"' in html  # an empty url renders href="" and the stylesheet hides it
+    assert "median_err" not in html
