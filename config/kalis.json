@@ -33,16 +33,27 @@
     "exit_in_silence": 0
   },
   "kafka": {
-    "_doc": "team_prefix arrives with the Condense Kafka login (ACL on resources that start with it). Topic names are joined as prefix + name.",
-    "team_prefix": "",
-    "consumer_group": "kalis",
+    "_doc": "Topic = team prefix + short name; the Condense sandbox ACL only allows topics and groups that start with the prefix, and clients cannot create topics (created once in the console, 6 of the 10 allowed). KAFKA_TOPIC_PREFIX from the login overrides team_prefix. modes = input and output topic per MODE (ADR 0007). idle_exit_s 0 = stream until stopped.",
+    "team_prefix": "kalis_",
+    "consumer_group": "transform",
     "topics": {
-      "raw": "kalis-raw",
-      "injected": "kalis-injected",
-      "disturbed": "kalis-disturbed",
-      "truth": "kalis-truth",
-      "out": "kalis-out",
-      "naive_out": "kalis-naive-out"
-    }
+      "raw": "raw",
+      "injected": "injected",
+      "disturbed": "disturbed",
+      "truth": "truth",
+      "out": "out",
+      "naive_out": "naive_out"
+    },
+    "modes": {
+      "generator": {"out": "raw"},
+      "inject": {"in": "raw", "out": "injected"},
+      "correct": {"in": "disturbed", "out": "out"},
+      "naive": {"in": "disturbed", "out": "naive_out"}
+    },
+    "poll_s": 0.5,
+    "idle_exit_s": 0,
+    "flush_timeout_s": 30,
+    "producer": {"acks": "all", "linger.ms": 20, "compression.type": "lz4"},
+    "consumer": {"auto.offset.reset": "earliest", "enable.auto.commit": true}
   }
 }

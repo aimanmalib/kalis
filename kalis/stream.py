@@ -1,6 +1,6 @@
-"""Line transport for the generator and injector: one JSON object per line on stdin/stdout.
+"""Roles over a stream of text lines, and the stdio transport: one JSON object per line on stdin/stdout.
 
-Kafka I/O replaces the transport in the Docker slice; the roles themselves only see dicts. Reading never stops on a bad
+Each role takes lines and yields envelopes; `kalis.kafka_io` runs the same roles between Kafka topics. Reading never stops on a bad
 line: it becomes a `quarantine` envelope with the adapter's reason.
 """
 
@@ -10,7 +10,7 @@ import json
 import os
 import sys
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from typing import Any, TextIO
 
 from kalis import config
@@ -63,33 +63,26 @@ def seed_from_env(scenario: dict[str, Any]) -> int:
     return int(raw) if raw else int(scenario["seeds"][0])
 
 
-def run_generator() -> int:
+def role_generator(_lines: Iterable[str]) -> Iterator[dict[str, Any]]:
     from kalis.generator import generate
 
     sc = config.load_json("scenario.json")
-    write_all(generate(seed_from_env(sc), sc), sys.stdout)
-    return 0
+    yield from generate(seed_from_env(sc), sc)
 
 
-def run_inject() -> int:
+def role_inject(lines: Iterable[str]) -> Iterator[dict[str, Any]]:
     from kalis.generator import load_routes
     from kalis.inject import Injector, pick_dead_zones
 
     sc = config.load_json("scenario.json")
     seed = seed_from_env(sc)
     inj = Injector(seed, sc, pick_dead_zones(seed, sc, load_routes()))
-    kit_map = config.load_json("kit-map.json")
-
-    def run() -> Iterator[dict[str, Any]]:
-        for item in decode(sys.stdin, kit_map):
-            if item.get("kind") == "quarantine":
-                yield item
-            else:
-                yield from inj.feed(item)
-        yield from inj.flush()
-
-    write_all(run(), sys.stdout)
-    return 0
+    for item in decode(lines, config.load_json("kit-map.json")):
+        if item.get("kind") == "quarantine":
+            yield item
+        else:
+            yield from inj.feed(item)
+    yield from inj.flush()
 
 
 def read_envelopes(lines: Iterable[str]) -> Iterator[Any]:
@@ -103,29 +96,50 @@ def read_envelopes(lines: Iterable[str]) -> Iterator[Any]:
                 yield line
 
 
-def run_correct() -> int:
+def role_correct(lines: Iterable[str]) -> Iterator[dict[str, Any]]:
     from kalis.pipeline import KalisPipeline
 
     corr = KalisPipeline(config.settings(), canonical_map(config.load_json("kit-map.json")))
-
-    def run() -> Iterator[dict[str, Any]]:
-        for env in read_envelopes(sys.stdin):
-            yield from corr.feed(env)
-        yield from corr.flush()
-
-    write_all(run(), sys.stdout)
-    return 0
+    for env in read_envelopes(lines):
+        yield from corr.feed(env)
+    yield from corr.flush()
 
 
-def run_naive() -> int:
+def role_naive(lines: Iterable[str]) -> Iterator[dict[str, Any]]:
     from kalis.naive import NaivePipeline
 
     naive = NaivePipeline(config.settings(), canonical_map(config.load_json("kit-map.json")))
+    for env in read_envelopes(lines):
+        yield from naive.feed(env)
+    yield from naive.flush()
 
-    def run() -> Iterator[dict[str, Any]]:
-        for env in read_envelopes(sys.stdin):
-            yield from naive.feed(env)
-        yield from naive.flush()
 
-    write_all(run(), sys.stdout)
+ROLES: dict[str, Callable[[Iterable[str]], Iterator[dict[str, Any]]]] = {
+    "generator": role_generator, "inject": role_inject, "correct": role_correct, "naive": role_naive}
+
+
+def run_role(mode: str) -> int:
+    """Kafka topics when `KAFKA_BOOTSTRAP_SERVERS` is set, otherwise JSON lines on stdin/stdout."""
+    from kalis import kafka_io
+
+    if kafka_io.enabled():
+        return kafka_io.run(mode, ROLES[mode], config.settings())
+    source: Iterable[str] = () if mode == "generator" else sys.stdin
+    write_all(ROLES[mode](source), sys.stdout)
     return 0
+
+
+def run_generator() -> int:
+    return run_role("generator")
+
+
+def run_inject() -> int:
+    return run_role("inject")
+
+
+def run_correct() -> int:
+    return run_role("correct")
+
+
+def run_naive() -> int:
+    return run_role("naive")

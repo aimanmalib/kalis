@@ -5,7 +5,9 @@ description = "Fleet alerts that stay correct through dead zones: a Condense tra
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "confluent-kafka>=2.6,<3",
+]
 
 [dependency-groups]
 dev = [

@@ -1,0 +1,20 @@
+# Only pyproject.toml, uv.lock, kalis/ and config/ are copied; everything else stays out of the build context.
+.git
+.env*
+*.token
+state/
+data/
+dalaman/
+.venv/
+__pycache__/
+**/__pycache__
+.pytest_cache/
+.hypothesis/
+.pagar/
+tests/
+tools/
+docs/
+deck/
+video/
+deploy/
+static/
