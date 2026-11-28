@@ -47,6 +47,6 @@
   Condense screenshot, install status) are filled in P3e or after the owner's install. Before the repo goes public: CLAUDE.md,
   NEXT.md and the house templates in `docs/hantar/` (GALERI, NARATOR, POLISI-AI, SKRIP-VIDEO) are internal notes (gilap warns);
   the repo description is unset. Rerun `tools/live_record.py --run 202611281248` once that run has ended.
-- Slides (P3c, ADR 0013): edit `deck/kandungan.json`, rebuild with `python3 -P -E ~/hackathon/pakej dek ~/kalis`, check with the
+- Slides (P3c, ADR 0013): edit `deck/kandungan.json`, images from `tools/deck_img.py`, rebuild with `python3 -P -E ~/hackathon/pakej dek ~/kalis`, check with the
   engine's `semak.py` and `ukur_saiz.py … 24`, look at every page, copy `docs/deck.pdf` to `~/portal/uploads/kalis-deck.pdf` (same sha256).
 - Next slice: video (P3d).

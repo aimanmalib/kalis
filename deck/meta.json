@@ -12,7 +12,7 @@
   ]
  },
  {
-  "text": "Kalis for Configure 2026\nReal problem in mobility\n\"Truck 12 left customer site.\" It did not.\nThe truck drove into a basement loading bay and its tracker lost signal.\nWhen signal came back, the tracker sent its whole buffer at once: late, out of order, some points twice, one or two GPS jumps.\nA pipeline that trusts arrival order sees the truck leave and come back, and raises an alert nobody should have to check.\nThe live dashboard on an iPhone",
+  "text": "Kalis for Configure 2026\nReal problem in mobility\n\"Truck 12 left customer site.\" It did not.\nThe truck drove into a basement loading bay and its tracker lost signal.\nWhen signal came back, the tracker sent its whole buffer at once: late, out of order, some points twice, one or two GPS jumps.\nA pipeline that trusts arrival order sees the truck leave and come back, and raises an alert nobody should have to check.\nThe live dashboard on an iPhone: the opening view, then the live map",
   "links": []
  },
  {

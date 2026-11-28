@@ -28,8 +28,8 @@
         "When signal came back, the tracker sent its whole buffer at once: late, out of order, some points twice, one or two GPS jumps.",
         "A pipeline that trusts arrival order sees the truck leave and come back, and raises an alert nobody should have to check."
       ],
-      "gambar": "img/iphone-dark.png",
-      "kapsyen": "The live dashboard on an iPhone"
+      "gambar": "img/iphone-pair.png",
+      "kapsyen": "The live dashboard on an iPhone: the opening view, then the live map"
     },
     {
       "jenis": "biasa",
@@ -61,7 +61,7 @@
         "One image, one entry point per role: inject, correct and naive run as Condense custom transforms from a GitLab repo.",
         "A small relay carries results from Kafka to the dashboard, standing in for the customer system."
       ],
-      "gambar": "../docs/architecture.svg",
+      "gambar": "img/seni-bina.svg",
       "kapsyen": "Pipeline on Condense Kafka topics"
     },
     {
