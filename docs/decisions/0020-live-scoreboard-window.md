@@ -21,12 +21,12 @@ The "Median time error" row read 0.0 s | 0.0 s on both sides and said nothing.
    an unmatched reference event newer than it is counted as `awaiting`, not missed, for both pipelines. The offline
    measurer passes neither, so `docs/MEASURED.md` is unchanged.
 2. The dashboard keeps its windows in event time: each new truth record moves the window end, and reference events,
-   outputs and silence labels older than `score_window_min` (60) are dropped. `final_horizon_s` is 300; a test keeps it
-   at or above `finality_s + silence_s`. Both in `config/web.json`.
+   outputs and silence labels older than `score_window_min` (60) are dropped. `final_horizon_s` is 660 (first 300, see
+   Amendment). Both in `config/web.json`.
 3. The table shows "Awaiting confirmation" as its own row and "False exits while a truck was silent" in place of the
    median time error.
 4. A Data path strip names the five blocks (the Condense application names) with live figures: Kalis's median hold
-   (`lag_samples` recent records), the messages the relay posted and the age of the last post. No delivery delay is shown:
+   (`lag_samples` recent records that it actually buffered), the messages the relay posted and the age of the last post. No delivery delay is shown:
    pipeline stamps follow the simulated event clock, which the live generator floors to the start minute, so wall clock
    minus stamp measured 44 s on a healthy run and would have been a wrong number. Where the
    blocks run comes from `blocks_on` in `config/web.json` (`host` now, `condense` after the install), so the sentence
@@ -44,3 +44,14 @@ The "Median time error" row read 0.0 s | 0.0 s on both sides and said nothing.
 
 The live numbers cover the last hour, not the whole run; the five-seed numbers stay the reference. After the last deploy
 before judging, the snapshot volume is emptied and a new live run starts so the window holds no gap.
+
+## Amendment (PJ6 review, 29 Nov 2026)
+
+- The first horizon (300 s, kept above `finality_s + silence_s`) was shorter than an outage. An event inside an outage
+  reaches Kalis only when the outage ends and the burst is released, then waits for the watermark and `finality_s`:
+  up to `max(outage_s)` 480 + `max(release_delay_s)` 30 + `jitter_s` 3 + `finality_s` 120 + `allowed_lateness_s` 15 =
+  648 s. The live board showed Kalis "missed 1" during an outage. `final_horizon_s` is now 660 and the test computes the
+  bound from `scenario.json` and `kalis.json`, so a longer outage in the scenario fails the gate instead of the page.
+- The median hold dropped to 0.0 s after outages: a post-outage burst is already behind the device watermark, so its
+  records leave at their arrival and filled the `lag_samples` deque with zeros. Only records Kalis actually buffered
+  (emit later than arrival) are sampled now; the strip reads "holds N s to reorder" for those.

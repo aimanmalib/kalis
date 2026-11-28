@@ -56,9 +56,27 @@ def test_horizon_zero_brings_back_the_young_events_as_missed():
     assert m["kalis"]["fn"] > 0 and m["kalis"]["awaiting"] == 0
 
 
-def test_horizon_is_past_kalis_confirmation():
-    web, cfg = config.load_json("web.json"), config.settings()
-    assert web["final_horizon_s"] >= cfg["finality_s"] + cfg["silence_s"]
+def test_horizon_is_past_kalis_confirmation_after_the_longest_outage():
+    """An event inside an outage reaches Kalis only when the outage ends and the burst is released; Kalis then waits
+    for the watermark and `finality_s`. A shorter horizon showed Kalis 'missed' on the live board mid-outage."""
+    web, cfg, sc = config.load_json("web.json"), config.settings(), config.load_json("scenario.json")
+    latest = (max(sc["outage_s"]) + max(sc["release_delay_s"]) + sc["jitter_s"]
+              + cfg["finality_s"] + cfg["allowed_lateness_s"])
+    assert web["final_horizon_s"] >= max(latest, cfg["finality_s"] + cfg["silence_s"])
+
+
+def _record(dev: str, arrival: int, emit: int) -> dict:
+    return {"kind": "record", "device_id": dev, "ts_event": arrival, "ts_emit": emit,
+            "payload": {"lat": 3.1, "lon": 101.6, "speed_kmh": 30, "ts_ingest": arrival}}
+
+
+def test_a_post_outage_burst_does_not_drag_the_median_hold_to_zero():
+    st = LiveState(config.load_json("web.json"), config.settings(), config.load_json("geofences.geojson"),
+                   clock=lambda: 0)
+    held = [_record("truck-01", t, t + 15_000) for t in range(0, 100_000, 1000)]
+    burst = [_record("truck-02", 200_000, 200_000) for _ in range(400)]  # released at arrival: behind the watermark
+    st.add("kalis", held + burst)
+    assert st._path(0)["hold_s"]["kalis"] == 15.0
 
 
 def test_a_dashboard_gap_ages_out_of_the_rolling_window():

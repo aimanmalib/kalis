@@ -82,7 +82,9 @@ class LiveState:
             self.last_post[stream] = now
             for env in envs:
                 if env["kind"] == "record" and stream in self.holds and env["payload"].get("ts_ingest") is not None:
-                    self.holds[stream].append(max(0, int(env["ts_emit"]) - int(env["payload"]["ts_ingest"])))
+                    held = int(env["ts_emit"]) - int(env["payload"]["ts_ingest"])
+                    if held > 0:  # released at arrival (a post-outage burst) = not held; it would drag the median to 0
+                        self.holds[stream].append(held)
                 self._measure(stream, env)
                 upd = self._apply(stream, env, now)
                 if upd:
@@ -169,7 +171,7 @@ class LiveState:
                     "last_post": dict(self.last_post), "metrics": self._metrics}
 
     def _path(self, now: int) -> dict[str, Any]:
-        """Data path strip: median hold per pipeline (both stamps in the pipeline's own time), seconds since the last post.
+        """Data path strip: median hold of the records a pipeline buffered (both stamps in its own time), seconds since the last post.
         No delivery delay: pipeline stamps follow the simulated event clock, which the live generator floors to a minute."""
         return {"hold_s": {p: _median(d) for p, d in self.holds.items()},
                 "age_s": {s: None if t is None else round((now - t) / 1000.0, 1) for s, t in self.last_post.items()}}
