@@ -11,7 +11,6 @@ import pytest
 from kalis import config
 
 TOOL = Path(__file__).resolve().parent.parent / "tools" / "condense_page.py"
-TOKEN = "test-token-abc_123"
 SECRET = "pw-must-not-appear"
 
 
@@ -26,7 +25,7 @@ def load_tool():
 def page_html() -> str:
     tool = load_tool()
     page = config.load_json("condense.json")
-    return tool.render(config.load_json("kalis.json"), page, TOKEN, "abc1234", {k: "x" for k in page["kafka_env_keys"]})
+    return tool.render(config.load_json("kalis.json"), page, "abc1234", {k: "x" for k in page["kafka_env_keys"]})
 
 
 def test_env_file_keeps_only_named_keys(tmp_path: Path) -> None:
@@ -39,17 +38,31 @@ def test_env_file_keeps_only_named_keys(tmp_path: Path) -> None:
     assert got["KAFKA_BOOTSTRAP_SERVERS"].startswith("isi dari")
 
 
-def test_every_topic_from_config_is_on_the_page(page_html: str) -> None:
+def test_every_used_topic_is_on_the_page(page_html: str) -> None:
     kafka = config.load_json("kalis.json")["kafka"]
-    for short in kafka["topics"].values():
-        assert f"<code>{kafka['team_prefix']}{short}</code>" in page_html
+    for short in ["raw", *kafka["create"]]:
+        assert f"<code>{kafka['team_prefix']}{kafka['topics'][short]}</code>" in page_html
 
 
-def test_token_only_inside_output_urls(page_html: str) -> None:
+def test_transform_topics_match_the_kafka_wiring(page_html: str) -> None:
+    cfg = config.load_json("kalis.json")
+    for mode in config.load_json("condense.json")["transforms"]:
+        wiring = cfg["kafka"]["modes"][mode]
+        block = page_html.split(f"MODE={mode}</h3>", 1)[1].split("</div>\n  </div>", 1)[0]
+        assert f"<code>{cfg['kafka']['team_prefix']}{cfg['kafka']['topics'][wiring['in']]}</code>" in block
+        assert f"<code>{cfg['kafka']['team_prefix']}{cfg['kafka']['topics'][wiring['out']]}</code>" in block
+
+
+def test_path_b_shape_no_split_no_http_output_no_token(page_html: str) -> None:
+    """The workspace has no Split Utility and no HTTP output (kit notes, ADR 0012); the relay stays on the host."""
+    visible = page_html.split("<script>")[0]
+    for gone in ("Split", "/ingest", "Webhook", "1 partition", "GitHub"):
+        assert gone not in visible
     page = config.load_json("condense.json")
-    assert page_html.count(TOKEN) == len(page["outputs"])
-    for out in page["outputs"]:
-        assert f"{page['ingest_base']}/{TOKEN}/{out['stream']}</code>" in page_html
+    assert f"<code>{page['git']['sign_in_as']}</code>" in visible and f"<code>{page['git']['repo']}</code>" in visible
+    assert f"<code>{page['host']['stop']}</code>" in visible and f"<code>{page['host']['fleet']}</code>" in visible
+    for key, value in page["env_extra"].items():
+        assert f'<span class="k">{key}</span><code>{value}</code>' in visible
 
 
 def test_no_storage_and_copy_by_exec_command(page_html: str) -> None:
@@ -59,7 +72,7 @@ def test_no_storage_and_copy_by_exec_command(page_html: str) -> None:
 
 
 def test_no_password_and_no_leftover_placeholders(page_html: str) -> None:
-    assert "KAFKA_SASL_PASSWORD" in page_html
+    assert "KAFKA_SASL_PASSWORD" in page_html and SECRET not in page_html
     assert re.search(r"\$[a-z_]+", page_html.split("<script>")[0]) is None
     for mode in config.load_json("condense.json")["transforms"]:
         assert f"<code>{mode}</code>" in page_html
@@ -71,7 +84,7 @@ def test_every_copy_button_has_a_value(page_html: str) -> None:
     assert buttons > 20
 
 
-def test_bad_token_refused() -> None:
-    tool = load_tool()
-    with pytest.raises(ValueError):
-        tool.render(config.load_json("kalis.json"), config.load_json("condense.json"), "a b", "x", {})
+def test_step_count_matches_the_meter(page_html: str) -> None:
+    steps = page_html.count('<li class="step">')
+    assert steps == len(config.load_json("condense.json")["minutes"])
+    assert f"0 daripada {steps} langkah siap" in page_html

@@ -35,7 +35,9 @@
   run's data: clear the `kalis-state` volume (stop `kalis-web` first) before a clean rerun, e.g. for the video.
 - Live numbers: `uv run --frozen python tools/live_record.py --run <id>` rewrites only the live section of `docs/MEASURED.md`
   and `docs/live-run.json`. Run it again after the run ends for the full-run figures; `tools/measure.py` keeps that section.
-- The install page (`~/portal/uploads/kalis-CONDENSE.html`, P1g) is out of date: it still shows a Split Utility, three HTTP
-  outputs and a token in a URL, none of which fit the workspace (kit notes in the owner's file drop). Rewrite it for Jalan B
-  (custom transforms + relay as a custom connector, GitLab repo) before the Sunday 10:00 MYT install session.
-- Next slice: entry `masuk --repo` and `hantar.json` `demo.url` (P2d), then UI polish (P3a).
+- Install page (`~/portal/uploads/kalis-CONDENSE.html`): Path B (ADR 0012). Re-render after any change to `config/condense.json`
+  or the template: `uv run --frozen python tools/condense_page.py`. Condense runs inject, correct and naive from GitLab
+  `kalis-cfg-uhyr/kalis`; `bash deploy/live.sh stop` before the boxes deploy, `bash deploy/live.sh fleet` once they are green
+  (generator and relay only). Before the Sunday 10:00 MYT session the GitLab repo must hold the code (push recipe in the owner's
+  kit notes; nothing pushed by the builder yet), and the session flow (helper drives a desktop tab, owner presses Publish) is untested.
+- Next slice: UI polish (P3a). Entry `masuk --repo` and `hantar.json` `demo.url` are done (P2d).

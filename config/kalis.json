@@ -33,15 +33,13 @@
     "exit_in_silence": 0
   },
   "kafka": {
-    "_doc": "Topic = team prefix + short name; the Condense sandbox ACL only allows topics and groups that start with the prefix, and clients cannot create topics (tools/kafka_topics.py creates `create` once through the Kafka console; the sandbox asks for under ten). KAFKA_TOPIC_PREFIX from the login overrides team_prefix. modes = input and output topic per MODE (ADR 0007, ADR 0011: no Split Utility in the workspace, so correct and naive read `injected` and drop truth and label themselves). relay = topic to dashboard stream, and which kinds pass. idle_exit_s 0 = stream until stopped. `disturbed` and `truth` are the Split route of the first install page only (not created, not wired; the page is rewritten with the next Condense install slice).",
+    "_doc": "Topic = team prefix + short name; the Condense sandbox ACL only allows topics and groups that start with the prefix, and clients cannot create topics (tools/kafka_topics.py creates `create` once through the Kafka console; the sandbox asks for under ten). KAFKA_TOPIC_PREFIX from the login overrides team_prefix. modes = input and output topic per MODE (ADR 0007, ADR 0011: no Split Utility in the workspace, so correct and naive read `injected` and drop truth and label themselves). relay = topic to dashboard stream, and which kinds pass. idle_exit_s 0 = stream until stopped.",
     "team_prefix": "kalis_",
     "consumer_group": "transform",
     "topics": {
       "raw": "raw",
       "gen": "gen",
       "injected": "injected",
-      "disturbed": "disturbed",
-      "truth": "truth",
       "out": "out",
       "naive_out": "naive_out"
     },

@@ -1,9 +1,9 @@
-"""Owner's Condense install page (PRD 5.2, ADR 0008) -> `~/portal/uploads/kalis-CONDENSE.html`.
+"""Owner's Condense install page (PRD 5.2, ADR 0008, Path B in ADR 0012) -> `~/portal/uploads/kalis-CONDENSE.html`.
 
-Run: `uv run --frozen python tools/condense_page.py` (add `--out <file>` to write elsewhere, `--token-file`, `--env-file` for test inputs).
+Run: `uv run --frozen python tools/condense_page.py` (add `--out <file>` to write elsewhere, `--env-file` for a test input).
 Topic names come from `config/kalis.json`, Condense labels from `config/condense.json`, words from `tools/condense-page.html`.
-The ingest token is read from its file at render time and appears only inside the three output URLs; the Kafka password is never
-kept: only the keys named in `kafka_env_keys` are taken from the local env file.
+No secret reaches the page: only the keys named in `kafka_env_keys` are taken from the local env file (never the password),
+and the dashboard relay stays on the host, so the ingest token is not needed in Condense.
 The page uses no storage APIs and copies with `document.execCommand`, because the owner's file drop opens it in a sandbox.
 """
 
@@ -46,9 +46,15 @@ def transform_blocks(cfg: dict[str, Any], modes: list[str]) -> str:
     blocks = []
     for mode in modes:
         t_in, t_out = topics_for(mode, cfg, {})
-        body = rows([("MODE", mode), ("KALIS_TOPIC_IN (Input Topic)", t_in or ""), ("KALIS_TOPIC_OUT (Output Topic)", t_out)])
+        body = rows([("MODE", mode), ("Input Topic (dan ENV KALIS_TOPIC_IN)", t_in or ""),
+                     ("Output Topic (dan ENV KALIS_TOPIC_OUT)", t_out)])
         blocks.append(f'  <div class="vals">\n{INDENT}<h3>Transform kalis, MODE={html.escape(mode)}</h3>\n{body}\n  </div>')
     return "\n".join(blocks)
+
+
+def used_topics(cfg: dict[str, Any]) -> list[str]:
+    """The topics this pipeline uses: the simulator's raw topic plus the ones created for Kalis (kafka.create)."""
+    return [topic(cfg, "raw")] + [topic(cfg, short) for short in cfg["kafka"]["create"]]
 
 
 def commit_id() -> str:
@@ -69,32 +75,31 @@ def read_env_keys(path: Path, keys: list[str]) -> dict[str, str]:
     return {k: found.get(k, "isi dari thread Discord «Kalis»") for k in keys}
 
 
-def render(cfg: dict[str, Any], page: dict[str, Any], token: str, commit: str, kafka_env: dict[str, str]) -> str:
-    if not token or any(c.isspace() for c in token):
-        raise ValueError("ingest token is empty or has whitespace")
-    app = page["application"]
-    split = page["split"]
-    minutes = page["minutes"]
-    expr = f'{split["field"]} == "{split["equals"]}"'
+def render(cfg: dict[str, Any], page: dict[str, Any], commit: str, kafka_env: dict[str, str]) -> str:
+    app, git, minutes = page["application"], page["git"], page["minutes"]
     values = {
         "total_min": str(sum(minutes.values())),
         **{f"min_{k}": str(v) for k, v in minutes.items()},
-        "rows_app": rows([("Repository", app["repo"]), ("Branch", app["branch"]), ("Application Name", app["name"]),
-                          ("Publish as a custom", app["publish_as"]), ("Version", app["version"]), ("About", app["about"])]),
-        "rows_kafka": rows(list(kafka_env.items())),
+        "steps_n": str(len(minutes)),
+        "git_provider": html.escape(git["provider"]),
+        "git_user": html.escape(git["sign_in_as"]),
+        "console": html.escape(page["console"]),
+        "workspace": html.escape(page["workspace"]),
+        "min_width": str(page["min_width_px"]),
+        "rows_app": rows([("Version Control", git["provider"]), ("Repository", git["repo"]), ("Branch", git["branch"]),
+                          ("Application Name", app["name"]), ("About", app["about"])]),
+        "rows_env": rows(list(kafka_env.items()) + list(page["env_extra"].items())),
         "rows_build": rows([("Docker Image Name", app["image"]), ("Tag", app["tag"])]),
-        "rows_topics": rows([("Topik", topic(cfg, short)) for short in cfg["kafka"]["topics"]]),
+        "rows_publish": rows([("Publish as", app["publish_as"]), ("Version", app["version"])]),
+        "rows_topics": rows([("Topik", t) for t in used_topics(cfg)]),
         "topic_raw": html.escape(topic(cfg, "raw")),
+        "topic_gen": html.escape(topic(cfg, "gen")),
         "version": html.escape(app["version"]),
         "blocks_transforms": transform_blocks(cfg, page["transforms"]),
-        "rows_split": rows([("Input Topic", topic(cfg, split["input"])), ("Medan", split["field"]),
-                            ("Sama dengan", split["equals"]), ("Ungkapan", expr),
-                            ("Padan: Output Topic utama", topic(cfg, split["match"])),
-                            ("Tidak padan: Output Topic kedua", topic(cfg, split["other"]))]),
-        "rows_outputs": rows([(f"Input Topic {topic(cfg, o['topic'])}, URL",
-                               f"{page['ingest_base'].rstrip('/')}/{token}/{o['stream']}") for o in page["outputs"]]),
+        "row_stop": row("Arahan pelayan (sesi pembantu)", page["host"]["stop"]),
+        "row_fleet": row("Arahan pelayan (sesi pembantu)", page["host"]["fleet"]),
+        "dashboard": html.escape(page["dashboard"]),
         "rows_note": row("Nota", "configure condense siap"),
-        "kafka_console": html.escape(page["kafka_console"]),
         "commit": html.escape(commit),
     }
     return Template(TEMPLATE.read_text(encoding="utf-8")).substitute(values)
@@ -114,12 +119,10 @@ def main(argv: list[str] | None = None) -> int:
     page = config.load_json("condense.json")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default=page["page_out"])
-    ap.add_argument("--token-file", default=page["token_file"])
     ap.add_argument("--env-file", default=page["kafka_env_file"])
     args = ap.parse_args(argv)
-    token = Path(os.path.expanduser(args.token_file)).read_text(encoding="utf-8").strip()
     kafka_env = read_env_keys(Path(os.path.expanduser(args.env_file)), page["kafka_env_keys"])
-    text = render(config.load_json("kalis.json"), page, token, commit_id(), kafka_env)
+    text = render(config.load_json("kalis.json"), page, commit_id(), kafka_env)
     out = Path(os.path.expanduser(args.out))
     write_atomic(out, text)
     print(f"wrote {out} ({len(text.encode())} bytes)")

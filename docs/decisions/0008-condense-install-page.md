@@ -1,6 +1,6 @@
 # ADR 0008: Owner's Condense install page is rendered from config
 
-Status: accepted, 28 Nov 2026 17:15 MYT (build window hour 15).
+Status: accepted, 28 Nov 2026 17:15 MYT (build window hour 15). Page content replaced by ADR 0012 (Path B); rendering rules stay.
 
 ## Context
 

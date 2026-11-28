@@ -93,9 +93,11 @@ uv run --frozen pytest -q -m io -s tests/test_kafka_redpanda.py
 ## Installing it in Condense
 
 The owner installs the Application with a step-by-step page rendered from config (`uv run --frozen python tools/condense_page.py`,
-ADR 0008). Every value on it (topics, ENVs, version, Split rule, output URLs) comes from `config/kalis.json` and
-`config/condense.json`, so the page and the code cannot disagree on a topic name. The first version still shows the Split
-Utility and HTTPS outputs the workspace turned out not to offer; it is rewritten with the next install slice (ADR 0011).
+ADR 0008, Path B in ADR 0012). Every value on it (GitLab repo, topics, ENVs, version, host commands) comes from
+`config/kalis.json` and `config/condense.json`, so the page and the code cannot disagree on a topic name. Condense runs the
+three transforms (`inject`, `correct`, `naive`) from the GitLab repo; the fleet generator and the relay to the dashboard stay on
+the host (`bash deploy/live.sh fleet`), like real vehicles and a real customer system outside Condense. No token or password is
+on the page.
 
 ## Limits
 

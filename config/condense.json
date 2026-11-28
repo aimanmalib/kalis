@@ -1,27 +1,31 @@
 {
-  "_doc": "Values for the owner's Condense install page (tools/condense_page.py, ADR 0008). Topic names come from kalis.json kafka; only Condense-side labels live here. Secrets (Kafka password, ingest token) are never stored here: the password is copied by the owner from the team thread, the token is read at render time from the token file. kafka_env_keys are read from the local env file (never the password; the broker address stays out of the public repo).",
+  "_doc": "Values for the owner's Condense install page (tools/condense_page.py, ADR 0008, rewritten for Path B in ADR 0012). Topic names come from kalis.json kafka (create list plus the simulator's raw topic); only Condense-side labels live here. No secret is stored here or printed on the page: the Kafka password is pasted from the team thread, and the ingest token is not needed because the dashboard relay stays on the host. kafka_env_keys are read from the local env file at render time (never the password; the broker address stays out of the public repo). env_extra = ENVs every Condense transform gets on top of the Kafka ones. host = commands the helper session runs on the host, in page order.",
   "application": {
     "name": "kalis",
     "publish_as": "Transform",
     "version": "v0.1.0",
     "image": "kalis",
     "tag": "v0.1.0",
-    "repo": "kalis",
-    "branch": "main",
     "about": "Kalis: fixes late, duplicated and out-of-order GPS records before geofence and trip alerts. One image, role chosen by MODE."
   },
+  "git": {
+    "provider": "GitLab",
+    "sign_in_as": "kalis-cfg-uhyr",
+    "repo": "kalis-cfg-uhyr/kalis",
+    "branch": "main"
+  },
+  "console": "https://console.condense.io/signin",
+  "workspace": "Kalis",
+  "min_width_px": 769,
   "kafka_env_keys": ["KAFKA_BOOTSTRAP_SERVERS", "KAFKA_SECURITY_PROTOCOL", "KAFKA_SASL_MECHANISM", "KAFKA_SASL_USERNAME", "KAFKA_TOPIC_PREFIX"],
   "kafka_env_file": "~/.config/kalis/kafka.env",
+  "env_extra": {"KALIS_OFFSET_RESET": "latest"},
   "transforms": ["inject", "correct", "naive"],
-  "split": {"field": "kind", "equals": "record", "match": "disturbed", "other": "truth", "input": "injected"},
-  "outputs": [
-    {"topic": "out", "stream": "kalis"},
-    {"topic": "naive_out", "stream": "naive"},
-    {"topic": "truth", "stream": "truth"}
-  ],
-  "ingest_base": "https://kalis.sasateguh.com/ingest",
-  "kafka_console": "https://kafka-sandbox.condense.io/",
-  "token_file": "~/.config/kalis/ingest.token",
+  "host": {
+    "stop": "bash deploy/live.sh stop",
+    "fleet": "bash deploy/live.sh fleet"
+  },
+  "dashboard": "https://kalis.sasateguh.com",
   "page_out": "~/portal/uploads/kalis-CONDENSE.html",
-  "minutes": {"before": 3, "app": 15, "topics": 5, "pipeline": 15, "deploy": 5, "screens": 3, "note": 1}
+  "minutes": {"before": 5, "app": 15, "pipeline": 12, "deploy": 5, "fleet": 3, "screens": 3, "note": 1}
 }
