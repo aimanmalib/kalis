@@ -11,7 +11,10 @@ Per device:
     older still is `too_late`: counted in health, not used;
   - GPS jumps (implied speed above `max_speed_kmh` that comes back within `jump_max_records`) get `quality=jump`;
   - a device that was moving and has sent nothing for `silence_s` is `silent` since its last event time.
-Every `health_every_s` of processing time, one `health` envelope per device. Clock skew is a later slice (plan P1d).
+  - a device whose clock runs far from the fleet's gets its event times corrected (`kalis.skew`); when the applied
+    correction changes, the device's buffered state is re-timed with it, and its records carry `skew_s` so the engines
+    downstream can re-time theirs (ADR 0005).
+Every `health_every_s` of processing time, one `health` envelope per device.
 
 Processing time is the `ts_emit` of the incoming envelope (its arrival), so offline replays behave like live runs.
 """
@@ -28,6 +31,7 @@ from typing import Any
 from kalis.adapter import adapt
 from kalis.geo import haversine_m
 from kalis.schema import envelope
+from kalis.skew import SkewEstimator
 
 PIPELINE = "kalis"
 
@@ -44,6 +48,7 @@ class _Device:
     pending: list[dict[str, Any]] = field(default_factory=list)
     history: list[tuple[int, float, float]] = field(default_factory=list)
     silent_since: int | None = None
+    skew_ms: int = 0
     counts: dict[str, int] = field(default_factory=lambda: dict.fromkeys(
         ("received", "duplicates", "late", "jumps", "too_late", "emitted"), 0))
 
@@ -72,6 +77,7 @@ class Corrector:
         self.dedupe_ttl_ms = int(cfg["dedupe_ttl_s"] * 1000)
         self.health_ms = int(cfg["health_every_s"] * 1000)
         self.canonical = canonical
+        self.skew = SkewEstimator(cfg)
         self.devices: dict[str, _Device] = {}
         self.seen: OrderedDict[tuple[str, int, float, float], int] = OrderedDict()
         self.clock: int | None = None
@@ -117,6 +123,12 @@ class Corrector:
         if self._is_duplicate(dev, rec):
             dev.counts["duplicates"] += 1
             return out
+        rec["ts_raw"] = rec["ts_event"]
+        self.skew.observe(dev.device_id, arrival, rec["ts_raw"])
+        target = self.skew.target(dev.device_id, dev.skew_ms)
+        if target != dev.skew_ms:
+            self._retime(dev, target)
+        _apply_skew(rec, dev.skew_ms)
         ts = rec["ts_event"]
         dev.max_seen = max(dev.max_seen, ts)
         if dev.last_released is None or ts > dev.last_released:
@@ -179,6 +191,24 @@ class Corrector:
             self.next_health += missed * self.health_ms
         return out
 
+    def _retime(self, dev: _Device, skew_ms: int) -> None:
+        """The applied clock correction changed: move the device's buffered records and time marks with it."""
+        d = dev.skew_ms - skew_ms
+        dev.skew_ms = skew_ms
+        if dev.max_seen >= 0:
+            dev.max_seen += d
+        if dev.last_released is not None:
+            dev.last_released += d
+        for _, _, rec in dev.heap:
+            _apply_skew(rec, skew_ms)
+        dev.heap = [(rec["ts_event"], tb, rec) for _, tb, rec in dev.heap]
+        heapq.heapify(dev.heap)
+        dev.history = [(ts + d, lat, lon) for ts, lat, lon in dev.history]
+        if dev.anchor is not None:
+            dev.anchor = {**dev.anchor, "ts_event": dev.anchor["ts_event"] + d}
+        for rec in dev.pending:
+            _apply_skew(rec, skew_ms)
+
     def _release(self, dev: _Device, upto: int) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         while dev.heap and dev.heap[0][0] <= upto:
@@ -235,7 +265,18 @@ class Corrector:
         payload = {**c, "pct_late": round(100.0 * c["late"] / received, 2),
                    "pct_duplicates": round(100.0 * c["duplicates"] / received, 2),
                    "pct_jumps": round(100.0 * c["jumps"] / received, 2),
-                   "skew_s": None, "silent": dev.silent_since is not None, "silent_since": dev.silent_since,
+                   "skew_s": round(dev.skew_ms / 1000.0, 1), "skew_estimate_s": _seconds(self.skew.estimate(dev.device_id)), "silent": dev.silent_since is not None, "silent_since": dev.silent_since,
                    "silent_for_s": silent_for, "watermark": self.watermark(dev.device_id), "buffered": len(dev.heap)}
         return envelope("health", PIPELINE, dev.device_id, dev.max_seen if dev.max_seen >= 0 else None,
                         self._now(), payload)
+
+
+def _apply_skew(rec: dict[str, Any], skew_ms: int) -> None:
+    """Event time = raw device time minus the applied correction; flagged when a correction is applied."""
+    rec["ts_event"] = rec["ts_raw"] - skew_ms
+    rec["skew_s"] = round(skew_ms / 1000.0, 1)
+    rec["skew_corrected"] = bool(skew_ms)
+
+
+def _seconds(ms: float | None) -> float | None:
+    return None if ms is None else round(ms / 1000.0, 1)

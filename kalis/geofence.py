@@ -8,24 +8,18 @@ vote (inside the buffer ring, so a truck parked on the fence does not flap). A s
 `in` votes in a row (ENTER) or `geofence_exit_records` `out` votes in a row (EXIT); the event time is the first point of
 that run. ADR 0004.
 
-Event-time mode (Kalis): points are kept per device in event-time order for `history_min`, with the site state after each
-point. A late point is inserted where it belongs and the state machine is re-run from there; events that no longer come
-out are retracted, new ones come out provisional. `finalize()` turns a provisional event final once the device watermark
-is `finality_s` past it and the device is not silent; `flush()` (end of input) finalizes the rest.
-
-Arrival mode (naive, `event_time=False`): points are taken in the order they arrive, decisions are final at once and
-nothing is ever retracted. Same votes, same thresholds, same code path for the state machine.
+Event time, late points, finality, retracts and the naive arrival mode come from `kalis.timeline.Timeline`, shared with
+the trip engine: same votes, same thresholds, same state machine in both pipelines.
 """
 
 from __future__ import annotations
 
-import bisect
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from kalis.geo import haversine_m, polygon_signed_distance_m
-from kalis.schema import envelope
+from kalis.timeline import Decision, Fired, Timeline
 
 IN, OUT, NONE = 1, -1, 0
 # per-site state: (inside, run length, event time of the run's first point)
@@ -76,45 +70,23 @@ def load_sites(geojson: dict[str, Any]) -> list[Site]:
     return sites
 
 
-@dataclass
-class _Event:
-    id: str
-    site: int
-    type: str
-    ts_event: int
-    confirm: tuple[int, int]  # key of the point that confirmed it
-    status: str = "pending"  # pending (not yet published) | provisional | final
+class GeofenceEngine(Timeline):
+    """ENTER / EXIT per site: `add(rec, now)`, `finalize(dev, watermark, hold, now)`, `shift(...)`, `flush(now)`."""
 
-
-@dataclass
-class _Track:
-    keys: list[tuple[int, int]] = field(default_factory=list)  # (ts_event, arrival counter), sorted
-    votes: list[tuple[int, ...]] = field(default_factory=list)
-    states: list[_State] = field(default_factory=list)  # state after each point
-    base: _State = ()  # state before keys[0]
-    events: list[_Event] = field(default_factory=list)  # current decisions, by confirm key
-    published: dict[str, _Event] = field(default_factory=dict)  # what consumers were told, by id
-    max_ts: int = -1
-
-
-class GeofenceEngine:
-    """`add(rec, now)` one record -> event envelopes; `finalize(dev, watermark, silent, now)`; `flush(now)`."""
+    kind = "event"
 
     def __init__(self, cfg: dict[str, Any], sites: list[Site], pipeline: str, event_time: bool = True):
+        super().__init__(cfg, pipeline, event_time)
         self.sites = sites
-        self.pipeline = pipeline
-        self.event_time = event_time
         self.need = {IN: int(cfg["geofence_enter_records"]), OUT: int(cfg["geofence_exit_records"])}
         self.buffer_m = float(cfg["geofence_buffer_m"])
         self.boxes = [site.box(self.buffer_m + 1.0) for site in sites]
-        self.finality_ms = int(cfg["finality_s"] * 1000)
-        self.history_ms = int(cfg["history_min"] * 60_000)
-        self.tracks: dict[str, _Track] = {}
-        self.counter = 0
-        self.counts = dict.fromkeys(("provisional", "final", "retract", "retract_after_final"), 0)
 
     def _blank(self) -> _State:
         return tuple((False, 0, 0) for _ in self.sites)
+
+    def _prepare(self, rec: dict[str, Any]) -> tuple[int, ...]:
+        return self.vote(rec["lat"], rec["lon"])
 
     def vote(self, lat: float, lon: float) -> tuple[int, ...]:
         out = []
@@ -126,138 +98,23 @@ class GeofenceEngine:
             out.append(IN if d <= 0 else OUT if d > self.buffer_m else NONE)
         return tuple(out)
 
-    def _step(self, state: _State, votes: tuple[int, ...], ts: int) -> tuple[_State, list[tuple[int, str, int]]]:
-        """One point through every site's state machine -> new state, [(site index, type, event ts)]."""
+    def _step(self, state: _State, votes: tuple[int, ...], ts: int) -> tuple[_State, list[Fired]]:
+        """One point through every site's state machine -> new state, fired ENTER / EXIT decisions."""
         new, fired = [], []
         for i, ((inside, run, start), v) in enumerate(zip(state, votes)):
             want = OUT if inside else IN
             if v == want:
                 run, start = run + 1, start if run else ts
                 if run >= self.need[want]:
-                    fired.append((i, "ENTER" if want == IN else "EXIT", start))
+                    kind = "ENTER" if want == IN else "EXIT"
+                    fired.append((f"{self.sites[i].id}:{kind}:{start}", start, start, {"site": i, "type": kind}))
                     inside, run = not inside, 0
             elif v != NONE:
                 run = 0
             new.append((inside, run, start))
         return tuple(new), fired
 
-    def _env(self, dev: str, ev: _Event, status: str, now: int) -> dict[str, Any]:
-        site = self.sites[ev.site]
-        self.counts[status] += 1
-        return envelope("event", self.pipeline, dev, ev.ts_event, now,
-                        {"id": ev.id, "site_id": site.id, "site_class": site.cls, "type": ev.type,
-                         "status": status, "ts_event": ev.ts_event, "ts_confirm": ev.confirm[0]})
-
-    def _event(self, dev: str, site: int, kind: str, ts: int, confirm: tuple[int, int]) -> _Event:
-        return _Event(f"{dev}:{self.sites[site].id}:{kind}:{ts}", site, kind, ts, confirm)
-
-    # ---- input ----
-
-    def add(self, rec: dict[str, Any], now: int, publish: bool = True) -> list[dict[str, Any]]:
-        """Place one record. With `publish=False` the decisions change but nothing is announced until `publish()`."""
-        if rec.get("quality") == "jump":
-            return []
-        dev, ts = rec["device_id"], int(rec["ts_event"])
-        tr = self.tracks.get(dev)
-        if tr is None:
-            tr = self.tracks[dev] = _Track(base=self._blank())
-        self.counter += 1
-        key = (ts, self.counter)
-        votes = self.vote(rec["lat"], rec["lon"])
-        if not self.event_time:
-            return self._add_arrival(dev, tr, key, votes, now)
-        if tr.max_ts >= 0 and ts < tr.max_ts - self.history_ms:
-            return []  # older than the history kept: cannot be placed
-        i = bisect.bisect(tr.keys, key)
-        tr.keys.insert(i, key)
-        tr.votes.insert(i, votes)
-        tr.states.insert(i, tr.base)
-        tr.max_ts = max(tr.max_ts, ts)
-        self._rerun(dev, tr, i)
-        self._trim(tr)
-        return self.publish(dev, now) if publish else []
-
-    def _add_arrival(self, dev: str, tr: _Track, key: tuple[int, int], votes: tuple[int, ...],
-                     now: int) -> list[dict[str, Any]]:
-        state, fired = self._step(tr.base, votes, key[0])
-        tr.base = state
-        tr.max_ts = max(tr.max_ts, key[0])
-        return [self._env(dev, self._event(dev, s, kind, ts, key), "final", now) for s, kind, ts in fired]
-
-    def _rerun(self, dev: str, tr: _Track, i: int) -> None:
-        """Re-run the state machine from point i; decisions confirmed before it stand, the rest are replaced."""
-        state = tr.states[i - 1] if i else tr.base
-        start = tr.keys[i]
-        events = [e for e in tr.events if e.confirm < start]
-        known = {e.id: e for e in tr.events if e.confirm >= start}
-        for j in range(i, len(tr.keys)):
-            state, fired = self._step(state, tr.votes[j], tr.keys[j][0])
-            tr.states[j] = state
-            for s, kind, ts in fired:
-                ev = self._event(dev, s, kind, ts, tr.keys[j])
-                prev = known.get(ev.id) or tr.published.get(ev.id)
-                if prev is not None:
-                    prev.confirm = ev.confirm
-                    ev = prev
-                events.append(ev)
-        tr.events = events
-
-    def publish(self, dev: str, now: int) -> list[dict[str, Any]]:
-        """Tell consumers what changed since the last publish: retract what is gone, announce what is new."""
-        tr = self.tracks.get(dev)
-        if tr is None or not self.event_time:
-            return []
-        current = {e.id for e in tr.events}
-        out = []
-        for gone in sorted((e for i, e in tr.published.items() if i not in current), key=lambda e: e.confirm):
-            if gone.status == "final":
-                self.counts["retract_after_final"] += 1
-            out.append(self._env(dev, gone, "retract", now))
-            gone.status = "pending"
-            del tr.published[gone.id]
-        for ev in tr.events:
-            if ev.id not in tr.published:
-                ev.status = "provisional"
-                tr.published[ev.id] = ev
-                out.append(self._env(dev, ev, "provisional", now))
-        return out
-
-    def _trim(self, tr: _Track) -> None:
-        cut = bisect.bisect_left(tr.keys, (tr.max_ts - self.history_ms, -1))
-        if cut:
-            tr.base = tr.states[cut - 1]
-            del tr.keys[:cut], tr.votes[:cut], tr.states[:cut]
-            floor = tr.keys[0] if tr.keys else (tr.max_ts, math.inf)
-            done = [e for e in tr.events if e.status == "final" and e.confirm < floor]
-            for ev in done:
-                tr.published.pop(ev.id, None)
-            tr.events = [e for e in tr.events if not (e.status == "final" and e.confirm < floor)]
-
-    # ---- finality ----
-
-    def finalize(self, dev: str, watermark: int | None, hold: bool, now: int) -> list[dict[str, Any]]:
-        """Publish, then make final the events of `dev` the watermark passed by `finality_s`.
-
-        `hold` (the device is silent, or late records are still arriving) defers both: no decision is announced or
-        made final while the picture can still change.
-        """
-        tr = self.tracks.get(dev)
-        if tr is None or watermark is None or hold or not self.event_time:
-            return []
-        out = self.publish(dev, now)
-        for ev in tr.events:
-            if ev.status == "provisional" and ev.ts_event + self.finality_ms <= watermark:
-                ev.status = "final"
-                out.append(self._env(dev, ev, "final", now))
-        return out
-
-    def flush(self, now: int) -> list[dict[str, Any]]:
-        """End of input: nothing else can arrive, so every provisional event is final."""
-        out = []
-        for dev, tr in self.tracks.items():
-            out.extend(self.publish(dev, now))
-            for ev in tr.events:
-                if ev.status == "provisional":
-                    ev.status = "final"
-                    out.append(self._env(dev, ev, "final", now))
-        return out
+    def _payload(self, ev: Decision) -> dict[str, Any]:
+        site = self.sites[ev.data["site"]]
+        return {"site_id": site.id, "site_class": site.cls, "type": ev.data["type"], "ts_event": ev.ts_event,
+                "ts_confirm": ev.confirm[0]}
