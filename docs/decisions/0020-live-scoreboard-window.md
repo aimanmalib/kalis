@@ -54,4 +54,6 @@ before judging, the snapshot volume is emptied and a new live run starts so the 
   bound from `scenario.json` and `kalis.json`, so a longer outage in the scenario fails the gate instead of the page.
 - The median hold dropped to 0.0 s after outages: a post-outage burst is already behind the device watermark, so its
   records leave at their arrival and filled the `lag_samples` deque with zeros. Only records Kalis actually buffered
-  (emit later than arrival) are sampled now; the strip reads "holds N s to reorder" for those.
+  (emit later than arrival) are sampled now; the strip reads "holds N s to reorder" for those.- Measured on seed 1, cut every 5 minutes from minute 10 to 120 without flushing: with 300 s Kalis showed missed 1 at
+  minutes 15 and 90; with 660 s, 0 at all 23 cuts (naive 0 to 16). Live run `202611282058` after the deploy: Kalis
+  missed 0 on every one-minute poll for 24 minutes, through a truck silent for 9 minutes; hold 14.9 to 15.2 s.
