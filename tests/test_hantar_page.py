@@ -138,3 +138,21 @@ def test_renders_clean_tree(monkeypatch, tmp_path) -> None:
     assert tool.main(["--out", str(out)]) == 0
     text = out.read_text(encoding="utf-8")
     assert "e" * 40 in text and "belum dikomit" not in text
+
+
+def test_repo_about_values_valid_for_github() -> None:
+    """GitHub limits: description 350 chars, topics lowercase letters/digits/hyphens, 50 chars, at most 20."""
+    about = config.load_json("hantar.json")["repo_about"]
+    assert 0 < len(about["description"]) <= 350 and "\n" not in about["description"]
+    assert about["website"].startswith("https://")
+    topics = about["topics"]
+    assert 3 <= len(topics) <= 20 and len(set(topics)) == len(topics)
+    for t in topics:
+        assert re.fullmatch(r"[a-z0-9][a-z0-9-]{0,49}", t), t
+
+
+def test_repo_about_rendered(page_html: str) -> None:
+    about = config.load_json("hantar.json")["repo_about"]
+    assert about["description"] in page_html and "About: Website" in page_html
+    for t in about["topics"]:
+        assert f"<code>{t}</code>" in page_html

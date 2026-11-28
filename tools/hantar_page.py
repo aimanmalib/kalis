@@ -108,6 +108,13 @@ def state_block(slots: list[str], rendered: str) -> str:
             f"  <ul>\n{items}\n  </ul>\n</section>")
 
 
+def about_rows(about: dict[str, Any]) -> str:
+    """Copy rows for the repo About box: description, website, then one row per topic (GitHub takes topics one at a time)."""
+    pairs = [("About: Description", about["description"]), ("About: Website", about["website"])]
+    pairs += [(f"Topic {i}", t) for i, t in enumerate(about["topics"], 1)]
+    return rows(pairs)
+
+
 def git(*args: str) -> str:
     try:
         out = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=10)
@@ -140,6 +147,7 @@ def render(page: dict[str, Any], text: str, sha: str, rendered: str) -> str:
         "deadline_hard": html.escape(page["deadline_hard"]),
         "state": state_block(open_slots(text), rendered),
         "rows_repo": rows([("Tetapan repo", page["repo_settings_url"]), ("Repo", page["repo_url"])]),
+        "rows_about": about_rows(page["repo_about"]),
         "video_file": html.escape(page["video_file"]),
         "rows_youtube": "\n".join([row("YouTube Studio", page["youtube_studio"]), row("Title", yt["title"]),
                                    block("Description", description)]),

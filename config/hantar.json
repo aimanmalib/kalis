@@ -7,6 +7,12 @@
   "repo_url": "https://github.com/aimanmalib/kalis",
   "repo_settings_url": "https://github.com/aimanmalib/kalis/settings",
   "dashboard": "https://kalis.sasateguh.com",
+  "repo_about": {
+    "_doc": "Repo About box the owner fills in GitHub (gear beside About). Description from gilap meta; topics lowercase-hyphen, at most 20.",
+    "description": "Fleet alerts that stay correct through dead zones: a Condense transform that restores event time for GPS telematics.",
+    "website": "https://kalis.sasateguh.com",
+    "topics": ["condense", "kafka", "telematics", "fleet-management", "geofencing", "event-time", "python", "configure-2026"]
+  },
   "video_file": "kalis-demo.mp4",
   "youtube_studio": "https://studio.youtube.com",
   "youtube": {
@@ -14,7 +20,7 @@
     "description_section": "md:Summary",
     "description_tail": "Live dashboard: https://kalis.sasateguh.com\nCode: https://github.com/aimanmalib/kalis\nNarration: AI clone of my own voice (ElevenLabs). All vehicle data is simulated."
   },
-  "minutes": {"check": 3, "declare": 2, "repo": 5, "video": 8, "form": 15, "receipt": 2},
+  "minutes": {"check": 3, "declare": 2, "repo": 7, "video": 8, "form": 15, "receipt": 2},
   "form": [
     {"label": "Team ID", "source": "val:CFG-UHYR"},
     {"label": "Team name", "source": "val:Kalis"},
