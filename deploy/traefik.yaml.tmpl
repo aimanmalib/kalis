@@ -1,0 +1,35 @@
+# Route for the public name to the kalis-web container. deploy/deploy.sh replaces the @...@ values from
+# deploy/hos.env and copies the result into the proxy's dynamic configuration folder.
+# The app sends HTML with `Cache-Control: no-transform`, so the CDN in front leaves it uncompressed and
+# the `compress` middleware here does the work; its floor is lowered so small pages are compressed too.
+# The live stream (text/event-stream) is excluded: compression would buffer it.
+http:
+  routers:
+    kalis:
+      entryPoints: [https]
+      rule: Host(`@DOMAIN@`)
+      service: kalis-svc
+      middlewares: [kalis-compress]
+      tls:
+        certResolver: @CERT_RESOLVER@
+      priority: 100
+    kalis-http:
+      entryPoints: [http]
+      rule: Host(`@DOMAIN@`)
+      service: kalis-svc
+      middlewares: [kalis-https]
+      priority: 100
+  middlewares:
+    kalis-compress:
+      compress:
+        minResponseBodyBytes: 256
+        excludedContentTypes: [text/event-stream, image/png, font/woff2]
+    kalis-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+  services:
+    kalis-svc:
+      loadBalancer:
+        servers:
+          - url: http://kalis-web:8000

@@ -1,6 +1,13 @@
 {
   "_doc": "Dashboard (MODE=web) limits and display settings. Change values here; kalis/web reads them. ADR 0009.",
   "port": 8000,
+  "public_url": "https://kalis.sasateguh.com",
+  "share_image": "/static/og.png",
+  "asset_files": [
+    "app.css",
+    "app.js",
+    "mark.svg"
+  ],
   "streams": [
     "kalis",
     "naive",
@@ -51,5 +58,15 @@
     "2a06:98c0::/29",
     "2c0f:f248::/32"
   ],
-  "time_zone": "Asia/Kolkata"
+  "time_zone": "Asia/Kolkata",
+  "uptime": {
+    "_doc": "Cron KALIS-UPTIME (deploy/uptime.sh): public paths checked every 5 min; two failures in a row = one warning; the job removes itself after `until` (UTC date). ADR 0010.",
+    "paths": [
+      "/",
+      "/about",
+      "/api/health"
+    ],
+    "fail_after": 2,
+    "until": "2026-12-10"
+  }
 }

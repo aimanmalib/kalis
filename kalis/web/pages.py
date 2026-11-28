@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -21,6 +22,20 @@ def _template(name: str) -> str:
     return (STATIC_DIR / "html" / f"{name}.html").read_text(encoding="utf-8")
 
 
+@lru_cache(maxsize=1)
+def site_values() -> dict[str, str]:
+    """Public base URL, share image and a short content hash of the static assets (`?v=`), from `config/web.json`.
+
+    The CDN in front keeps .css/.js for hours whatever the origin says, so every asset link carries the hash.
+    """
+    web = config.load_json("web.json")
+    digest = hashlib.sha256()
+    for name in web["asset_files"]:
+        digest.update((STATIC_DIR / name).read_bytes())
+    base = web["public_url"].rstrip("/")
+    return {"site.url": base, "site.image": base + web["share_image"], "asset.v": digest.hexdigest()[:10]}
+
+
 def pick_lang(query: str | None, accept: str | None) -> str:
     """`?lang=` wins; otherwise the first supported language in Accept-Language; otherwise English."""
     if query in config.LANGS:
@@ -36,7 +51,7 @@ def render(page: str, lang: str, extra: dict[str, Any] | None = None) -> str:
     """Fill i18n keys (escaped) and `extra` values; an unknown key is left visible so tests catch it."""
     msgs = config.messages(lang)
     other = "ms" if lang == "en" else "en"
-    values = {**msgs, "lang": lang, "title": msgs[f"{page}.title"].replace("{device}", str((extra or {}).get("device", ""))), "lang.other": other, "page": page,
+    values = {**msgs, **site_values(), "lang": lang, "title": msgs[f"{page}.title"].replace("{device}", str((extra or {}).get("device", ""))), "lang.other": other, "page": page,
               "i18n.json": json.dumps(msgs, ensure_ascii=False), **(extra or {})}
     return _SLOT.sub(lambda m: html.escape(str(values[m.group(1)])) if m.group(1) in values else m.group(0),
                      _template("_layout").replace("{{> body}}", _template(page)))

@@ -11,17 +11,22 @@
 <meta property="og:site_name" content="{{app.name}}">
 <meta property="og:title" content="{{title}} | {{app.name}}">
 <meta property="og:description" content="{{meta.description}}">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<meta property="og:url" content="{{site.url}}/">
+<meta property="og:image" content="{{site.image}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{meta.description}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/static/mark.svg?v={{asset.v}}" type="image/svg+xml">
 <link rel="preload" href="/static/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/app.css">
-<script src="/static/app.js" defer></script>
+<link rel="stylesheet" href="/static/app.css?v={{asset.v}}">
+<script src="/static/app.js?v={{asset.v}}" defer></script>
 </head>
 <body data-page="{{page}}" data-lang="{{lang}}" data-i18n="{{i18n.json}}">
 <a class="skip" href="#main">{{nav.skip}}</a>
 <header class="top">
   <a class="brand" href="/?lang={{lang}}" aria-label="{{app.name}}">
-    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href="/static/mark.svg#k"></use></svg>
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href="/static/mark.svg?v={{asset.v}}#k"></use></svg>
     <span>{{app.name}}</span>
   </a>
   <nav class="nav" aria-label="{{nav.main}}">

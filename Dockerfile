@@ -15,7 +15,8 @@ RUN pip install --no-cache-dir uv==0.12.5
 # Dependencies first (locked), so code changes reuse this layer.
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project && \
-    useradd --system --uid 10001 --no-create-home kalis
+    useradd --system --uid 10001 --no-create-home kalis && \
+    mkdir /data && chown kalis /data
 
 COPY kalis ./kalis
 COPY config ./config
@@ -23,6 +24,7 @@ COPY static ./static
 
 USER kalis
 
+# /data: the dashboard's snapshot folder (a named volume in deploy/compose.yaml copies this owner on first use).
 # The dashboard (MODE=web) listens here; the transform modes open no port.
 EXPOSE 8000
 

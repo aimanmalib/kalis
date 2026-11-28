@@ -5,3 +5,5 @@ state/
 __pycache__/
 .venv/
 node_modules/
+deploy/hos.env
+deploy/.uptime-state*
