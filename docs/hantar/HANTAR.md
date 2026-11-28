@@ -23,7 +23,7 @@ The dispatcher at a truck fleet, who calls a driver or a customer each time a ge
 
 ### The mobility problem
 
-A truck drives into a basement loading bay, under a flyover or along a rural stretch with no signal. The device keeps recording. When coverage returns it sends everything at once: minutes of positions in one burst, some repeated, some out of order, now and then a jump of a few kilometres or a clock that is 90 seconds off.
+A truck drives into a basement loading bay, under a flyover or along a rural stretch with no signal. The device keeps recording. When coverage returns it sends everything at once: minutes of positions in one burst, some repeated, some out of order, now and then a jump of a few kilometres or a clock that is badly off.
 
 A pipeline that handles records as they arrive sees the truck leave a customer site while it is only silent, then enter and leave again when the burst lands. The dispatcher gets alerts for things that never happened and misses some that did.
 
@@ -68,7 +68,7 @@ Two parts are still on my own server: the fleet generator that writes kalis_gen,
 - No Split utility and no HTTP output in the workspace. I had planned around both. The pipeline now needs neither.
 - The Kafka user cannot create topics. I create them once through the Kafka console and keep every name under my team prefix.
 - The cluster uses SASL without TLS. I had planned for TLS, so the protocol is a setting and not code.
-- Too many withdrawn alerts. My first geofence engine withdrew 899 alerts on one seed, 443 of them after they were final. A rule that waits for a late burst to settle brought that to 7, none after final.
+- Too many withdrawn alerts. My first geofence engine withdrew hundreds of alerts on a single run, many of them after they were already final. A rule that waits for a late burst to settle brought that down to a handful, none after final.
 - Correct alerts cost time. Holding an alert until its data has settled makes it slower. I show a provisional alert early and say when it becomes final.
 
 ## Limitations

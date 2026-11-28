@@ -1,0 +1,30 @@
+"""Every number in the public submission text (docs/hantar/HANTAR.md) comes from docs/MEASURED.md (CLAUDE.md rule)."""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+NUMBER = re.compile(r"(?<![\w.#/-])\d+(?:\.\d+)?(?!\w)")
+# Not measurements: rule and licence versions, the language version, the first-commit date and time.
+NOT_MEASURED = re.compile(r"rules V1\.1, section 10|Python 3\.12|License 1\.1|\d\d:\d\d IST|\d{1,2} [A-Z][a-z]+ \d{4}")
+
+
+def unmeasured(text: str, measured: str) -> list[str]:
+    allowed = set(NUMBER.findall(measured))
+    out = []
+    for line in text.splitlines():
+        if line.lstrip().startswith(("#", "http")):
+            continue
+        body = NOT_MEASURED.sub("", re.sub(r"^\s*\d+\.\s", "", line))
+        out += [n for n in NUMBER.findall(body) if n not in allowed]
+    return out
+
+
+def test_hantar_numbers_are_in_measured():
+    text = (ROOT / "docs/hantar/HANTAR.md").read_text(encoding="utf-8")
+    measured = (ROOT / "docs/MEASURED.md").read_text(encoding="utf-8")
+    assert unmeasured(text, measured) == []
+
+
+def test_detector_flags_an_unmeasured_number():
+    assert unmeasured("It withdrew 899 alerts, 443 after final.", "1391 and 2433") == ["899", "443"]
+    assert unmeasured("1. Step one with 1391 alerts.", "1391") == []
