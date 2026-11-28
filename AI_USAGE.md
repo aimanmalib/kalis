@@ -1,0 +1,29 @@
+# How AI was used in Kalis
+
+Kalis was built during Configure 2026 (28 to 29 Nov 2026) by one person working with an AI coding assistant. This file says who did what, so judges and readers can weigh the work fairly.
+
+## Who did what
+
+| Part | Done by |
+|---|---|
+| The idea, the problem to solve and the product decisions | The owner, Aiman Malib, in a written plan approved before the build window opened |
+| Code, tests, configuration and deployment scripts | Claude Code (an AI coding assistant, Anthropic models), under the owner's direction |
+| Documents in this repository (README, ADRs, measurement report, install page) | Claude Code, reviewed against the plan |
+| Dashboard design | Claude Code, following the owner's measured design preferences |
+| Installing the transforms in the Condense workspace, the Condense screenshots | The owner |
+| Making the repository public, uploading the video, submitting the entry | The owner |
+| Video narration, if used | An AI clone of the owner's English voice (ElevenLabs), labelled on the last card of the video |
+
+## Rules the AI worked under
+
+- All code was written new in this repository during the build window. Libraries are declared dependencies in `pyproject.toml` and locked in `uv.lock`.
+- The correct mode never reads ground truth or labels. A test feeds it mixed input and checks the output does not change.
+- The disturbance scenario is fixed in `config/scenario.json` and was not tuned to make a target pass. Missed targets are reported as missed.
+- Every public number comes from `docs/MEASURED.md`, which prints the command that produced it. Anyone can run that command again.
+- Secrets (Kafka credentials, the dashboard ingest token) are runtime environment only and were never committed.
+
+## How to check
+
+- `docs/BUILD-LOG.md` has one line per work slice with its time, and the git history shows small commits through the build window.
+- `docs/decisions/` records each design decision the plan left open.
+- `uv run --frozen python tools/measure.py --jobs 3` reproduces the offline numbers.

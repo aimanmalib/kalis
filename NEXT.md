@@ -40,4 +40,11 @@
   `kalis-cfg-uhyr/kalis`; `bash deploy/live.sh stop` before the boxes deploy, `bash deploy/live.sh fleet` once they are green
   (generator and relay only). Before the Sunday 10:00 MYT session the GitLab repo must hold the code (push recipe in the owner's
   kit notes; nothing pushed by the builder yet), and the session flow (helper drives a desktop tab, owner presses Publish) is untested.
-- UI polish done (P3a, `docs/DESIGN.md` components, screens in `docs/screens/`). Next slice: README v1, AI_USAGE, HANTAR, FAHAM (P3b).
+- UI polish done (P3a, `docs/DESIGN.md` components, screens in `docs/screens/`).
+- README v1, `AI_USAGE.md`, `docs/hantar/HANTAR.md`, CONTRIBUTING and `.github` templates done (P3b); `gilap readme ~/kalis` passes.
+  README images: `docs/brand/logo.svg`, `docs/images/` (GIF from `tools/gif.py` against the live site; PNG crops of
+  `docs/screens/`). README has no video or slides links yet: add them in P3c/P3d. HANTAR slots `<<TBD …>>` (video URL, slides URL,
+  Condense screenshot, install status) are filled in P3e or after the owner's install. Before the repo goes public: CLAUDE.md,
+  NEXT.md and the house templates in `docs/hantar/` (GALERI, NARATOR, POLISI-AI, SKRIP-VIDEO) are internal notes (gilap warns);
+  the repo description is unset. Rerun `tools/live_record.py --run 202611281248` once that run has ended.
+- Next slice: deck (P3c).

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="112" height="112" role="img" aria-label="Kalis">
+  <rect width="112" height="112" rx="24" fill="#0b1010"/>
+  <g transform="translate(16 16) scale(1.6667)" fill="none" stroke-width="6" stroke-linecap="round">
+    <path d="M12 6v36" stroke="#fafafa"/>
+    <path d="M38 6 24 21" stroke="#fafafa"/>
+    <path d="M17 26 38 42" stroke="#ff2f00"/>
+    <circle cx="19.5" cy="23.5" r="2.2" fill="#ff2f00" stroke="none"/>
+  </g>
+</svg>
