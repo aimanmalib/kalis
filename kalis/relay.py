@@ -18,6 +18,7 @@ from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 from kalis import config, kafka_io
+from kalis.tally import Tally
 
 Poster = Callable[[str, bytes], int]  # (stream, body) -> HTTP status
 
@@ -88,19 +89,28 @@ def deliver(post: Poster, stream: str, body: bytes, retries: int, retry_s: float
 
 
 def pump(messages: Iterable[tuple[str, bytes | None] | None], router: Router, post: Poster, relay_cfg: dict[str, Any],
-         clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep) -> dict[str, int]:
-    """Route messages (None = an empty poll) and post full batches, plus partial ones every `flush_s`. Returns posted counts."""
+         clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep,
+         tally: Tally | None = None) -> dict[str, int]:
+    """Route messages (None = an empty poll) and post full batches, plus partial ones every `flush_s`. Returns posted counts.
+    `tally` (optional) gets the messages read and the envelopes posted per stream, for the 30 s count line."""
     sent = {stream: 0 for stream in router.buf}
+    tally = tally or Tally("relay", 0, clock=clock, write=lambda _line: None)
     retries, retry_s = int(relay_cfg["retries"]), float(relay_cfg["retry_s"])
 
     def flush(stream: str) -> None:
         n = len(router.buf[stream])
         if n and deliver(post, stream, router.take(stream), retries, retry_s, sleep):
             sent[stream] += n
+            tally.counts["out"] += n
+            tally.add(f"posted_{stream}", n)
+        elif n:
+            tally.add("refused", n)
 
     last = clock()
     for item in messages:
+        tally.tick()
         if item is not None:
+            tally.took()
             full = router.add(*item)
             if full:
                 flush(full)
@@ -154,14 +164,16 @@ def run_relay(env: Mapping[str, str] | None = None) -> int:
     flag = kafka_io.StopFlag()
     flag.install()
     print(f"kalis: MODE=relay {', '.join(sorted(router.routes))} -> dashboard", file=sys.stderr)
+    tally = Tally("relay", float(cfg["kafka"]["tally_s"]))
     try:
         sent = pump(kafka_messages(consumer, float(cfg["kafka"]["poll_s"]), kafka_io.idle_exit_s(cfg, env), flag,
                                    KafkaError._PARTITION_EOF),
-                    router, http_poster(url, token, float(relay["timeout_s"])), relay)
+                    router, http_poster(url, token, float(relay["timeout_s"])), relay, tally=tally)
     except kafka_io.KafkaSetupError as err:
         print(f"kalis: {err}", file=sys.stderr)
         return 1
     finally:
         consumer.close()
+        tally.tick(force=True)
     print(f"kalis: MODE=relay posted {json.dumps(sent)} (skipped {router.dropped} unreadable)", file=sys.stderr)
     return 0

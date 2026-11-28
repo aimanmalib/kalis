@@ -1,9 +1,10 @@
 """Owner's Condense install page (PRD 5.2, ADR 0008, Path B in ADR 0012) -> `~/portal/uploads/kalis-CONDENSE.html`.
 
 Run: `uv run --frozen python tools/condense_page.py` (add `--out <file>` to write elsewhere, `--env-file` for a test input).
-Topic names come from `config/kalis.json`, Condense labels from `config/condense.json`, words from `tools/condense-page.html`.
-No secret reaches the page: only the keys named in `kafka_env_keys` are taken from the local env file (never the password),
-and the dashboard relay stays on the host, so the ingest token is not needed in Condense.
+Three applications from one repo, five pipeline blocks (ADR 0017). Topic names come from `config/kalis.json`, Condense labels
+from `config/condense.json`, words from `tools/condense-page.html`. No secret reaches the page: only the keys named in
+`kafka_env_keys` are taken from the local env file (never the password); the Kafka password and the dashboard ingest token are
+Password ENVs the owner types, and the page only says where each comes from.
 The page uses no storage APIs and copies with `document.execCommand`, because the owner's file drop opens it in a sandbox.
 """
 
@@ -49,14 +50,47 @@ def topic(cfg: dict[str, Any], short: str) -> str:
     return f"{kafka['team_prefix']}{kafka['topics'][short]}"
 
 
-def transform_blocks(cfg: dict[str, Any], modes: list[str]) -> str:
-    blocks = []
-    for mode in modes:
-        t_in, t_out = topics_for(mode, cfg, {})
-        body = rows([("MODE", mode), ("Input Topic (dan ENV KALIS_TOPIC_IN)", t_in or ""),
-                     ("Output Topic (dan ENV KALIS_TOPIC_OUT)", t_out)])
-        blocks.append(f'  <div class="vals">\n{INDENT}<h3>Transform kalis, MODE={html.escape(mode)}</h3>\n{body}\n  </div>')
-    return "\n".join(blocks)
+def block_topics(cfg: dict[str, Any], mode: str) -> tuple[list[str], str | None]:
+    """(input topics, output topic) of one pipeline block, from kalis.json: the relay reads every topic it forwards and writes
+    no topic (its output is the dashboard)."""
+    kafka = cfg["kafka"]
+    if mode == "relay":
+        return [topic(cfg, short) for short in kafka["relay"]["topics"]], None
+    t_in, t_out = topics_for(mode, cfg, {"KAFKA_TOPIC_PREFIX": kafka["team_prefix"]})
+    return ([t_in] if t_in else []), t_out
+
+
+def pipeline_blocks(cfg: dict[str, Any], page: dict[str, Any]) -> str:
+    """One box of values per pipeline block, in deploy order: application, MODE, topics, extra ENVs, Password ENVs."""
+    kinds = {app["name"]: app["publish_as"] for app in page["applications"]}
+    out = []
+    for block in page["blocks"]:
+        t_in, t_out = block_topics(cfg, block["mode"])
+        pairs = [("MODE", block["mode"])]
+        pairs += [("Input Topic", t) for t in t_in]
+        if t_out:
+            pairs.append(("Output Topic", t_out))
+        pairs += list(block["env"].items())
+        body = rows(pairs)
+        secrets = "\n".join(
+            f'{INDENT}<div class="val"><span class="k">{html.escape(name)} (jenis Password)</span>'
+            f'<code>{html.escape(page["passwords"][name])}</code><span></span></div>' for name in block["passwords"])
+        title = f'{html.escape(kinds[block["app"]])} <code>{html.escape(block["app"])}</code>, MODE={html.escape(block["mode"])}'
+        out.append(f'  <div class="vals">\n{INDENT}<h3>{title}</h3>\n{body}' + (f"\n{secrets}" if secrets else "") + "\n  </div>")
+    return "\n".join(out)
+
+
+def app_rows(page: dict[str, Any]) -> str:
+    """Create, Build and Publish values for each application, all from the same repo and branch."""
+    git = page["git"]
+    out = []
+    for app in page["applications"]:
+        body = rows([("Repository", git["repo"]), ("Branch", git["branch"]), ("Application Name", app["name"]),
+                     ("About", app["about"]), ("Docker Image Name", app["image"]), ("Tag", app["tag"]),
+                     ("Publish as", app["publish_as"]), ("Version", app["version"])])
+        out.append(f'  <div class="vals">\n{INDENT}<h3>{html.escape(app["publish_as"])} <code>{html.escape(app["name"])}</code></h3>\n'
+                   f"{body}\n  </div>")
+    return "\n".join(out)
 
 
 def used_topics(cfg: dict[str, Any]) -> list[str]:
@@ -83,7 +117,8 @@ def read_env_keys(path: Path, keys: list[str]) -> dict[str, str]:
 
 
 def render(cfg: dict[str, Any], page: dict[str, Any], commit: str, kafka_env: dict[str, str]) -> str:
-    app, git, minutes = page["application"], page["git"], page["minutes"]
+    git, minutes = page["git"], page["minutes"]
+    first, *more = page["applications"]
     values = {
         "total_min": str(sum(minutes.values())),
         **{f"min_{k}": str(v) for k, v in minutes.items()},
@@ -94,17 +129,21 @@ def render(cfg: dict[str, Any], page: dict[str, Any], commit: str, kafka_env: di
         "workspace": html.escape(page["workspace"]),
         "min_width": str(page["min_width_px"]),
         "rows_app": rows([("Version Control", git["provider"]), ("Repository", git["repo"]), ("Branch", git["branch"]),
-                          ("Application Name", app["name"]), ("About", app["about"])]),
+                          ("Application Name", first["name"]), ("About", first["about"])]),
         "rows_env": rows(list(kafka_env.items()) + list(page["env_extra"].items())),
-        "rows_build": rows([("Docker Image Name", app["image"]), ("Tag", app["tag"])]),
-        "rows_publish": rows([("Publish as", app["publish_as"]), ("Version", app["version"])]),
+        "password_kafka": html.escape(page["passwords"]["KAFKA_SASL_PASSWORD"]),
+        "rows_build": rows([("Docker Image Name", first["image"]), ("Tag", first["tag"])]),
+        "rows_publish": rows([("Publish as", first["publish_as"]), ("Version", first["version"])]),
+        "first_app": html.escape(first["name"]),
+        "apps_more": app_rows({**page, "applications": more}),
+        "apps_n": str(len(page["applications"])),
+        "blocks_n": str(len(page["blocks"])),
         "rows_topics": rows([("Topik", t) for t in used_topics(cfg)]),
         "topic_raw": html.escape(topic(cfg, "raw")),
-        "topic_gen": html.escape(topic(cfg, "gen")),
-        "version": html.escape(app["version"]),
-        "blocks_transforms": transform_blocks(cfg, page["transforms"]),
+        "blocks_pipeline": pipeline_blocks(cfg, page),
         "row_stop": row("Arahan pelayan (sesi pembantu)", page["host"]["stop"]),
         "row_fleet": row("Arahan pelayan (sesi pembantu)", page["host"]["fleet"]),
+        "row_token": row("Arahan pelayan (sesi pembantu)", page["host"]["token"]),
         "dashboard": html.escape(page["dashboard"]),
         "rows_note": row("Nota", "configure condense siap"),
         "commit": html.escape(commit),

@@ -6,11 +6,11 @@ Condense the same Application is deployed three times (`inject`, `correct`, `nai
 ## Pipeline
 
 ```
-[Input: MODE=generator (backup GPS feed)]  ->  kalis_gen
+[Input Connector kalis-gen  MODE=generator]  ->  kalis_gen
 [Custom Transform  MODE=inject]   kalis_gen       -> kalis_injected   (record, truth, label)
 [Custom Transform  MODE=correct]  kalis_injected  -> kalis_out
 [Custom Transform  MODE=naive]    kalis_injected  -> kalis_naive_out
-[MODE=relay]  kalis_out, kalis_naive_out, truth side of kalis_injected -> dashboard /ingest/<token>/{kalis|naive|truth}
+[Output Connector kalis-relay  MODE=relay]  kalis_out, kalis_naive_out, truth side of kalis_injected -> dashboard /ingest/<token>/{kalis|naive|truth}
 ```
 
 Four topics of our own plus `kalis_raw`, which a Condense data simulator fills with random worldwide positions (kept apart from
@@ -21,7 +21,7 @@ through the Kafka console. Topic and consumer group names must start with the te
 only cover names with that prefix.
 
 Today (Jalan A) these roles run as containers on our host against the sandbox cluster: `deploy/live.sh start` (`deploy/live.yaml`).
-Inside Condense (Jalan B) the same image is deployed as an Application once per `MODE`.
+Inside Condense the same repo is published as three applications and deployed as five blocks, one per `MODE` (ADR 0017).
 
 ## Message format
 
@@ -99,12 +99,22 @@ uv run --frozen pytest -q -m io -s tests/test_kafka_redpanda.py
 
 ## Installing it in Condense
 
-The owner installs the Application with a step-by-step page rendered from config (`uv run --frozen python tools/condense_page.py`,
-ADR 0008, Path B in ADR 0012). Every value on it (GitLab repo, topics, ENVs, version, host commands) comes from
-`config/kalis.json` and `config/condense.json`, so the page and the code cannot disagree on a topic name. Condense runs the
-three transforms (`inject`, `correct`, `naive`) from the GitLab repo; the fleet generator and the relay to the dashboard stay on
-the host (`bash deploy/live.sh fleet`), like real vehicles and a real customer system outside Condense. No token or password is
-on the page.
+The owner installs Kalis with a step-by-step page rendered from config (`uv run --frozen python tools/condense_page.py`,
+ADR 0008, Path B in ADR 0012, three applications in ADR 0017). Every value on it (GitLab repo, applications, topics, ENVs,
+versions, host commands) comes from `config/kalis.json` and `config/condense.json`, so the page and the code cannot disagree on
+a topic name. One repo is published three times and runs as five blocks:
+
+| Block | Application (Publish as) | MODE | Reads | Writes |
+|---|---|---|---|---|
+| Fleet | `kalis-gen` (Input Connector) | `generator`, `KALIS_LIVE=1` | none | `kalis_gen` |
+| Disturb | `kalis` (Transform) | `inject` | `kalis_gen` | `kalis_injected` |
+| Correct | `kalis` (Transform) | `correct` | `kalis_injected` | `kalis_out` |
+| Baseline | `kalis` (Transform) | `naive` | `kalis_injected` | `kalis_naive_out` |
+| Relay | `kalis-relay` (Output Connector) | `relay` | `kalis_out`, `kalis_naive_out`, `kalis_injected` | dashboard HTTPS |
+
+The Kafka password and the dashboard ingest token are Password ENVs the owner types; neither is on the page. Each block prints
+one count line every 30 s to its Logs tab (in, out, late, duplicates dropped, jumps, alerts, quarantined). If a connector cannot
+be published, the three transforms stay in Condense and the fleet and relay run on the host (`bash deploy/live.sh fleet`).
 
 ## Limits
 

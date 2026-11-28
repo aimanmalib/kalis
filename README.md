@@ -41,7 +41,7 @@ The naive pipeline is the same code with every correction switched off, so the d
 | Kafka topics on the Condense sandbox cluster | `kalis_gen`, `kalis_injected`, `kalis_out`, `kalis_naive_out`, created once | [`tools/kafka_topics.py`](tools/kafka_topics.py), [`config/kalis.json`](config/kalis.json) |
 | Kafka client (SASL login, protocol and credentials from runtime environment) | every role reads and writes Condense topics | [`kalis/kafka_io.py`](kalis/kafka_io.py) |
 | One image, one entry point per role | `MODE=inject`, `correct`, `naive` as Condense custom transforms | [`Dockerfile`](Dockerfile), [`kalis/modes.py`](kalis/modes.py) |
-| Install steps for the Condense workspace | the three transforms from a GitLab repo, each with its own input and output topic | [`docs/CONDENSE.md`](docs/CONDENSE.md), [`config/condense.json`](config/condense.json), ADR [0012](docs/decisions/0012-condense-install-path-b.md) |
+| Install steps for the Condense workspace | one GitLab repo published as an Input Connector, a Transform and an Output Connector, deployed as five blocks with their own topics; each block logs a count line every 30 s | [`docs/CONDENSE.md`](docs/CONDENSE.md), [`config/condense.json`](config/condense.json), ADR [0017](docs/decisions/0017-three-applications-five-blocks.md) |
 | Live run against the sandbox cluster | generator, transforms and relay as containers on our host | [`deploy/live.sh`](deploy/live.sh), ADR [0011](docs/decisions/0011-live-run-and-relay.md) |
 
 The workspace has no HTTPS output connector, so a small relay role carries results from Kafka to the dashboard. The same relay would stand for the customer system in a real deployment.

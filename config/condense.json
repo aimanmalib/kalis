@@ -1,13 +1,5 @@
 {
-  "_doc": "Values for the owner's Condense install page (tools/condense_page.py, ADR 0008, rewritten for Path B in ADR 0012). Topic names come from kalis.json kafka (create list plus the simulator's raw topic); only Condense-side labels live here. No secret is stored here or printed on the page: the Kafka password is pasted from the team thread, and the ingest token is not needed because the dashboard relay stays on the host. kafka_env_keys are read from the local env file at render time (never the password; the broker address stays out of the public repo). env_extra = ENVs every Condense transform gets on top of the Kafka ones. host = commands the helper session runs on the host, in page order.",
-  "application": {
-    "name": "kalis",
-    "publish_as": "Transform",
-    "version": "v0.1.0",
-    "image": "kalis",
-    "tag": "v0.1.0",
-    "about": "Kalis: fixes late, duplicated and out-of-order GPS records before geofence and trip alerts. One image, role chosen by MODE."
-  },
+  "_doc": "Values for the owner's Condense install page (tools/condense_page.py; ADR 0008, Path B ADR 0012, three applications ADR 0017). One repo is published three times: kalis-gen (Input Connector, the simulated fleet), kalis (Transform, used by three blocks) and kalis-relay (Output Connector, posts to the dashboard). blocks = the five pipeline blocks in deploy order (consumers first, the generator last); each block's topics come from kalis.json kafka (modes, relay), env = its extra ENVs, passwords = ENVs of type Password the owner types; the page only says where the value comes from, never the value. kafka_env_keys are read from the local env file at render time (never the password; the broker address stays out of the public repo). env_extra = ENVs every block gets on top of the Kafka ones. host = commands the helper session runs on the host. fallback = what to do when a connector cannot be published.",
   "git": {
     "provider": "GitLab",
     "sign_in_as": "kalis-cfg-uhyr",
@@ -17,15 +9,99 @@
   "console": "https://console.condense.io/signin",
   "workspace": "Kalis",
   "min_width_px": 769,
-  "kafka_env_keys": ["KAFKA_BOOTSTRAP_SERVERS", "KAFKA_SECURITY_PROTOCOL", "KAFKA_SASL_MECHANISM", "KAFKA_SASL_USERNAME", "KAFKA_TOPIC_PREFIX"],
+  "kafka_env_keys": [
+    "KAFKA_BOOTSTRAP_SERVERS",
+    "KAFKA_SECURITY_PROTOCOL",
+    "KAFKA_SASL_MECHANISM",
+    "KAFKA_SASL_USERNAME",
+    "KAFKA_TOPIC_PREFIX"
+  ],
   "kafka_env_file": "~/.config/kalis/kafka.env",
-  "env_extra": {"KALIS_OFFSET_RESET": "latest"},
-  "transforms": ["inject", "correct", "naive"],
+  "env_extra": {
+    "KALIS_OFFSET_RESET": "latest"
+  },
   "host": {
     "stop": "bash deploy/live.sh stop",
-    "fleet": "bash deploy/live.sh fleet"
+    "fleet": "bash deploy/live.sh fleet",
+    "token": "cat ~/.config/kalis/ingest.token"
   },
   "dashboard": "https://kalis.sasateguh.com",
   "page_out": "~/portal/uploads/kalis-CONDENSE.html",
-  "minutes": {"before": 5, "app": 15, "pipeline": 12, "deploy": 5, "fleet": 3, "screens": 3, "note": 1}
+  "minutes": {
+    "before": 5,
+    "app": 15,
+    "apps": 15,
+    "pipeline": 15,
+    "deploy": 6,
+    "screens": 3,
+    "note": 1
+  },
+  "applications": [
+    {
+      "name": "kalis",
+      "publish_as": "Transform",
+      "version": "v0.1.0",
+      "image": "kalis",
+      "tag": "v0.1.0",
+      "about": "Kalis: fixes late, duplicated and out-of-order GPS records before geofence and trip alerts. One image, role chosen by MODE."
+    },
+    {
+      "name": "kalis-gen",
+      "publish_as": "Input Connector",
+      "version": "v0.1.0",
+      "image": "kalis-gen",
+      "tag": "v0.1.0",
+      "about": "Kalis fleet simulator: 20 simulated delivery trucks writing GPS records in real time (MODE=generator)."
+    },
+    {
+      "name": "kalis-relay",
+      "publish_as": "Output Connector",
+      "version": "v0.1.0",
+      "image": "kalis-relay",
+      "tag": "v0.1.0",
+      "about": "Kalis relay: posts corrected, naive and reference streams to the Kalis dashboard over HTTPS (MODE=relay)."
+    }
+  ],
+  "blocks": [
+    {
+      "app": "kalis-relay",
+      "mode": "relay",
+      "env": {
+        "KALIS_RELAY_URL": "https://kalis.sasateguh.com"
+      },
+      "passwords": [
+        "KALIS_INGEST_TOKEN"
+      ]
+    },
+    {
+      "app": "kalis",
+      "mode": "correct",
+      "env": {},
+      "passwords": []
+    },
+    {
+      "app": "kalis",
+      "mode": "naive",
+      "env": {},
+      "passwords": []
+    },
+    {
+      "app": "kalis",
+      "mode": "inject",
+      "env": {},
+      "passwords": []
+    },
+    {
+      "app": "kalis-gen",
+      "mode": "generator",
+      "env": {
+        "KALIS_LIVE": "1"
+      },
+      "passwords": []
+    }
+  ],
+  "passwords": {
+    "KAFKA_SASL_PASSWORD": "tampal dari thread Discord «Kalis»",
+    "KALIS_INGEST_TOKEN": "sesi pembantu memaparkannya di terminal pelayan dengan arahan di bawah"
+  }
 }

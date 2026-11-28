@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterable, Iterator, Mapping
 from typing import Any
 
 from kalis.stream import encode
+from kalis.tally import Tally
 
 # Runtime environment -> librdkafka setting. Only these are passed through; values are never logged.
 ENV_TO_CLIENT = {
@@ -182,16 +183,23 @@ def run(mode: str, role: Callable[[Iterable[str]], Iterator[dict[str, Any]]], cf
         consumer = Consumer({**conf, **cons_conf, "group.id": group_for(mode, cfg, env)})
         consumer.subscribe([t_in])
     print(f"kalis: MODE={mode} {t_in or '-'} -> {t_out}", file=sys.stderr)
+    tally = Tally(mode, float(kafka["tally_s"]))
+
+    def on_poll() -> None:
+        producer.poll(0)
+        tally.tick()
+
     try:
-        lines: Iterable[str] = () if consumer is None else consume_lines(
+        lines: Iterable[str] = () if consumer is None else tally.counted_in(consume_lines(
             consumer, float(kafka["poll_s"]), idle_exit_s(cfg, env), flag,
-            on_poll=lambda: producer.poll(0), eof_code=KafkaError._PARTITION_EOF)
-        n = produce_all(producer, t_out, role(lines), float(kafka["flush_timeout_s"]))
+            on_poll=on_poll, eof_code=KafkaError._PARTITION_EOF))
+        n = produce_all(producer, t_out, tally.counted_out(role(lines)), float(kafka["flush_timeout_s"]))
     except KafkaSetupError as err:
         print(f"kalis: {err}", file=sys.stderr)
         return 1
     finally:
         if consumer is not None:
             consumer.close()
+        tally.tick(force=True)
     print(f"kalis: MODE={mode} wrote {n} messages to {t_out}", file=sys.stderr)
     return 0

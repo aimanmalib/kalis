@@ -57,7 +57,7 @@ Tanda ini hilang bila halaman dimuat semula.</p>
   <label class="tick"><input type="checkbox"> Siap</label>
 </li>
 <li class="step">
-  <h2>Cipta, bina dan terbitkan Application</h2>
+  <h2>Cipta, bina dan terbitkan Application pertama, <code>$first_app</code></h2>
   <p class="time">±$min_app minit, termasuk menunggu binaan</p>
   <ol class="sub">
     <li>Applications, kemudian Create Application. Pilih $git_provider (ikut peraturan di atas), kemudian repo dan branch di bawah.</li>
@@ -72,9 +72,9 @@ Tanda ini hilang bila halaman dimuat semula.</p>
 $rows_app
   </div>
   <div class="vals">
-    <h3>ENVs (sama untuk ketiga-tiga transform)</h3>
+    <h3>ENVs (sama untuk setiap Application dan setiap kotak)</h3>
 $rows_env
-    <div class="val"><span class="k">KAFKA_SASL_PASSWORD (jenis Password)</span><code>tampal dari thread Discord «Kalis»</code><span></span></div>
+    <div class="val"><span class="k">KAFKA_SASL_PASSWORD (jenis Password)</span><code>$password_kafka</code><span></span></div>
   </div>
   <div class="vals">
     <h3>Build Application</h3>
@@ -95,14 +95,34 @@ $rows_publish
   <label class="tick"><input type="checkbox"> Siap</label>
 </li>
 <li class="step">
-  <h2>Susun pipeline</h2>
+  <h2>Terbitkan repo yang sama dua kali lagi</h2>
+  <p class="time">±$min_apps minit, dua binaan</p>
+  <p>Ulang langkah 2 dengan repo dan branch yang sama, tetapi nama, imej dan jenis Publish di bawah. Kodnya sama; peranannya
+    dipilih oleh ENV <code>MODE</code> dalam setiap kotak. Jumlahnya $apps_n Application.</p>
+$apps_more
+  <dl class="if">
+    <dt>Jika jenis «Input Connector» atau «Output Connector» tiada dalam senarai Publish</dt>
+    <dd>Langkau Application itu. Lori simulasi atau penghantar ke papan pemuka kekal di pelayan kita (lihat langkah 5).
+      Tulis <code>tanpa-connector</code> dalam nota akhir.</dd>
+    <dt>Jika binaan kedua gagal tetapi yang pertama lulus</dt>
+    <dd>Tangkap skrin log dan teruskan. Pipeline masih boleh berjalan dengan transform sahaja.</dd>
+  </dl>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+<li class="step">
+  <h2>Susun pipeline, $blocks_n kotak</h2>
   <p class="time">±$min_pipeline minit</p>
   <ol class="sub">
     <li>Buka kanvas pipeline «$workspace». Connector simulator <code>$topic_raw</code> sudah ada di situ: jangan ubah.</li>
-    <li>Add, Transform, pilih <code>kalis</code> versi <code>$version</code>. Isi ENV seperti langkah 2, ditambah tiga nilai di bawah.
-      Ulang untuk setiap kotak.</li>
+    <li>Tambah kotak mengikut tertib di bawah. Setiap kotak: ENV langkah 2, ditambah nilai kotaknya. Taip nama topik penuh
+      supaya kanvas melukis garis antara kotak.</li>
+    <li>Kotak <code>kalis-relay</code> perlukan token papan pemuka, jenis Password. Sesi pembantu memaparkannya di terminal
+      pelayan dengan arahan di bawah; taip sendiri ke medan itu. Token itu tidak pernah ditulis dalam halaman ini.</li>
   </ol>
-$blocks_transforms
+  <div class="vals">
+$row_token
+  </div>
+$blocks_pipeline
   <div class="vals">
     <h3>Topik yang sudah wujud (tidak perlu dicipta)</h3>
 $rows_topics
@@ -111,41 +131,39 @@ $rows_topics
     <dt>Jika topik ini tiada dalam senarai pilihan</dt>
     <dd>Taip nama penuh. Topik sudah dicipta dari pelayan kita, setiap satu 2 partition. Jangan cipta topik baharu:
       penganjur meminta tidak lebih 10 topik bagi setiap pasukan.</dd>
-    <dt>Jika transform tidak menunjukkan medan Input Topic atau Output Topic</dt>
-    <dd>Tambah ENV <code>KALIS_TOPIC_IN</code> dan <code>KALIS_TOPIC_OUT</code> dengan nilai yang sama. Kalis membaca kedua-dua cara.</dd>
-    <dt>Jika Condense hanya membenarkan satu kotak bagi setiap Application</dt>
-    <dd>Pasang <code>correct</code> dahulu, kemudian <code>naive</code>. Tulis <code>satu-kotak</code> dalam nota akhir.</dd>
+    <dt>Jika kotak tidak menunjukkan medan Input Topic atau Output Topic</dt>
+    <dd>Tambah ENV <code>KALIS_TOPIC_IN</code> dan <code>KALIS_TOPIC_OUT</code> dengan nilai yang sama. Kalis membaca kedua-dua cara.
+      Kotak relay membaca topiknya sendiri dan tidak perlukan ENV ini.</dd>
   </dl>
   <label class="tick"><input type="checkbox"> Siap</label>
 </li>
 <li class="step">
   <h2>Deploy</h2>
   <p class="time">±$min_deploy minit</p>
-  <p>Sebelum menekan Deploy, sesi pembantu menghentikan larian di pelayan kita, supaya data tidak diproses dua kali.</p>
+  <p>Sebelum menekan Deploy, sesi pembantu menghentikan larian di pelayan kita, supaya tiada dua armada menulis ke topik yang sama
+    dan papan pemuka tidak menerima data dua kali.</p>
   <div class="vals">
 $row_stop
   </div>
-  <p>Kemudian deploy setiap kotak. Kotak yang berjalan bertukar hijau dan garis menyambung kotak yang berkongsi topik.</p>
+  <p>Kemudian deploy ikut tertib kotak di atas: relay dahulu, lori simulasi terakhir, supaya setiap kotak sudah mendengar bila data
+    pertama tiba. Kotak yang berjalan bertukar hijau. Tab Logs setiap kotak mencetak satu baris kiraan setiap 30 saat
+    (masuk, keluar, lewat, pendua dibuang, lompatan, amaran). Dalam 2 minit, papan pemuka <code>$dashboard</code> menunjukkan lori
+    bergerak pada panel Naive dan Kalis.</p>
   <dl class="if">
-    <dt>Jika tiada sesi pembantu bersama anda</dt>
-    <dd>Teruskan. Tulis <code>pelayan-masih-jalan</code> dalam nota akhir; pembina menghentikannya selepas membaca nota.</dd>
-    <dt>Jika satu transform merah atau asyik dimulakan semula</dt>
-    <dd>Buka log kotak itu, tangkap skrin, letak di FILE DROP. Teruskan dengan kotak lain.</dd>
+    <dt>Jika <code>kalis-gen</code> atau <code>kalis-relay</code> tiada atau merah</dt>
+    <dd>Biar tiga transform berjalan. Sesi pembantu menjalankan arahan di bawah: lori dan penghantar hidup semula di pelayan kita,
+      transform kekal di Condense. Tulis <code>tanpa-connector</code> dalam nota akhir.</dd>
   </dl>
-  <label class="tick"><input type="checkbox"> Siap</label>
-</li>
-<li class="step">
-  <h2>Hidupkan armada</h2>
-  <p class="time">±$min_fleet minit</p>
-  <p>Lori simulasi dan penghantar ke papan pemuka kekal di pelayan kita, seperti peranti sebenar di luar Condense. Bila ketiga-tiga
-    kotak hijau, sesi pembantu menjalankan arahan ini. Lori mula menulis ke <code>$topic_gen</code>.</p>
   <div class="vals">
 $row_fleet
   </div>
-  <p>Dalam 2 minit, papan pemuka <code>$dashboard</code> menunjukkan lori bergerak pada panel Naive dan Kalis.</p>
   <dl class="if">
+    <dt>Jika tiada sesi pembantu bersama anda</dt>
+    <dd>Teruskan. Tulis <code>pelayan-masih-jalan</code> dalam nota akhir; pembina menghentikannya selepas membaca nota.</dd>
+    <dt>Jika satu kotak merah atau asyik dimulakan semula</dt>
+    <dd>Buka log kotak itu, tangkap skrin, letak di FILE DROP. Teruskan dengan kotak lain.</dd>
     <dt>Jika papan pemuka kekal kosong selepas 5 minit</dt>
-    <dd>Buka log kotak <code>inject</code> dalam Condense dan tangkap skrin. Tulis <code>papan-kosong</code> dalam nota akhir.</dd>
+    <dd>Buka tab Logs kotak <code>kalis-relay</code> dan tangkap skrin. Tulis <code>papan-kosong</code> dalam nota akhir.</dd>
   </dl>
   <label class="tick"><input type="checkbox"> Siap</label>
 </li>
@@ -153,8 +171,8 @@ $row_fleet
   <h2>Tiga tangkapan skrin ke FILE DROP</h2>
   <p class="time">±$min_screens minit</p>
   <ul>
-    <li>Kanvas pipeline, semua kotak hijau kelihatan.</li>
-    <li>Log binaan Application, baris terakhir kelihatan.</li>
+    <li>Kanvas pipeline, semua kotak hijau dan garis antara kotak kelihatan.</li>
+    <li>Tab Logs satu kotak <code>kalis</code>, baris kiraan 30 saat kelihatan.</li>
     <li>Papan pemuka dengan lori bergerak.</li>
   </ul>
   <p class="note">Ketiga-tiga gambar ini menjadi bukti bahawa pipeline berjalan di Condense, seperti yang peraturan acara tuntut.</p>
@@ -163,7 +181,7 @@ $row_fleet
 <li class="step">
   <h2>Hantar nota</h2>
   <p class="time">±$min_note minit</p>
-  <p>Hantar nota di bawah kepada bot. Tambah perkataan yang berkaitan selepasnya jika ada: <code>satu-kotak</code>,
+  <p>Hantar nota di bawah kepada bot. Tambah perkataan yang berkaitan selepasnya jika ada: <code>tanpa-connector</code>,
     <code>pelayan-masih-jalan</code>, <code>papan-kosong</code>, atau nama transform yang merah.</p>
   <div class="vals">
 $rows_note
