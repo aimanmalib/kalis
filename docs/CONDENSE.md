@@ -64,7 +64,14 @@ change, not a code change.
 ## The Dockerfile
 
 `FROM` (python 3.12 slim, pinned by digest), `WORKDIR`, `COPY`, `RUN`, `EXPOSE 8000`, `CMD ["python", "-m", "kalis"]`.
-Dependencies are installed from `uv.lock`. The image runs as a non-root user and carries only `kalis/` and `config/`.
+The build needs no package index: every runtime wheel is in `deploy/vendor/`, pinned with sha256 in `deploy/requirements.txt`
+(exported from `uv.lock`), and installed with `pip install --no-index --require-hashes`. `docker build --network=none .` works
+once the base image is present. After a lock change run `uv run --frozen python tools/vendor_wheels.py` (ADR 0016).
+The image runs as a non-root user and carries only `kalis/`, `config/` and `static/`.
+
+Vendored wheels and their licences: `confluent-kafka` and `opentelemetry-api` (Apache-2.0); `fastapi`, `pydantic`,
+`pydantic-core`, `anyio`, `annotated-doc`, `annotated-types`, `typing-inspection` (MIT); `uvicorn`, `starlette`, `click`,
+`idna` (BSD-3-Clause); `typing-extensions` (PSF-2.0).
 
 ## Running the same image outside Condense
 

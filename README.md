@@ -127,4 +127,4 @@ Papan pemuka [kalis.sasateguh.com](https://kalis.sasateguh.com) memaparkan salur
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE). Map routes in `config/routes/` come from OSRM over OpenStreetMap data (ODbL).
+MIT. See [`LICENSE`](LICENSE). The image installs third-party wheels kept in `deploy/vendor/` (Apache-2.0, MIT, BSD-3-Clause, PSF-2.0; list in [`docs/CONDENSE.md`](docs/CONDENSE.md)). Map routes in `config/routes/` come from OSRM over OpenStreetMap data (ODbL).
