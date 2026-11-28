@@ -1,0 +1,18 @@
+{
+  "_doc": "Backup routes (used only while the starter kit has no continuous GPS feed). Each route is a loop of site ids from config/geofences.geojson. tools/fetch_routes.py asks the public OSRM demo server once per route (at most 20 requests in total) and stores the result next to this file. Route data: OpenStreetMap contributors, ODbL 1.0.",
+  "osrm_url": "https://router.project-osrm.org/route/v1/driving/",
+  "max_requests": 20,
+  "attribution": "Route geometry from OSRM using OpenStreetMap data, (c) OpenStreetMap contributors, ODbL 1.0",
+  "routes": {
+    "r01": ["depot-peenya", "cust-yeshwanthpur", "cust-hebbal", "depot-peenya"],
+    "r02": ["depot-peenya", "cust-jayanagar", "cust-koramangala", "depot-peenya"],
+    "r03": ["depot-peenya", "cust-hebbal", "cust-whitefield", "depot-peenya"],
+    "r04": ["depot-peenya", "cust-yeshwanthpur", "cust-jayanagar", "depot-peenya"],
+    "r05": ["depot-peenya", "cust-koramangala", "cust-hebbal", "depot-peenya"],
+    "r06": ["depot-bommasandra", "cust-ecity", "cust-koramangala", "depot-bommasandra"],
+    "r07": ["depot-bommasandra", "cust-whitefield", "cust-ecity", "depot-bommasandra"],
+    "r08": ["depot-bommasandra", "cust-jayanagar", "cust-ecity", "depot-bommasandra"],
+    "r09": ["depot-bommasandra", "cust-koramangala", "cust-whitefield", "depot-bommasandra"],
+    "r10": ["depot-bommasandra", "cust-ecity", "cust-jayanagar", "depot-bommasandra"]
+  }
+}

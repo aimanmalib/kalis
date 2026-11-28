@@ -8,7 +8,10 @@ from collections.abc import Callable
 MODES = ("generator", "inject", "correct", "naive", "web")
 
 # module:function for each mode; a mode is listed here once its slice lands.
-ENTRY_POINTS: dict[str, str] = {}
+ENTRY_POINTS: dict[str, str] = {
+    "generator": "kalis.stream:run_generator",
+    "inject": "kalis.stream:run_inject",
+}
 
 
 class ModeError(Exception):

@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "_doc": "Sites around Bengaluru used by the geofence engine and by the backup route generator. class: depot | customer | restricted. A Point with radius_m is a circle; a Polygon is used as drawn. Coordinates are lon, lat (GeoJSON order).",
+  "features": [
+    {"type": "Feature", "properties": {"id": "depot-peenya", "name": "Peenya depot", "class": "depot"},
+     "geometry": {"type": "Polygon", "coordinates": [[[77.5180, 13.0275], [77.5212, 13.0275], [77.5212, 13.0298], [77.5180, 13.0298], [77.5180, 13.0275]]]}},
+    {"type": "Feature", "properties": {"id": "depot-bommasandra", "name": "Bommasandra depot", "class": "depot"},
+     "geometry": {"type": "Polygon", "coordinates": [[[77.6945, 12.8150], [77.6977, 12.8150], [77.6977, 12.8172], [77.6945, 12.8172], [77.6945, 12.8150]]]}},
+    {"type": "Feature", "properties": {"id": "cust-whitefield", "name": "Whitefield warehouse", "class": "customer", "radius_m": 180},
+     "geometry": {"type": "Point", "coordinates": [77.7500, 12.9698]}},
+    {"type": "Feature", "properties": {"id": "cust-ecity", "name": "Electronic City store", "class": "customer", "radius_m": 180},
+     "geometry": {"type": "Point", "coordinates": [77.6602, 12.8452]}},
+    {"type": "Feature", "properties": {"id": "cust-koramangala", "name": "Koramangala mall", "class": "customer", "radius_m": 150},
+     "geometry": {"type": "Point", "coordinates": [77.6245, 12.9352]}},
+    {"type": "Feature", "properties": {"id": "cust-hebbal", "name": "Hebbal distribution centre", "class": "customer", "radius_m": 200},
+     "geometry": {"type": "Point", "coordinates": [77.5970, 13.0358]}},
+    {"type": "Feature", "properties": {"id": "cust-jayanagar", "name": "Jayanagar market", "class": "customer", "radius_m": 150},
+     "geometry": {"type": "Point", "coordinates": [77.5938, 12.9250]}},
+    {"type": "Feature", "properties": {"id": "cust-yeshwanthpur", "name": "Yeshwanthpur yard", "class": "customer", "radius_m": 180},
+     "geometry": {"type": "Point", "coordinates": [77.5400, 13.0280]}},
+    {"type": "Feature", "properties": {"id": "restricted-cbd", "name": "Central no-truck zone", "class": "restricted", "radius_m": 900},
+     "geometry": {"type": "Point", "coordinates": [77.5929, 12.9763]}}
+  ]
+}

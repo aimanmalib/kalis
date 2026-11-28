@@ -1,20 +1,68 @@
 {
   "_doc": "Disturbance scenario S1 (PRD appendix B). Fixed seeds; never tuned to make targets pass.",
-  "seeds": [1, 2, 3, 4, 5],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "vehicles": 20,
   "minutes": 120,
   "hz": 1,
-  "dead_zones": {"count": 3, "radius_m": [150, 400]},
-  "release_delay_s": [0, 30],
-  "burst_order": {"oldest_first": 0.7, "newest_first": 0.3},
+  "dead_zones": {
+    "count": 3,
+    "radius_m": [
+      150,
+      400
+    ],
+    "_doc": "Circles centred on points of the backup routes, picked by seed."
+  },
+  "release_delay_s": [
+    0,
+    30
+  ],
+  "burst_order": {
+    "oldest_first": 0.7,
+    "newest_first": 0.3
+  },
   "random_outage_per_hour": 0.5,
-  "outage_s": [120, 480],
+  "outage_s": [
+    120,
+    480
+  ],
   "dup_p": 0.02,
-  "dup_delay_s": [1, 20],
+  "dup_delay_s": [
+    1,
+    20
+  ],
   "jump_p": 0.005,
-  "jump_km": [0.3, 3],
-  "jump_len": [1, 3],
-  "skew": {"3": 90},
-  "drift_s_per_min": {"7": 0.5},
-  "jitter_s": 3
+  "jump_km": [
+    0.3,
+    3
+  ],
+  "jump_len": [
+    1,
+    3
+  ],
+  "skew": {
+    "3": 90
+  },
+  "drift_s_per_min": {
+    "7": 0.5
+  },
+  "jitter_s": 3,
+  "generator": {
+    "_doc": "Backup generator (PRD 4.3), used only while the starter kit has no continuous GPS feed. Vehicles loop the routes in config/routes/ at OSRM speeds times a per-vehicle pace, stopping at each site.",
+    "start_utc": "2026-11-28T02:30:00Z",
+    "device_id_format": "truck-{n:02d}",
+    "pace_factor": [
+      0.9,
+      1.3
+    ],
+    "dwell_s": [
+      180,
+      480
+    ]
+  }
 }
