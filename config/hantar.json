@@ -1,5 +1,5 @@
 {
-  "_doc": "Values for the owner's submission page (tools/hantar_page.py, ADR 0015) -> page_out. Form text comes from text_file (one '## ' section per field, '### ' for the two Condense versions); this file only maps form fields to those sections and holds the few literal values. source: 'md:<section>' or 'md:<section>/<subsection>' = text from text_file; 'val:<text>' = literal; 'sha' = full commit id at render time; 'fill:<hint>' = the owner types it. The page lists every '<<TBD' slot still open in text_file at render time.",
+  "_doc": "Values for the owner's submission page (tools/hantar_page.py, ADR 0015) -> page_out. Form text comes from text_file (one '## ' section per field, '### ' for the two Condense versions); this file only maps form fields to those sections and holds the few literal values. source: 'md:<section>' or 'md:<section>/<subsection>' = text from text_file; 'val:<text>' = literal; 'sha' = full commit id at render time; 'fill:<hint>' = the owner types it; 'a+b' joins sources with a blank line. The page lists every '<<TBD' slot still open in text_file at render time.",
   "page_out": "~/portal/uploads/kalis-HANTAR.html",
   "text_file": "docs/hantar/HANTAR.md",
   "deadline_target": "Ahad 29 Nov, 18:00",
@@ -11,7 +11,7 @@
   "youtube_studio": "https://studio.youtube.com",
   "youtube": {
     "title": "Kalis: fleet alerts that stay correct through dead zones (Configure 2026)",
-    "description_section": "md:Short description",
+    "description_section": "md:Summary",
     "description_tail": "Live dashboard: https://kalis.sasateguh.com\nCode: https://github.com/aimanmalib/kalis\nNarration: AI clone of my own voice (ElevenLabs). All vehicle data is simulated."
   },
   "minutes": {"check": 3, "declare": 2, "repo": 5, "video": 8, "form": 15, "receipt": 2},
@@ -21,22 +21,22 @@
     {"label": "Team members", "source": "val:Muhammad Aiman Bin Malib (solo)"},
     {"label": "Team leader contact", "source": "fill:e-mel dan telefon yang anda daftar di Unstop"},
     {"label": "Project title", "source": "md:Project title"},
-    {"label": "Short description", "source": "md:Short description"},
+    {"label": "Short description", "source": "md:Summary"},
     {"label": "Target user", "source": "md:Target user"},
-    {"label": "Problem", "source": "md:The mobility problem"},
-    {"label": "Solution", "source": "md:The solution"},
-    {"label": "How Condense is used (lima blok di Condense)", "source": "md:How I used Condense/If all five blocks run in Condense"},
-    {"label": "How Condense is used (tiga transform sahaja)", "source": "md:How I used Condense/If only the three transforms run in Condense"},
+    {"label": "Problem", "source": "md:Description/The mobility problem"},
+    {"label": "Solution", "source": "md:Description/The solution"},
+    {"label": "How Condense is used (lima blok di Condense)", "source": "md:How we used Condense/If all five blocks run in Condense"},
+    {"label": "How Condense is used (tiga transform sahaja)", "source": "md:How we used Condense/If only the three transforms run in Condense"},
     {"label": "Condense pipeline link or judge access", "source": "md:Judge access to the Condense pipeline"},
     {"label": "Architecture diagram", "source": "val:https://github.com/aimanmalib/kalis/blob/main/docs/architecture.svg"},
     {"label": "Demo video", "source": "fill:pautan YouTube dari langkah 4"},
     {"label": "GitHub repository", "source": "val:https://github.com/aimanmalib/kalis"},
     {"label": "Commit SHA", "source": "sha"},
-    {"label": "Tech stack", "source": "md:Tech stack"},
+    {"label": "Tech stack", "source": "md:Built with"},
     {"label": "Challenges", "source": "md:Challenges"},
     {"label": "Limitations", "source": "md:Limitations"},
     {"label": "Next steps", "source": "md:Next steps"},
-    {"label": "Declarations (code, assets, licences, AI tools, outside help)", "source": "md:Declarations"},
+    {"label": "Declarations (code, assets, licences, AI tools, outside help)", "source": "md:Declarations+md:AI disclosure"},
     {"label": "Live app link", "source": "val:https://kalis.sasateguh.com"}
   ]
 }

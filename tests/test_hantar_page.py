@@ -60,6 +60,19 @@ def test_open_slots_listed() -> None:
     assert load_tool().open_slots("no slot here") == []
 
 
+def test_joined_sources() -> None:
+    texts = {"A": "first", "B/C": "second"}
+    assert load_tool().resolve("md:A+md:B/C", texts, "x")[0] == "first\n\nsecond"
+
+
+def test_prd_headings_kept() -> None:
+    """PRD section 6 headings stay in the text file next to the form's own sections."""
+    texts = load_tool().sections((ROOT / config.load_json("hantar.json")["text_file"]).read_text(encoding="utf-8"))
+    for heading in ("Tagline", "Summary", "Description", "How we used Condense", "Built with", "AI disclosure", "Links"):
+        assert heading in texts, heading
+    assert len(texts["Tagline"]) <= 140 and len(texts["Summary"].split()) <= 150
+
+
 def test_every_form_source_exists_in_the_real_text() -> None:
     """A renamed heading in HANTAR.md must not silently drop a form field."""
     tool = load_tool()

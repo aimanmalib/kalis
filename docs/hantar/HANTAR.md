@@ -7,7 +7,11 @@ A slot still open is marked TBD between double angle brackets and is filled once
 
 Kalis: fleet alerts that stay correct through dead zones
 
-## Short description
+## Tagline
+
+Fleet alerts that stay correct through dead zones: a Condense transform that restores event time before geofence alerts fire.
+
+## Summary
 
 Telematics devices store GPS when there is no signal and send it later: late, twice, or out of order. A pipeline that trusts arrival order raises alerts for things that never happened. Kalis is a Condense transform that puts every record back at the moment it happened before geofence and trip logic runs.
 
@@ -15,7 +19,9 @@ Telematics devices store GPS when there is no signal and send it later: late, tw
 
 The dispatcher at a truck fleet, who calls a driver or a customer each time a geofence alert fires. Behind that screen, the platform engineer who owns the alerting pipeline and wants one stage to put in front of it.
 
-## The mobility problem
+## Description
+
+### The mobility problem
 
 A truck drives into a basement loading bay, under a flyover or along a rural stretch with no signal. The device keeps recording. When coverage returns it sends everything at once: minutes of positions in one burst, some repeated, some out of order, now and then a jump of a few kilometres or a clock that is 90 seconds off.
 
@@ -23,7 +29,7 @@ A pipeline that handles records as they arrive sees the truck leave a customer s
 
 I measured it. 20 simulated trucks in Bengaluru, 2 hours, 3 dead zones, 5 seeds. The true number of geofence events was 1391. The arrival-order pipeline raised 2433. Of those, 1153 were false, and it missed 111 real ones. It let 14418 duplicate records through, and its trip distances were off by 326.86 %. Someone has to check each alert by hand, and a fleet that bills by the kilometre bills wrong.
 
-## The solution
+### The solution
 
 Kalis sits between the raw telemetry topic and whatever reads it. For each truck it removes duplicates, holds records for a short time and releases them in the order they happened, drops GPS jumps no truck could drive, notices when a truck has gone silent, and works out a wrong device clock.
 
@@ -31,7 +37,7 @@ Alerts come out in two steps. A provisional alert goes out early. It becomes fin
 
 On the same input as above, Kalis raised 1433 alerts against 1391 true ones: 42 false, 0 missed, 0 duplicates let through, trip distance off by 3.81 %. The dashboard runs both pipelines side by side on live data and scores them against ground truth, so you can watch the gap.
 
-## How I used Condense
+## How we used Condense
 
 Use the version that matches the workspace on the day of submission: <<TBD condense-version>>
 
@@ -81,7 +87,7 @@ Two parts are still on my own server: the fleet generator that writes kalis_gen,
 3. Checkpoint state so a restart does not repeat decisions.
 4. Package the corrector as a transform any Condense fleet pipeline can put in front of its own alerting, with a field map per device family.
 
-## Tech stack
+## Built with
 
 Python 3.12 with confluent-kafka (librdkafka). One Docker image, role picked by MODE. Condense custom applications on the Condense-managed Kafka cluster (SASL login). FastAPI and server-sent events for the dashboard, plain HTML, CSS and JavaScript with an SVG map and no map tiles. pytest and Hypothesis for tests. Routes from OSRM on OpenStreetMap data.
 
@@ -93,9 +99,12 @@ Data. Synthetic only. The ten truck routes were fetched once from the public OSR
 
 Third-party code. confluent-kafka (Apache-2.0), FastAPI (MIT), Uvicorn (BSD-3-Clause). For tests: pytest (MIT), Hypothesis (MPL-2.0), httpx (BSD-3-Clause). Fonts: Figtree and Geist Mono (SIL Open Font License 1.1). Licence of this project: MIT.
 
-AI tools. I chose to enter with this problem and I decide what is submitted. The idea and the written plan were drafted with Claude before the build window and approved by me; no code existed before the window opened. Claude Code (Anthropic) then wrote the code, the tests, the documents and the dashboard from that plan, and a separate Claude session reviewed each slice of work before it was accepted. I checked the result through the test suite, the measurement run in the repository (it can be rerun with one command), the sabotage checks listed in the build log, and the live dashboard. The video narration is an AI clone of my own voice, made with ElevenLabs. This write-up was drafted with Claude and edited by me.
 
 Outside help. None. The organizers posted my Kafka login in my team thread on Discord.
+
+## AI disclosure
+
+I chose to enter with this problem and I decide what is submitted. The idea and the written plan were drafted with Claude before the build window and approved by me; no code existed before the window opened. Claude Code (Anthropic) then wrote the code, the tests, the documents and the dashboard from that plan, and a separate Claude session reviewed each slice of work before it was accepted. I checked the result through the test suite, the measurement run in the repository (it can be rerun with one command), the sabotage checks listed in the build log, and the live dashboard. The video narration is an AI clone of my own voice, made with ElevenLabs. This write-up was drafted with Claude and edited by me.
 
 ## Judge access to the Condense pipeline
 

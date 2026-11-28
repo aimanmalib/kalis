@@ -12,7 +12,8 @@ not use, and TLS on a cluster that uses SASL without TLS). The owner submits by 
 
 ## Decision
 
-- `docs/hantar/HANTAR.md` has one `## ` section per form field. "How I used Condense" holds two versions under `### `: all five
+- `docs/hantar/HANTAR.md` keeps the PRD's headings (Tagline, Summary, Description, How we used Condense, Built with, AI
+  disclosure, Links) and adds one `## ` section for each other form field; a form field may join two sections. "How I used Condense" holds two versions under `### `: all five
   blocks in Condense, or only the three transforms. The owner picks the one that matches the workspace on the day; there is no
   version for zero blocks, because the rules screen out entries whose pipeline does not run on Condense.
 - Slots that wait for a fact (Condense version, YouTube link) stay as `<<TBD name>>`. The commit id is not a slot in the text:

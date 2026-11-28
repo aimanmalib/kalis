@@ -82,6 +82,8 @@ def block(label: str, value: str, kind: str = "") -> str:
 
 def resolve(source: str, texts: dict[str, str], sha: str) -> tuple[str, str]:
     """Form source -> (value, kind). Raises KeyError for a section missing from the text file."""
+    if "+" in source:
+        return "\n\n".join(resolve(part, texts, sha)[0] for part in source.split("+")), ""
     kind, _, arg = source.partition(":")
     if kind == "md":
         return texts[arg], ""
