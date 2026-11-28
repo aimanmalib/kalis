@@ -93,5 +93,13 @@
   "about.ai": "This entry was built with an AI coding assistant working from a written plan. Code, tests and text were reviewed by automated gates before each commit. The person entering the hackathon decides what is submitted.",
   "about.source": "Source code and measurements",
   "lang.switch": "Bahasa Melayu",
-  "panel.naive_short": "Naive"
+  "panel.naive_short": "Naive",
+  "live.filter": "Show alerts from",
+  "live.filter_all": "Both pipelines",
+  "live.filter_kalis": "Kalis only",
+  "live.filter_naive": "Naive only",
+  "live.feed_more": "Show {n} more",
+  "live.feed_less": "Show fewer",
+  "live.feed_none": "No alerts from this pipeline yet.",
+  "lang.short": "BM"
 }

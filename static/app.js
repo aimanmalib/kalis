@@ -16,6 +16,7 @@
   };
   const getJSON = (url) => fetch(url, { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : null));
   let tz = "UTC";
+  const num = new Intl.NumberFormat(lang === "ms" ? "ms-MY" : "en-GB");
   const clock = (ms) => (ms == null ? "" : new Intl.DateTimeFormat(lang === "ms" ? "ms-MY" : "en-GB",
     { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: tz }).format(new Date(ms)));
 
@@ -41,6 +42,8 @@
     const p = plan.proj;
     return [p.off_x + (lon - p.lon_min) * p.k * p.scale, p.off_y + (p.lat_max - lat) * p.scale];
   };
+  const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  const inside = (b) => b.width > 0 && b.x >= 0 && b.y >= 0 && b.x + b.width <= plan.width && b.y + b.height <= plan.height;
   function drawBase(svg) {
     svg.setAttribute("viewBox", `0 0 ${plan.width} ${plan.height}`);
     const defs = el("defs", {}, svg);
@@ -49,15 +52,23 @@
     const roads = el("g", { "aria-hidden": "true" }, svg);
     for (const d of plan.routes) el("path", { d, class: "road" }, roads);
     const sites = el("g", {}, svg);
-    for (const s of plan.sites) {
-      el("path", { d: s.d, class: `site site-${s.class}` }, sites);
-      if (s.class !== "restricted") {
-        const right = s.cx > plan.width * 0.7;
-        const label = el("text", { x: right ? s.cx - 14 : s.cx + 14, y: s.cy + 5, class: "site-name",
-          "text-anchor": right ? "end" : "start" }, sites);
-        label.textContent = s.name;
+    const shapes = plan.sites.map((s) => el("path", { d: s.d, class: `site site-${s.class}` }, sites).getBBox());
+    const taken = [];
+    plan.sites.forEach((s, i) => {
+      if (s.class === "restricted") return;
+      const label = el("text", { class: "site-name", "data-label": "site" }, sites);
+      label.textContent = s.name;
+      // First spot (right, left, above, below) that stays on the sheet and clear of other sites and labels.
+      const spots = [[s.cx + 14, s.cy + 5, "start"], [s.cx - 14, s.cy + 5, "end"], [s.cx, s.cy - 14, "middle"], [s.cx, s.cy + 24, "middle"]];
+      const others = shapes.filter((_, j) => j !== i).concat(taken);
+      let box = null;
+      for (const [x, y, anchor] of spots) {
+        label.setAttribute("x", x); label.setAttribute("y", y); label.setAttribute("text-anchor", anchor);
+        box = label.getBBox();
+        if (inside(box) && !others.some((o) => overlap(box, o))) break;
       }
-    }
+      taken.push(box);
+    });
     return el("g", { class: "vehicles" }, svg);
   }
 
@@ -83,6 +94,7 @@
       el("title", {}, a).textContent = t("device.title", { device: dev });
       el("circle", { r: 9, class: "veh-kalis" }, a);
       const label = el("text", { x: 13, y: -11, class: "veh-label" }, a);
+      g.dataset.dev = dev;
       label.textContent = dev;
       v = { g, label, truth, naive, silent: false };
       vehicles.set(dev, v);
@@ -115,26 +127,57 @@
       s.textContent = stream === "naive" ? t("panel.naive") : t(`status.${status === "retract" ? "retract" : status}`);
       return s;
     }
+    const feedNone = $("[data-feed-none]");
+    const more = $("[data-more]");
+    let filter = "all";
+    let expanded = false;
+    function plan_feed_visible() { return (plan && plan.feed_visible) || 12; }
+    function applyFeed() {
+      const items = [...feed.children];
+      const match = items.filter((li) => filter === "all" || li.dataset.s === filter);
+      const perPage = Math.max(1, plan_feed_visible());
+      const cap = expanded ? Infinity : perPage;
+      items.forEach((li) => { li.hidden = true; });
+      match.slice(0, cap).forEach((li) => { li.hidden = false; });
+      const rest = match.length - perPage;
+      more.hidden = rest <= 0;
+      more.textContent = expanded ? t("live.feed_less") : t("live.feed_more", { n: num.format(Math.max(rest, 0)) });
+      more.setAttribute("aria-expanded", String(expanded));
+      feedNone.hidden = !(items.length && !match.length);
+    }
+    more.addEventListener("click", () => { expanded = !expanded; applyFeed(); });
+    for (const b of document.querySelectorAll("[data-filter] [data-f]")) {
+      b.addEventListener("click", () => {
+        filter = b.dataset.f;
+        for (const o of document.querySelectorAll("[data-filter] [data-f]")) o.setAttribute("aria-checked", String(o === b));
+        applyFeed();
+      });
+    }
     function addEvent(e, prepend = true) {
       if (e.status === "provisional" && e.s === "naive") return;
       const li = document.createElement("li");
+      li.dataset.s = e.s === "kalis" ? "kalis" : "naive";
       if (e.s === "kalis") li.className = "k";
       const what = document.createElement("span");
       what.className = "what";
       what.textContent = t("event.label", { device: e.d, verb: t(e.type === "EXIT" ? "event.verb_exit" : "event.verb_enter"), fence: e.site_name || e.site });
       const when = document.createElement("span");
       when.className = "when";
-      when.textContent = `${t("event.at", { time: clock(e.ts_event) })}${e.s === "kalis" ? "" : `, ${t("panel.naive")}`}`;
-      li.append(tag(e.status, e.s), what, when);
+      when.textContent = t("event.at", { time: clock(e.ts_event) });
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.append(tag(e.status, e.s), when);
+      li.append(what, meta);
       if (prepend) feed.prepend(li); else feed.append(li);
       while (feed.children.length > 40) feed.lastElementChild.remove();
       feedEmpty.hidden = true;
+      applyFeed();
     }
     const fmt = (key, m) => {
       if (!m) return "–";
       const v = m[key];
       if (v == null) return "–";
-      return key === "median_err_s" ? t("metric.seconds", { n: v.toFixed(1) }) : String(v);
+      return key === "median_err_s" ? t("metric.seconds", { n: v.toFixed(1) }) : num.format(v);
     };
     function metrics(m) {
       for (const row of document.querySelectorAll("[data-m]")) {
@@ -144,7 +187,14 @@
       }
     }
     function showCounts() {
-      counts.textContent = ["naive", "kalis", "truth"].map((s) => `${t(`panel.${s}`)} ${total[s] || 0}`).join("   ");
+      counts.replaceChildren(...["naive", "kalis", "truth"].map((s) => {
+        const c = document.createElement("span");
+        c.className = `count count-${s}`;
+        const b = document.createElement("b");
+        b.textContent = num.format(total[s] || 0);
+        c.append(b, ` ${t(`panel.${s}`)}`);
+        return c;
+      }));
     }
 
     getJSON("/api/map").then((p) => {
@@ -161,6 +211,7 @@
       }
       st.feed.slice().reverse().forEach((e) => addEvent(e));
       metrics(st.metrics);
+      declutter(true);
       stream();
     });
 
@@ -174,6 +225,36 @@
         else if (u.t === "metrics") metrics(u.m);
       }
       showCounts();
+      declutter();
+    }
+    // Truck labels: first clear spot around the dot (right, left, below, above), else hidden; the dot and its link stay.
+    const LABEL_SPOTS = [[13, -11, "start"], [-13, -11, "end"], [13, 24, "start"], [-13, 24, "end"]];
+    let lastDeclutter = 0;
+    function declutter(force) {
+      const now = performance.now();
+      if (!force && now - lastDeclutter < 1000) return;
+      lastDeclutter = now;
+      const at = new Map();
+      for (const [dev, v] of vehicles) {
+        const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(v.g.style.transform);
+        if (m) at.set(dev, [+m[1], +m[2]]);
+      }
+      const dots = [...at].map(([dev, [x, y]]) => ({ dev, x: x - 9, y: y - 9, width: 18, height: 18 }));
+      const boxes = [...svg.querySelectorAll("[data-label=site]")].map((n) => n.getBBox());
+      for (const [dev, v] of [...vehicles].sort(([a], [b]) => a.localeCompare(b))) {
+        const p = at.get(dev);
+        if (!p) continue;
+        v.label.style.visibility = "";
+        let placed = null;
+        for (const [dx, dy, anchor] of LABEL_SPOTS) {
+          v.label.setAttribute("x", dx); v.label.setAttribute("y", dy); v.label.setAttribute("text-anchor", anchor);
+          const r = v.label.getBBox();
+          if (!r.width) { placed = r; break; }
+          const box = { x: r.x + p[0], y: r.y + p[1], width: r.width, height: r.height };
+          if (inside(box) && !boxes.some((o) => overlap(box, o)) && !dots.some((o) => o.dev !== dev && overlap(box, o))) { placed = box; break; }
+        }
+        if (placed) boxes.push(placed); else v.label.style.visibility = "hidden";
+      }
     }
     function stream() {
       const es = new EventSource("/api/stream");

@@ -51,7 +51,7 @@ def create_app(token: str | None = None, state_dir: Path | None = None) -> FastA
     web, cfg = config.load_json("web.json"), config.settings()
     sites = config.load_json("geofences.geojson")
     state = LiveState(web, cfg, sites)
-    plan = {**schematic.build(load_routes(), sites, web["map"]), "tz": web["time_zone"]}
+    plan = {**schematic.build(load_routes(), sites, web["map"]), "tz": web["time_zone"], "feed_visible": int(web["feed_visible"])}
     token = token if token is not None else load_token()
     state_dir = state_dir or (Path(os.environ[STATE_DIR_ENV]) if os.environ.get(STATE_DIR_ENV) else None)
     limiter = RateLimiter(web["ingest"]["rate_per_s"], web["ingest"]["burst"])

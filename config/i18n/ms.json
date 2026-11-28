@@ -93,5 +93,13 @@
   "about.ai": "Entri ini dibina dengan pembantu pengekodan AI yang bekerja dari pelan bertulis. Kod, ujian dan teks disemak oleh gerbang automatik sebelum setiap komit. Peserta hackathon memutuskan apa yang dihantar.",
   "about.source": "Kod sumber dan ukuran",
   "lang.switch": "English",
-  "panel.naive_short": "Naif"
+  "panel.naive_short": "Naif",
+  "live.filter": "Tunjuk amaran daripada",
+  "live.filter_all": "Kedua-dua saluran",
+  "live.filter_kalis": "Kalis sahaja",
+  "live.filter_naive": "Naif sahaja",
+  "live.feed_more": "Tunjuk {n} lagi",
+  "live.feed_less": "Tunjuk kurang",
+  "live.feed_none": "Belum ada amaran daripada saluran ini.",
+  "lang.short": "EN"
 }

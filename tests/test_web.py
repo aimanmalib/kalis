@@ -134,3 +134,20 @@ def test_feed_names_the_geofence_site(client):
     post(client, "kalis", ev)
     item = client.get("/api/state").json()["feed"][0]
     assert item["site"] == "cust-hebbal" and item["site_name"] != "cust-hebbal" and item["site_name"]
+
+
+def test_feed_page_size_comes_from_config(client):
+    from kalis import config
+
+    assert client.get("/api/map").json()["feed_visible"] == config.load_json("web.json")["feed_visible"]
+
+
+@pytest.mark.parametrize("lang", ["en", "ms"])
+def test_feed_filter_and_short_language_link_render(client, lang):
+    from kalis import config
+
+    msgs = config.messages(lang)
+    body = client.get(f"/?lang={lang}").text
+    assert body.count('role="radio"') == 3
+    for key in ("live.filter_all", "live.filter_kalis", "live.filter_naive", "lang.short"):
+        assert f">{msgs[key]}<" in body

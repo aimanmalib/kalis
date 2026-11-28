@@ -24,6 +24,7 @@
   "snapshot_every_s": 60,
   "snapshot_file": "kalis-state.json",
   "feed_max": 60,
+  "feed_visible": 12,
   "window_max_envelopes": 60000,
   "trail_max_points": 400,
   "metrics_every_s": 5,
