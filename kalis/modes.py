@@ -13,6 +13,7 @@ ENTRY_POINTS: dict[str, str] = {
     "inject": "kalis.stream:run_inject",
     "correct": "kalis.stream:run_correct",
     "naive": "kalis.stream:run_naive",
+    "web": "kalis.web.app:run_web",
 }
 
 

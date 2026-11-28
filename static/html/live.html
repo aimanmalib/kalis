@@ -1,0 +1,44 @@
+<section class="hero">
+  <h1 class="kinetic">{{live.title}}</h1>
+  <p class="lede">{{live.lede}}</p>
+</section>
+<section class="stage" aria-label="{{live.map_label}}">
+  <figure class="map-frame">
+    <div class="map-bar">
+      <span class="pulse" data-conn>{{live.offline}}</span>
+      <span class="counts mono" data-counts></span>
+    </div>
+    <svg class="map" data-map role="img" aria-label="{{live.map_label}}" viewBox="0 0 800 860" preserveAspectRatio="xMidYMid meet"></svg>
+    <p class="map-empty" data-empty>{{live.waiting}}</p>
+    <figcaption class="legend">
+      <span><i class="key key-kalis"></i>{{panel.kalis}}</span>
+      <span><i class="key key-naive"></i>{{panel.naive}}</span>
+      <span><i class="key key-moving"></i>{{live.legend_moving}}</span>
+      <span><i class="key key-stopped"></i>{{live.legend_stopped}}</span>
+      <span><i class="key key-silent"></i>{{live.legend_silent}}</span>
+      <span><i class="key key-depot"></i>{{live.legend_depot}}</span>
+      <span><i class="key key-customer"></i>{{live.legend_customer}}</span>
+      <span><i class="key key-restricted"></i>{{live.legend_restricted}}</span>
+    </figcaption>
+  </figure>
+  <section class="compare" aria-labelledby="compare-h">
+    <h2 id="compare-h">{{live.compare}}</h2>
+    <table class="duel">
+      <thead><tr><th scope="col"><span class="sr">{{metric.none}}</span></th><th scope="col">{{panel.naive_short}}</th><th scope="col" class="k">{{app.name}}</th></tr></thead>
+      <tbody data-metrics>
+        <tr data-m="events"><th scope="row">{{metric.alerts_issued}}</th><td></td><td class="k"></td></tr>
+        <tr data-m="fp"><th scope="row">{{metric.false_alerts}}</th><td></td><td class="k"></td></tr>
+        <tr data-m="fn"><th scope="row">{{metric.missed_alerts}}</th><td></td><td class="k"></td></tr>
+        <tr data-m="median_err_s"><th scope="row">{{metric.median_err}}</th><td></td><td class="k"></td></tr>
+        <tr data-m="dup_leaked"><th scope="row">{{metric.dups_leaked}}</th><td></td><td class="k"></td></tr>
+        <tr data-m="retracts"><th scope="row">{{metric.retracts}}</th><td></td><td class="k"></td></tr>
+      </tbody>
+    </table>
+    <p class="note">{{live.compare_note}}</p>
+  </section>
+</section>
+<section class="feed" aria-labelledby="feed-h">
+  <h2 id="feed-h">{{live.feed}}</h2>
+  <ol class="feed-list" data-feed aria-live="polite"></ol>
+  <p class="muted" data-feed-empty>{{live.feed_empty}}</p>
+</section>

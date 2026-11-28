@@ -1,4 +1,4 @@
-# Only pyproject.toml, uv.lock, kalis/ and config/ are copied; everything else stays out of the build context.
+# Only pyproject.toml, uv.lock, kalis/, config/ and static/ are copied; everything else stays out of the build context.
 .git
 .env*
 *.token
@@ -17,4 +17,3 @@ docs/
 deck/
 video/
 deploy/
-static/

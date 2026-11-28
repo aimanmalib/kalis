@@ -4,7 +4,7 @@
 
 - `MODE=generator`, `inject`, `correct` and `naive` work over JSON lines (stdin/stdout): `MODE=generator SEED=1 python -m kalis |
   MODE=inject SEED=1 python -m kalis | MODE=correct python -m kalis`, or over Kafka when `KAFKA_BOOTSTRAP_SERVERS` is set
-  (`docs/CONDENSE.md`, ADR 0007). `MODE=web` exits with code 2 until the dashboard slice. Corrector details: ADR 0003. `MODE=correct` now also emits geofence `event` envelopes
+  (`docs/CONDENSE.md`, ADR 0007). Corrector details: ADR 0003. `MODE=correct` now also emits geofence `event` envelopes
   (`provisional`, `final`, `retract`; ADR 0004).
 - Backup routes are stored in `config/routes/` (OSRM, ODbL); do not fetch again.
 - `config/kit-map.json` is an assumed message shape (`"assumed": true`). Replace the paths once 5 to 10 real starter-kit messages
@@ -20,4 +20,8 @@
   (`--jobs 3`, about 5 minutes) writes `docs/MEASURED.md` and `docs/measured.json`; definitions in ADR 0006. Kalis misses three
   targets (false alerts, trip distance, false exits while silent); on seed 1 every false alert is next to a GPS jump. Report as
   measured; an engine fix needs its own regression test and a rerun.
-- Next slice: the owner's Condense setup page (FILE DROP), then the dashboard (`MODE=web`).
+- `MODE=web` is the dashboard (ADR 0009, `docs/DESIGN.md`): `PORT=8000 KALIS_INGEST_TOKEN=... KALIS_STATE_DIR=<volume> MODE=web
+  python -m kalis`. Fill it offline with `tools/replay.py --seed 1 --upto 0.4` (labelled offline replay); browser check with
+  `~/ops/autopilot/bin/ujian-pelayar.sh uv run --frozen --with playwright==1.58.0 python tools/shots.py --url ... --out ...`.
+  Limits, time zone and Cloudflare ranges: `config/web.json`.
+- Next slice: deploy (`deploy/`, traefik, `kalis.sasateguh.com`, token from `~/.config/kalis/ingest.token`, cron KALIS-UPTIME).

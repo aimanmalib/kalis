@@ -1,0 +1,45 @@
+# Kalis design brief
+
+Read before touching `static/`. Direction set in the dashboard slice; the owner reviews screenshots.
+
+## Context (assumed from the PRD, not from an interview)
+
+- Who: hackathon judges and fleet operations people, on a laptop during judging and on a phone from the submission link.
+- Job: see, in seconds, that the same GPS data gives two different sets of alerts, and that Kalis's set matches ground truth.
+- Mode: Operate (a live dashboard), with one Persuade moment at the top (the headline and the moving map).
+
+## Direction: a dispatcher's route sheet that is alive
+
+A paper-coloured route sheet of Bengaluru drawn as roads and site outlines, with trucks moving on it in real time. Kalis is
+the one colour on the page (signal red); the naive pipeline is drawn in ink, hollow, so the gap between the two is the story.
+A truck that goes silent turns into a dashed outline and says since when. No photos, no stock, no glass.
+
+## Tokens
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--paper` | #fffcf6 | #0b1010 | page |
+| `--ink` | #181818 | #fafafa | text, naive markers |
+| `--ink-2` | #57554f | #a9adab | secondary text (4.5:1 or better on paper) |
+| `--rule` | #e3e1db | #282c2c | borders, table rules |
+| `--soft` | #ffdfd4 | #2d140e | depot fill |
+| `--signal` | #ff2f00 | #ff2f00 | Kalis markers, focus, selection, current nav |
+| `--signal-ink` | #c42400 | #ff6a47 | Kalis numbers and text (contrast-safe variant) |
+
+Type: Figtree (display and body, 300 to 900), Geist Mono for numbers, times and device ids only. Scale: h1 53.2 px phone /
+96 px desktop, h2 26 / 35, h3 22, body 16 / 17.6, small 11 / 12. Spacing unit 8 px, section 65 px, content max 1280 px.
+
+## Components
+
+- Header: SVG mark (a K whose lower arm is the restored segment, in signal red) on the left, four plain links on the right.
+  Solid background, no blur, no sticky glass.
+- Hero: kinetic headline (words rise once on load; nothing under reduced motion) and one lede paragraph.
+- Map frame: one flat bordered panel; status bar (connection, stream counts) and legend inside it. Not a card in a card.
+- Comparison: a table, naive column in ink, Kalis column in signal ink. Numbers in Geist Mono, tabular.
+- Feed: two-column list on desktop, status as a pill (provisional dashed, final solid, Kalis final filled red, withdrawn red).
+
+## Do not
+
+Purple or indigo gradients, decorative 01/02 numbers, emoji as icons, uppercase eyebrows over headings, grids of identical
+cards, glass or animated `backdrop-filter`/`filter: blur`, nearly invisible text, marketing words. Scroll lock (when a menu
+appears later) goes on `html`.

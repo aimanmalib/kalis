@@ -19,6 +19,7 @@ RUN uv sync --frozen --no-dev --no-install-project && \
 
 COPY kalis ./kalis
 COPY config ./config
+COPY static ./static
 
 USER kalis
 

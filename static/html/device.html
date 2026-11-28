@@ -1,0 +1,16 @@
+<section class="hero hero-small">
+  <p><a href="/?lang={{lang}}">{{device.back}}</a></p>
+  <h1 data-device="{{device}}">{{title}}</h1>
+  <p class="lede">{{device.lede}}</p>
+</section>
+<section class="plots">
+  <figure class="plot-frame">
+    <figcaption><h2>{{device.plot}}</h2></figcaption>
+    <svg class="plot" data-plot viewBox="0 0 640 400" role="img" aria-label="{{device.plot}}"></svg>
+  </figure>
+  <figure class="plot-frame">
+    <figcaption><h2>{{device.track}}</h2></figcaption>
+    <svg class="map map-small" data-map data-track viewBox="0 0 800 860" role="img" aria-label="{{device.track}}"></svg>
+  </figure>
+</section>
+<p class="muted" data-empty hidden>{{device.unknown}}</p>

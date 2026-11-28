@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}} | {{app.name}}</title>
+<meta name="description" content="{{meta.description}}">
+<meta name="theme-color" content="#fffcf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1010" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{app.name}}">
+<meta property="og:title" content="{{title}} | {{app.name}}">
+<meta property="og:description" content="{{meta.description}}">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body data-page="{{page}}" data-lang="{{lang}}" data-i18n="{{i18n.json}}">
+<a class="skip" href="#main">{{nav.skip}}</a>
+<header class="top">
+  <a class="brand" href="/?lang={{lang}}" aria-label="{{app.name}}">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href="/static/mark.svg#k"></use></svg>
+    <span>{{app.name}}</span>
+  </a>
+  <nav class="nav" aria-label="{{nav.main}}">
+    <a href="/?lang={{lang}}" data-nav="live">{{nav.live}}</a>
+    <a href="/health?lang={{lang}}" data-nav="health">{{nav.health}}</a>
+    <a href="/about?lang={{lang}}" data-nav="about">{{nav.about}}</a>
+    <a class="lang" href="?lang={{lang.other}}" hreflang="{{lang.other}}" lang="{{lang.other}}">{{lang.switch}}</a>
+  </nav>
+</header>
+<main id="main">
+{{> body}}
+</main>
+<footer class="foot">
+  <p>{{app.name}}. {{app.tagline}}</p>
+  <p><a href="/about?lang={{lang}}">{{about.ai_h}}</a></p>
+</footer>
+</body>
+</html>

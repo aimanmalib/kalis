@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <symbol id="k" viewBox="0 0 48 48">
+      <path d="M12 6v36" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <path d="M38 6 24 21" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <path d="M17 26 38 42" fill="none" stroke="#ff2f00" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="19.5" cy="23.5" r="2.2" fill="#ff2f00"/>
+    </symbol>
+    <symbol id="flow" viewBox="0 0 640 120">
+      <g font-family="Geist Mono, ui-monospace, monospace" font-size="15" fill="currentColor" text-anchor="middle">
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="4" y="44" width="92" height="32" rx="6"/><rect x="126" y="44" width="92" height="32" rx="6"/>
+          <rect x="248" y="44" width="92" height="32" rx="6"/><rect x="380" y="8" width="104" height="32" rx="6" stroke="#ff2f00" stroke-width="2"/>
+          <rect x="380" y="80" width="104" height="32" rx="6"/><rect x="524" y="44" width="112" height="32" rx="6"/>
+          <path d="M96 60h30M218 60h30M340 56l40-32M340 64l40 32M484 24l40 30M484 96l40-30"/>
+        </g>
+        <text x="50" y="65">kit</text><text x="172" y="65">inject</text><text x="294" y="65">split</text>
+        <text x="432" y="29" fill="#ff2f00">correct</text><text x="432" y="101">naive</text><text x="580" y="65">dashboard</text>
+      </g>
+    </symbol>
+  </defs>
+  <use href="#k" color="#181818"/>
+</svg>
