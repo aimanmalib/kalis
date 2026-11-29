@@ -25,6 +25,9 @@ hero links also hid "Watch the video" because the video link was empty until the
   showed Kalis with missed alerts and the removed median time error row. `tools/deck_img.py` crops the phone screenshot at
   the new positions of the score card and the map. Slide 9 drops a next step that was already done (the real starter kit
   message shape) for the one the README lists (a ready transform with a field map per device family).
+- The About page still said the roles ran on our server and that the Condense install had not been done. Its pipeline
+  paragraph (`about.pipeline`, English and Malay) now names the five blocks in the Condense workspace and where judges find
+  them, and `about.ai` says an AI coding session installed the pipeline on the owner's instruction, as the README does.
 
 ## Undo
 
