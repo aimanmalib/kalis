@@ -2,9 +2,17 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
-## v1.0.11 (29 Nov 2026)
+## v1.0.12 (29 Nov 2026)
 
 The commit submitted to Configure 2026. Documentation only.
+
+### Fixed
+
+- The Try it GIF's description says what the naive pipeline does from a four-and-a-half-minute outage on: it reports the truck leaving twice with an arrival in between (checked against the page for 4.5 to 6 minutes); it no longer says the first exit always has the wrong time.
+
+## v1.0.11 (29 Nov 2026)
+
+Documentation only.
 
 ### Changed
 
