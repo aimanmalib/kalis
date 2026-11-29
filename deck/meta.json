@@ -24,7 +24,7 @@
   "links": []
  },
  {
-  "text": "Kalis for Configure 2026\nCondense as the streaming backbone\nCondense is the backbone\nTopics kalis_gen, kalis_injected, kalis_out and kalis_naive_out on the Condense sandbox Kafka cluster.\nOne image, one entry point per role: inject, correct and naive run as Condense custom transforms from a GitLab repo.\nA small relay carries results from Kafka to the dashboard, standing in for the customer system.\nPipeline on Condense Kafka topics",
+  "text": "Kalis for Configure 2026\nCondense as the streaming backbone\nCondense is the backbone\nFive blocks run in the Condense workspace: kalis-gen (Input Connector), kalis-inject, kalis-correct and kalis-naive (Transforms), kalis-relay (Output Connector).\nOne image from one GitLab repo, built and published by Condense; the role is chosen by MODE. Topics live on the Condense Kafka cluster.\nkalis-relay posts results over HTTPS to the dashboard on our host, standing in for the customer system.\nFive blocks in the Condense workspace",
   "links": []
  },
  {

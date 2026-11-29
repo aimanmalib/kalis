@@ -57,12 +57,12 @@
       "tajuk": "Condense is the backbone",
       "kriteria": "Condense as the streaming backbone",
       "poin": [
-        "Topics kalis_gen, kalis_injected, kalis_out and kalis_naive_out on the Condense sandbox Kafka cluster.",
-        "One image, one entry point per role: inject, correct and naive run as Condense custom transforms from a GitLab repo.",
-        "A small relay carries results from Kafka to the dashboard, standing in for the customer system."
+        "Five blocks run in the Condense workspace: kalis-gen (Input Connector), kalis-inject, kalis-correct and kalis-naive (Transforms), kalis-relay (Output Connector).",
+        "One image from one GitLab repo, built and published by Condense; the role is chosen by MODE. Topics live on the Condense Kafka cluster.",
+        "kalis-relay posts results over HTTPS to the dashboard on our host, standing in for the customer system."
       ],
       "gambar": "img/seni-bina.svg",
-      "kapsyen": "Pipeline on Condense Kafka topics"
+      "kapsyen": "Five blocks in the Condense workspace"
     },
     {
       "jenis": "biasa",

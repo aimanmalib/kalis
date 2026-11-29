@@ -3,7 +3,7 @@
     uv run --frozen --with pillow python tools/deck_img.py
 
 Writes two files next to `deck/kandungan.json`:
-- `deck/img/seni-bina.svg`: the pipeline on Condense Kafka topics, dark deck palette, drawn at 1:1 for the slot, so the
+- `deck/img/seni-bina.svg`: the five blocks in the Condense workspace and the dashboard on our host, dark deck palette, drawn at 1:1 for the slot, so the
   smallest text stays 24 px at 1920. Fonts are embedded (an SVG inside <img> cannot load outside files).
 - `deck/img/iphone-pair.png`: two crops of the iPhone 13 dark screenshot side by side in phone frames (top of the page, then
   the live map), landscape so it fills the slot instead of leaving a narrow portrait strip.
@@ -62,39 +62,44 @@ def topic(x: int, y: int, name: str, c: dict[str, str]) -> str:
 
 
 def architecture_svg(c: dict[str, str]) -> str:
+    """The five blocks as they run in the Condense workspace (ADR 0025); the dashboard sits outside it, on our host."""
     mid = SLOT_W // 2
     left, right = 60, SLOT_W - 60 - BOX_W  # x of the two-column boxes
     lc, rc = left + BOX_W // 2, right + BOX_W // 2
-    h = 600
+    h = 640
+    # Workspace frame: full width down to y 496, then only the left column (the relay) down to y 600.
+    split_x = left + BOX_W + 16
+    frame = (
+        f"M32,16 H{SLOT_W - 32} Q{SLOT_W - 16},16 {SLOT_W - 16},32 V496 H{split_x} V584"
+        f" Q{split_x},600 {split_x - 16},600 H32 Q16,600 16,584 V32 Q16,16 32,16 Z"
+    )
     parts = [
         f'<rect width="{SLOT_W}" height="{h}" fill="{c["paper"]}"/>',
-        # Condense Kafka region: everything that runs on the sandbox cluster
-        f'<rect x="16" y="16" width="{SLOT_W - 32}" height="456" rx="16" fill="none" stroke="{c["rule"]}"'
-        ' stroke-width="3" stroke-dasharray="10 8"/>',
-        f'<text x="40" y="56" class="t" fill="{c["accent"]}">Condense Kafka</text>',
+        f'<path d="{frame}" fill="none" stroke="{c["rule"]}" stroke-width="3" stroke-dasharray="10 8"/>',
+        f'<text x="40" y="56" class="t" fill="{c["accent"]}">Condense workspace</text>',
         f'<rect x="{SLOT_W - 262}" y="37" width="22" height="22" rx="4" fill="none" stroke="{c["accent"]}" stroke-width="3"/>',
-        f'<text x="{SLOT_W - 228}" y="56" class="l" fill="{c["muted"]}">custom transform</text>',
-        box(mid - BOX_W // 2, 80, "generator", c, "plain"),
+        f'<text x="{SLOT_W - 228}" y="56" class="l" fill="{c["muted"]}">Kalis transform</text>',
+        box(mid - BOX_W // 2, 80, "kalis-gen", c, "plain"),
         line([(mid, 144), (mid, 196)], c),
         topic(mid + 14, 180, "kalis_gen", c),
-        box(mid - BOX_W // 2, 200, "inject", c, "transform"),
+        box(mid - BOX_W // 2, 200, "kalis-inject", c, "transform"),
         line([(mid, 264), (mid, 300)], c, arrow=False),
         topic(mid + 14, 292, "kalis_injected", c),
         line([(lc, 300), (rc, 300)], c, arrow=False),
         line([(lc, 300), (lc, 336)], c),
         line([(rc, 300), (rc, 336)], c),
-        box(left, 340, "naive", c, "transform"),
-        box(right, 340, "correct (Kalis)", c, "hero"),
-        line([(lc, 404), (lc, 500)], c, arrow=False),
-        line([(rc, 404), (rc, 500)], c, arrow=False),
+        box(left, 340, "kalis-naive", c, "transform"),
+        box(right, 340, "kalis-correct", c, "hero"),
+        line([(lc, 404), (lc, 480)], c, arrow=False),
+        line([(rc, 404), (rc, 480)], c, arrow=False),
         topic(lc + 14, 444, "kalis_naive_out", c),
         topic(rc + 14, 444, "kalis_out", c),
-        line([(lc, 500), (rc, 500)], c, arrow=False),
-        line([(lc, 500), (lc, 516)], c),
-        box(left, 520, "relay", c, "plain"),
+        line([(lc, 480), (rc, 480)], c, arrow=False),
+        line([(lc, 480), (lc, 516)], c),
+        box(left, 520, "kalis-relay", c, "plain"),
         line([(left + BOX_W, 552), (right - 4, 552)], c),
-        f'<text x="{(left + BOX_W + right) // 2}" y="582" class="l" fill="{c["muted"]}" text-anchor="middle">HTTPS</text>',
         box(right, 520, "dashboard", c, "plain"),
+        f'<text x="{rc}" y="622" class="l" fill="{c["muted"]}" text-anchor="middle">on our host, over HTTPS</text>',
     ]
     style = (
         font_face("Figtree", "figtree-latin.woff2") + font_face("Geist Mono", "geist-mono-latin.woff2")
@@ -107,8 +112,8 @@ def architecture_svg(c: dict[str, str]) -> str:
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{SLOT_W}" height="{h}" viewBox="0 0 {SLOT_W} {h}"'
-        ' role="img" aria-label="Kalis pipeline on Condense Kafka topics">'
-        f"<title>Kalis pipeline on Condense Kafka topics</title><defs><style>{style}</style>{marker}</defs>"
+        ' role="img" aria-label="Kalis: five blocks in the Condense workspace">'
+        f"<title>Kalis: five blocks in the Condense workspace</title><defs><style>{style}</style>{marker}</defs>"
         + "".join(parts) + "</svg>\n"
     )
 
