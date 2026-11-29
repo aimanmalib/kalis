@@ -121,6 +121,6 @@ No password is in this form or in the repository. If your account cannot open th
 - Live app: https://kalis.sasateguh.com
 - Repository: https://github.com/aimanmalib/kalis
 - Commit: the full commit id entered in the submission form, which is the last commit of the build
-- Video: https://youtu.be/mJO6qMt5VrM
+- Video: https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view
 - Architecture diagram: https://github.com/aimanmalib/kalis/blob/main/docs/architecture.svg
 - Slides: https://github.com/aimanmalib/kalis/blob/main/docs/deck.pdf
