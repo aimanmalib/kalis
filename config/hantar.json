@@ -1,9 +1,9 @@
 {
-  "_doc": "Values for the owner's submission page (tools/hantar_page.py, ADR 0015) -> page_out. Form text comes from text_file (one '## ' section per field, '### ' for the two Condense versions); this file only maps form fields to those sections and holds the few literal values. source: 'md:<section>' or 'md:<section>/<subsection>' = text from text_file; 'val:<text>' = literal; 'sha' = full commit id at render time; 'fill:<hint>' = the owner types it; 'a+b' joins sources with a blank line. The page lists every '<<TBD' slot still open in text_file at render time.",
+  "_doc": "Values for the owner's submission page (tools/hantar_page.py, ADR 0015) -> page_out. Form text comes from text_file (one '## ' section per field, '### ' for the two Condense versions); this file only maps form fields to those sections and holds the few literal values. source: 'md:<section>' or 'md:<section>/<subsection>' = text from text_file; 'mdh:<section>' = the same with the section name as its first line; 'val:<text>' = literal; 'sha' = full commit id at render time; 'fill:<hint>' = the owner types it; 'a+b' joins sources with a blank line. The page lists every '<<TBD' slot still open in text_file at render time.",
   "page_out": "~/portal/uploads/kalis-HANTAR.html",
   "text_file": "docs/hantar/HANTAR.md",
   "deadline_target": "Ahad 29 Nov, 18:00",
-  "deadline_hard": "Isnin 30 Nov, 02:29 (borang ditutup)",
+  "deadline_hard": "Isnin 30 Nov, 02:15 MYT (pemasa borang menutup sendiri, 14 minit sebelum tarikh yang diumumkan)",
   "repo_url": "https://github.com/aimanmalib/kalis",
   "repo_settings_url": "https://github.com/aimanmalib/kalis/settings",
   "dashboard": "https://kalis.sasateguh.com",
@@ -11,7 +11,16 @@
     "_doc": "Repo About box the owner fills in GitHub (gear beside About). Description from gilap meta; topics lowercase-hyphen, at most 20.",
     "description": "Fleet alerts that stay correct through dead zones: a Condense transform that restores event time for GPS telematics.",
     "website": "https://kalis.sasateguh.com",
-    "topics": ["condense", "kafka", "telematics", "fleet-management", "geofencing", "event-time", "python", "configure-2026"]
+    "topics": [
+      "condense",
+      "kafka",
+      "telematics",
+      "fleet-management",
+      "geofencing",
+      "event-time",
+      "python",
+      "configure-2026"
+    ]
   },
   "video_file": "kalis-demo.mp4",
   "youtube_studio": "https://studio.youtube.com",
@@ -20,29 +29,127 @@
     "description_section": "md:Summary",
     "description_tail": "Live dashboard: https://kalis.sasateguh.com\nCode: https://github.com/aimanmalib/kalis\nNarration: AI clone of my own voice (ElevenLabs). All vehicle data is simulated."
   },
-  "minutes": {"check": 3, "declare": 2, "repo": 7, "video": 8, "form": 15, "receipt": 2},
+  "minutes": {
+    "check": 3,
+    "declare": 2,
+    "repo": 7,
+    "video": 8,
+    "zip": 5,
+    "form": 15,
+    "receipt": 2
+  },
   "form": [
-    {"label": "Team ID", "source": "val:CFG-UHYR"},
-    {"label": "Team name", "source": "val:Kalis"},
-    {"label": "Team members", "source": "val:Muhammad Aiman Bin Malib (solo)"},
-    {"label": "Team leader contact", "source": "fill:e-mel dan telefon yang anda daftar di Unstop"},
-    {"label": "Project title", "source": "md:Project title"},
-    {"label": "Short description", "source": "md:Summary"},
-    {"label": "Target user", "source": "md:Target user"},
-    {"label": "Problem", "source": "md:Description/The mobility problem"},
-    {"label": "Solution", "source": "md:Description/The solution"},
-    {"label": "How Condense is used (lima blok di Condense)", "source": "md:How we used Condense/If all five blocks run in Condense"},
-    {"label": "How Condense is used (tiga transform sahaja)", "source": "md:How we used Condense/If only the three transforms run in Condense"},
-    {"label": "Condense pipeline link or judge access", "source": "md:Judge access to the Condense pipeline"},
-    {"label": "Architecture diagram", "source": "val:https://github.com/aimanmalib/kalis/blob/main/docs/architecture.svg"},
-    {"label": "Demo video", "source": "fill:pautan YouTube dari langkah 4"},
-    {"label": "GitHub repository", "source": "val:https://github.com/aimanmalib/kalis"},
-    {"label": "Commit SHA", "source": "sha"},
-    {"label": "Tech stack", "source": "md:Built with"},
-    {"label": "Challenges", "source": "md:Challenges"},
-    {"label": "Limitations", "source": "md:Limitations"},
-    {"label": "Next steps", "source": "md:Next steps"},
-    {"label": "Declarations (code, assets, licences, AI tools, outside help)", "source": "md:Declarations+md:AI disclosure"},
-    {"label": "Live app link", "source": "val:https://kalis.sasateguh.com"}
-  ]
+    {
+      "label": "Hlm 1 · What is your Team Name?",
+      "source": "val:Kalis"
+    },
+    {
+      "label": "Hlm 1 · Team Leader - Full Name",
+      "source": "val:Muhammad Aiman Bin Malib"
+    },
+    {
+      "label": "Hlm 1 · Team Leader - Email Address",
+      "source": "fill:e-mel yang anda daftar di Unstop"
+    },
+    {
+      "label": "Hlm 1 · Team Leader - Phone Number",
+      "source": "fill:nombor sahaja, tanpa tanda tambah, ruang atau sengkang"
+    },
+    {
+      "label": "Hlm 1 · Team Member 1 dan 2",
+      "source": "fill:biar kosong (solo)"
+    },
+    {
+      "label": "Hlm 2 · Project Title",
+      "source": "md:Project title"
+    },
+    {
+      "label": "Hlm 2 · Project Description (One-line description, ≤ 150 aksara)",
+      "source": "md:Tagline",
+      "max": 150
+    },
+    {
+      "label": "Hlm 2 · Key Focus Area (pilih satu)",
+      "source": "md:Key focus area"
+    },
+    {
+      "label": "Hlm 2 · Who is it for, and what problem does it solve?",
+      "source": "md:Target user+md:Description/The mobility problem"
+    },
+    {
+      "label": "Hlm 2 · How does your solution work?",
+      "source": "md:Description/The solution"
+    },
+    {
+      "label": "Hlm 2 · How did you use Condense?",
+      "source": "md:How we used Condense"
+    },
+    {
+      "label": "Hlm 2 · What is your Tech stack",
+      "source": "md:Built with"
+    },
+    {
+      "label": "Hlm 2 · Challenges, limitations and next steps",
+      "source": "mdh:Challenges+mdh:Limitations+mdh:Next steps"
+    },
+    {
+      "label": "Hlm 3 · Demo video",
+      "source": "fill:pautan YouTube (Unlisted) dari langkah 4"
+    },
+    {
+      "label": "Hlm 3 · Public GitHub Repository",
+      "source": "val:https://github.com/aimanmalib/kalis"
+    },
+    {
+      "label": "Hlm 3 · Full commit SHA for the Jury",
+      "source": "sha"
+    },
+    {
+      "label": "Hlm 3 · If you have more Repos",
+      "source": "fill:biar kosong"
+    },
+    {
+      "label": "Hlm 3 · ZIP file URL (Architecture Diagram, Condense Pipeline Image)",
+      "source": "fill:pautan Drive Kalis.zip dari langkah 5"
+    },
+    {
+      "label": "Hlm 3 · Any Instructions to Jury about the build on Condense",
+      "source": "md:Judge access to the Condense pipeline"
+    },
+    {
+      "label": "Hlm 3 · Live application link",
+      "source": "val:https://kalis.sasateguh.com"
+    },
+    {
+      "label": "Hlm 3 · If your live app needs a login (pilih)",
+      "source": "val:Not Required"
+    },
+    {
+      "label": "Hlm 4 · Link to your social post",
+      "source": "fill:pilihan; biar kosong jika tiada pos"
+    },
+    {
+      "label": "Hlm 5 · Reused code, templates, models, datasets or assets (pilih Other, tampal)",
+      "source": "md:Declarations"
+    },
+    {
+      "label": "Hlm 5 · AI tools used and what they produced",
+      "source": "md:AI disclosure"
+    },
+    {
+      "label": "Hlm 5 · Final Step - Declaration (empat Yes/No)",
+      "source": "fill:Yes untuk (a) hanya selepas repo awam di langkah 3; (b) Yes; (c) Yes; (d) pilihan anda sendiri"
+    }
+  ],
+  "form_url": "https://forms.cloud.microsoft/r/Xbb9v4Z7eW",
+  "one_line_max": 150,
+  "zip": {
+    "_doc": "Jury ZIP the form asks for (page 3): architecture diagram + Condense pipeline image, shared from Drive as 'Anyone with the link'. Paths are repo files; zip_out is written next to the page.",
+    "zip_out": "~/portal/uploads/kalis-Kalis.zip",
+    "name": "Kalis.zip",
+    "files": [
+      "docs/architecture.svg",
+      "docs/screens/condense-pipeline.png"
+    ]
+  }
 }

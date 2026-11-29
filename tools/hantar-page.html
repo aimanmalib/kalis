@@ -34,7 +34,7 @@ $state
 <section class="rule">
   <h2>Tiga peraturan sebelum mula</h2>
   <ul>
-    <li>Jangan hantar sebagai lengkap jika tiada sekurang-kurangnya tiga transform Kalis berwarna hijau dalam kanvas Condense.
+    <li>Jangan hantar sebagai lengkap jika kelima-lima blok Kalis tidak berstatus Running dalam senarai Pipelines Condense.
       Peraturan acara menyaring «pipeline runs on Condense» sebelum juri memberi markah.</li>
     <li>Jangan letak kata laluan, token atau alamat broker dalam borang, video atau repo. Akses juri diterangkan dengan perkataan.</li>
     <li>Selepas Submit: tiada komit, tiada deploy, tiada ganti video. Juri menilai komit yang anda hantar.</li>
@@ -45,14 +45,11 @@ $state
 <li class="step">
   <h2>Semak keadaan Condense</h2>
   <p class="time">±$min_check minit</p>
-  <p>Buka kanvas Pipelines dalam ruang kerja Kalis di Condense dan kira blok yang berwarna hijau (Running).</p>
+  <p>Buka Pipelines dalam ruang kerja Kalis di Condense. Senarai mesti menunjukkan kalis-gen, kalis-inject, kalis-correct,
+    kalis-naive dan kalis-relay, semuanya Running. Teks borang berkata kelima-lima blok berjalan di Condense.</p>
   <dl class="if">
-    <dt>Lima blok hijau (kalis-gen, inject, correct, naive, kalis-relay)</dt>
-    <dd>Pada langkah 5, tampal versi «lima blok» untuk medan Condense.</dd>
-    <dt>Hanya tiga transform hijau (inject, correct, naive)</dt>
-    <dd>Pada langkah 5, tampal versi «tiga transform». Ia berkata jujur bahawa penjana dan relay masih di pelayan kita.</dd>
-    <dt>Kurang daripada tiga</dt>
-    <dd>Berhenti di sini. Hantar nota <code>configure info condense belum</code>. Pembina akan menulis langkah seterusnya.</dd>
+    <dt>Satu blok tidak Running</dt>
+    <dd>Berhenti di sini. Hantar nota <code>configure info condense &lt;nama blok&gt;</code>. Pembina akan membetulkan teks atau blok itu.</dd>
   </dl>
   <label class="tick"><input type="checkbox"> Siap</label>
 </li>
@@ -64,7 +61,8 @@ $state
   <ul>
     <li>Tiada bantuan luar selain pengumuman penganjur dan log masuk Kafka dalam thread pasukan.</li>
     <li>Suara dalam video ialah klon AI suara anda sendiri (ElevenLabs).</li>
-    <li>Anda yang menekan Publish dan Deploy dalam Condense.</li>
+    <li>Sesi Claude Code memasang pipeline dalam Condense atas arahan anda (bina, terbit, deploy lima blok). Bahagian AI disclosure
+      menyatakannya; anda yang memberi arahan itu.</li>
   </ul>
   <dl class="if">
     <dt>Satu ayat tidak benar</dt>
@@ -108,11 +106,22 @@ $rows_youtube
 </li>
 
 <li class="step">
+  <h2>Kongsi fail ZIP untuk juri</h2>
+  <p class="time">±$min_zip minit</p>
+  <ol class="sub">
+    <li>Ambil fail <code>$zip_file</code> dari FILE DROP ($zip_files). Namakan semula <code>$zip_name</code>.</li>
+    <li>Muat naik ke Google Drive. Share → General access: «Anyone with the link», Viewer. Salin pautan untuk langkah 6.</li>
+  </ol>
+  <label class="tick"><input type="checkbox"> Siap</label>
+</li>
+
+<li class="step">
   <h2>Isi borang hantar</h2>
   <p class="time">±$min_form minit</p>
-  <p>Borang Google ada dalam Discord Condense Community, saluran #announcements. Nama medan dalam borang mungkin berbeza sedikit:
-    padankan ikut maksud. Medan bertanda jalur merah masih ada slot kosong; isi atau minta pembina menjana semula halaman ini.</p>
+  <p>Borang Microsoft Forms, lima halaman, tanpa log masuk dan tanpa draf: isi semua dalam satu duduk. Label di bawah ikut tertib
+    borang. Medan bertanda jalur merah masih ada slot kosong atau terlalu panjang; isi atau minta pembina menjana semula halaman ini.</p>
   <div class="vals">
+$rows_formlink
 $rows_form
   </div>
   <label class="tick"><input type="checkbox"> Siap</label>

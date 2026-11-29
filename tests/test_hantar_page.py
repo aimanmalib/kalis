@@ -156,3 +156,55 @@ def test_repo_about_rendered(page_html: str) -> None:
     assert about["description"] in page_html and "About: Website" in page_html
     for t in about["topics"]:
         assert f"<code>{t}</code>" in page_html
+
+
+def test_heading_source_keeps_the_section_name() -> None:
+    texts = {"Challenges": "hard", "Next steps": "more"}
+    value = load_tool().resolve("mdh:Challenges+mdh:Next steps", texts, "x")[0]
+    assert value == "Challenges\n\nhard\n\nNext steps\n\nmore"
+
+
+def test_limited_fields_fit_the_real_text() -> None:
+    """The form rejects a one-line description over its character limit; the real text must fit every `max`."""
+    tool = load_tool()
+    page = config.load_json("hantar.json")
+    texts = tool.sections((ROOT / page["text_file"]).read_text(encoding="utf-8"))
+    limited = [f for f in page["form"] if "max" in f]
+    assert limited and all(f["max"] == page["one_line_max"] for f in limited)
+    for field in limited:
+        value = tool.resolve(field["source"], texts, "f" * 40)[0]
+        assert 0 < len(value) <= field["max"] and "\n" not in value, field["label"]
+
+
+def test_over_limit_value_is_flagged() -> None:
+    out = load_tool().block("One line", "x" * 151, limit=150)
+    assert "TERLALU PANJANG" in out and "tbd" in out
+
+
+def test_one_condense_version_only() -> None:
+    """After the install every block runs in Condense: the text keeps one version, and no slot asks which one."""
+    page = config.load_json("hantar.json")
+    text = (ROOT / page["text_file"]).read_text(encoding="utf-8")
+    assert "three transforms" not in text and "condense-version" not in text
+    assert "five" in load_tool().sections(text)["How we used Condense"]
+
+
+def test_form_link_and_zip_step_rendered(page_html: str) -> None:
+    page = config.load_json("hantar.json")
+    assert page["form_url"] in page_html and page["zip"]["name"] in page_html
+    assert "Borang Google" not in page_html
+
+
+def test_zip_holds_the_listed_files_and_is_stable(tmp_path) -> None:
+    import zipfile
+
+    tool = load_tool()
+    spec = config.load_json("hantar.json")["zip"]
+    a, b = tmp_path / "a.zip", tmp_path / "b.zip"
+    tool.write_zip(spec, a)
+    tool.write_zip(spec, b)
+    assert a.read_bytes() == b.read_bytes()
+    names = zipfile.ZipFile(a).namelist()
+    assert names == [f"Kalis/{Path(f).name}" for f in spec["files"]]
+    for rel in spec["files"]:
+        assert zipfile.ZipFile(a).read(f"Kalis/{Path(rel).name}") == (ROOT / rel).read_bytes()

@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from string import Template
@@ -68,10 +69,13 @@ def words(text: str) -> int:
     return len(text.split())
 
 
-def block(label: str, value: str, kind: str = "") -> str:
-    """A long value: label with word count, the text as a wrapped block, copy button below."""
-    cls = "val" + (" tbd" if TBD.search(value) else "") + (f" {kind}" if kind else "")
-    if kind != "fill" and "\n" not in value and len(value) <= SHORT:
+def block(label: str, value: str, kind: str = "", limit: int | None = None) -> str:
+    """A long value: label with word count, the text as a wrapped block, copy button below. Over `limit` characters = red bar."""
+    over = limit is not None and len(value) > limit
+    cls = "val" + (" tbd" if TBD.search(value) or over else "") + (f" {kind}" if kind else "")
+    if over:
+        label = f"{label} (TERLALU PANJANG: {len(value)} > {limit} aksara)"
+    if kind != "fill" and not over and "\n" not in value and len(value) <= SHORT:
         return row(label, value)
     if kind == "fill":
         return (f'{INDENT}<div class="{cls}"><span class="k">{html.escape(label)}</span>'
@@ -88,6 +92,8 @@ def resolve(source: str, texts: dict[str, str], sha: str) -> tuple[str, str]:
     kind, _, arg = source.partition(":")
     if kind == "md":
         return texts[arg], ""
+    if kind == "mdh":
+        return f"{arg}\n\n{texts[arg]}", ""
     if kind == "val":
         return arg, ""
     if kind == "sha":
@@ -103,8 +109,8 @@ def state_block(slots: list[str], rendered: str) -> str:
                 "</section>")
     items = "\n".join(f"    <li><code>{html.escape(s)}</code></li>" for s in slots)
     return (f'<section class="state open"><h2>Belum sedia: {len(slots)} slot kosong</h2>\n'
-            "  <p>Slot ini diisi bila faktanya wujud (pasang Condense, muat naik video, komit terakhir). Medan yang memuatnya "
-            "bertanda jalur merah di langkah 5.</p>\n"
+            "  <p>Slot ini diisi bila faktanya wujud (muat naik video, komit terakhir). Medan yang memuatnya "
+            "bertanda jalur merah di langkah 6.</p>\n"
             f"  <ul>\n{items}\n  </ul>\n</section>")
 
 
@@ -134,7 +140,7 @@ def render(page: dict[str, Any], text: str, sha: str, rendered: str) -> str:
     form = []
     for field in page["form"]:
         value, kind = resolve(field["source"], texts, sha)
-        form.append(block(field["label"], value, kind))
+        form.append(block(field["label"], value, kind, field.get("max")))
     yt = page["youtube"]
     description = resolve(yt["description_section"], texts, sha)[0] + "\n\n" + yt["description_tail"]
     minutes = page["minutes"]
@@ -152,6 +158,10 @@ def render(page: dict[str, Any], text: str, sha: str, rendered: str) -> str:
         "rows_youtube": "\n".join([row("YouTube Studio", page["youtube_studio"]), row("Title", yt["title"]),
                                    block("Description", description)]),
         "rows_form": "\n".join(form),
+        "rows_formlink": row("Borang", page["form_url"]),
+        "zip_file": html.escape(Path(os.path.expanduser(page["zip"]["zip_out"])).name),
+        "zip_name": html.escape(page["zip"]["name"]),
+        "zip_files": html.escape(", ".join(Path(f).name for f in page["zip"]["files"])),
         "rows_note": row("Nota", "configure dihantar "),
         "commit_short": html.escape(sha[:7]),
         "rendered": html.escape(rendered),
@@ -159,10 +169,23 @@ def render(page: dict[str, Any], text: str, sha: str, rendered: str) -> str:
     return Template(TEMPLATE.read_text(encoding="utf-8")).substitute(values)
 
 
+def write_zip(spec: dict[str, Any], out: Path) -> int:
+    """The jury ZIP from committed repo files (fixed timestamps, so the same files give the same bytes). Returns its size."""
+    tmp = out.with_name(out.name + ".tmp")
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
+        for rel in spec["files"]:
+            info = zipfile.ZipInfo(f"Kalis/{Path(rel).name}", date_time=(2026, 11, 29, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zf.writestr(info, (ROOT / rel).read_bytes())
+    os.replace(tmp, out)
+    return out.stat().st_size
+
+
 def main(argv: list[str] | None = None) -> int:
     page = config.load_json("hantar.json")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default=page["page_out"])
+    ap.add_argument("--zip-out", help="default: beside --out, named as zip.zip_out")
     ap.add_argument("--allow-dirty", action="store_true", help="render a preview from uncommitted changes")
     args = ap.parse_args(argv)
     changed = dirty()
@@ -175,6 +198,8 @@ def main(argv: list[str] | None = None) -> int:
     out_html = render(page, text, git("rev-parse", "HEAD"), rendered)
     out = Path(os.path.expanduser(args.out))
     write_atomic(out, out_html)
+    zip_out = Path(os.path.expanduser(args.zip_out)) if args.zip_out else out.with_name(Path(page["zip"]["zip_out"]).name)
+    print(f"wrote {zip_out} ({write_zip(page['zip'], zip_out)} bytes)")
     print(f"wrote {out} ({len(out_html.encode())} bytes); open slots: {', '.join(open_slots(text)) or 'none'}")
     return 0
 

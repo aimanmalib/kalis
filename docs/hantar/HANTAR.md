@@ -1,7 +1,7 @@
 # Kalis: submission text
 
-One section per field of the submission form (Configure 2026 rules V1.1, section 10). Numbers come from `docs/MEASURED.md` only.
-A slot still open is marked TBD between double angle brackets and is filled once the fact exists (Condense install, video upload).
+One section per field of the submission form (the Configure 2026 Microsoft Form, five pages). Numbers come from `docs/MEASURED.md` only.
+A slot still open is marked TBD between double angle brackets and is filled once the fact exists (video upload).
 
 ## Project title
 
@@ -10,6 +10,10 @@ Kalis: fleet alerts that stay correct through dead zones
 ## Tagline
 
 Fleet alerts that stay correct through dead zones: a Condense transform that restores event time before geofence alerts fire.
+
+## Key focus area
+
+Geofencing & Real-Time Alerts
 
 ## Summary
 
@@ -39,11 +43,7 @@ On the same input as above, Kalis raised 1433 alerts against 1391 true ones: 42 
 
 ## How we used Condense
 
-Use the version that matches the workspace on the day of submission: <<TBD condense-version>>
-
-### If all five blocks run in Condense
-
-Everything between the vehicles and the browser runs in my Condense workspace, Kalis. Three custom applications, built in the Condense IDE from one repository and one Dockerfile, run as five deployments:
+Everything between the vehicles and the browser runs in my Condense workspace, Kalis (Condense v3.0.0). Three custom applications, built in the Condense IDE from one repository and one Dockerfile, run as five deployments:
 
 1. kalis-gen, an input connector. 20 simulated trucks on Bengaluru routes, one record per truck per second, into kalis_gen.
 2. kalis as a transform with MODE=inject. It adds the dead zones, duplicates, jumps and clock errors, and keeps the clean copy as ground truth. Output: kalis_injected.
@@ -56,12 +56,6 @@ The stages only talk through topics on the Condense-managed Kafka cluster. Every
 The workspace has no Split utility and no HTTP output connector, so I did both in my own code: the corrector and the naive pipeline read the same topic and drop ground-truth messages themselves (a test proves the corrector never reads them), and the relay is my own connector.
 
 Only the dashboard runs outside Condense, on my own server. It computes no alerts. It shows what the pipeline sends.
-
-### If only the three transforms run in Condense
-
-The three processing stages run in my Condense workspace, Kalis, as three deployments of one custom transform built in the Condense IDE from this repository: inject (adds the dead zones, duplicates, jumps and clock errors, and keeps ground truth), correct (Kalis) and naive (the same engines in arrival order). They read and write my team's topics on the Condense-managed Kafka cluster, keyed by vehicle.
-
-Two parts are still on my own server: the fleet generator that writes kalis_gen, and the relay that carries the output topics to the dashboard. I ran out of time to publish them as Condense connectors. The image and the code are the same; only where they run differs.
 
 ## Challenges
 
@@ -104,7 +98,7 @@ Outside help. None. The organizers posted my Kafka login in my team thread on Di
 
 ## AI disclosure
 
-I chose to enter with this problem and I decide what is submitted. The idea and the written plan were drafted with Claude before the build window and approved by me; no code existed before the window opened. Claude Code (Anthropic) then wrote the code, the tests, the documents and the dashboard from that plan, and a separate Claude session reviewed each slice of work before it was accepted. I checked the result through the test suite, the measurement run in the repository (it can be rerun with one command), the sabotage checks listed in the build log, and the live dashboard. The video narration is an AI clone of my own voice, made with ElevenLabs. This write-up was drafted with Claude and edited by me.
+I chose to enter with this problem and I decide what is submitted. The idea and the written plan were drafted with Claude before the build window and approved by me; no code existed before the window opened. Claude Code (Anthropic) then wrote the code, the tests, the documents and the dashboard from that plan, and a separate Claude session reviewed each slice of work before it was accepted. On my instruction, a Claude Code session also installed the pipeline in my Condense workspace: it built and published the three applications, deployed the five blocks, filled their password settings from files on my server, and took the Condense screenshots. I checked the result through the test suite, the measurement run in the repository (it can be rerun with one command), the sabotage checks listed in the build log, the Condense pipeline list and the live dashboard. The video narration is an AI clone of my own voice, made with ElevenLabs. This write-up was drafted with Claude and edited by me.
 
 ## Judge access to the Condense pipeline
 
