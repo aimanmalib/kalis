@@ -165,14 +165,17 @@ def test_heading_source_keeps_the_section_name() -> None:
 
 
 def test_limited_fields_fit_the_real_text() -> None:
-    """The form rejects a one-line description over its character limit; the real text must fit every `max`."""
+    """The form rejects text over a field's limit (one-line description 150, the reuse answer's Other box 1000, measured in the
+    live form); the real text must fit every `max`."""
     tool = load_tool()
     page = config.load_json("hantar.json")
     texts = tool.sections((ROOT / page["text_file"]).read_text(encoding="utf-8"))
     limited = [f for f in page["form"] if "max" in f]
-    assert limited and all(f["max"] == page["one_line_max"] for f in limited)
+    assert any(f["max"] == page["one_line_max"] for f in limited)
     for field in limited:
         value = tool.resolve(field["source"], texts, "f" * 40)[0]
+        if field.get("one_line_join"):  # a one-line box (the reuse question's "Other"): line breaks become spaces when pasted
+            value = " ".join(value.split())
         assert 0 < len(value) <= field["max"] and "\n" not in value, field["label"]
 
 

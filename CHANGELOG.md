@@ -2,9 +2,17 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
+## v1.0.14 (29 Nov 2026)
+
+The commit submitted to Configure 2026. Documentation only.
+
+### Fixed
+
+- The submission's declaration answer fits the form's one-line Other box, which takes at most 1000 characters (measured in the live form: the v1.0.13 text was cut there). `config/hantar.json` carries that limit and the submission-page test enforces it.
+
 ## v1.0.13 (29 Nov 2026)
 
-The commit submitted to Configure 2026. Documentation only: fixes from an independent red-team review.
+Documentation only: fixes from an independent red-team review.
 
 ### Fixed
 

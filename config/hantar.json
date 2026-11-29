@@ -130,7 +130,9 @@
     },
     {
       "label": "Hlm 5 · Reused code, templates, models, datasets or assets (pilih Other, tampal)",
-      "source": "md:Declarations"
+      "source": "md:Declarations",
+      "max": 1000,
+      "one_line_join": true
     },
     {
       "label": "Hlm 5 · AI tools used and what they produced",

@@ -97,12 +97,11 @@ Python 3.12 with confluent-kafka (librdkafka). One Docker image, role picked by 
 
 ## Declarations
 
-Built in the window. Everything written for this project was written during the build window; deploy/vendor holds unmodified third-party wheels so the image builds without a package index. The first commit is 23fa85b, 28 November 2026, 00:35 IST. Nothing from an earlier project is reused. The dashboard's colours and typefaces follow a style I already use on my other sites; its code is new.
+Built in the window. Everything written for this project was written in the build window (first commit 23fa85b, 28 November 2026, 00:35 IST); deploy/vendor holds unmodified third-party wheels so the image builds offline. Nothing from an earlier project is reused; the dashboard only shares the look of my other sites.
 
-Data. Synthetic only. The ten truck routes were fetched once from the public OSRM demo server (OpenStreetMap data, ODbL) and are stored in config/routes.
+Data. Synthetic only. Routes: fetched once from the public OSRM demo server (OpenStreetMap data, ODbL), stored in config/routes.
 
-Third-party code. confluent-kafka (Apache-2.0), FastAPI (MIT), Uvicorn (BSD-3-Clause), and their dependencies kept as wheels in deploy/vendor: pydantic, pydantic-core, anyio, annotated-types, annotated-doc, typing-inspection, h11 (MIT), starlette, click, idna (BSD-3-Clause), typing-extensions (PSF-2.0), opentelemetry-api (Apache-2.0). For tests: pytest (MIT), Hypothesis (MPL-2.0), httpx (BSD-3-Clause). Fonts: Figtree and Geist Mono (SIL Open Font License 1.1). Licence of this project: MIT.
-
+Third-party code. confluent-kafka (Apache-2.0), FastAPI (MIT), Uvicorn (BSD-3-Clause) and their wheels in deploy/vendor: pydantic, pydantic-core, anyio, annotated-types, annotated-doc, typing-inspection, h11 (MIT), starlette, click, idna (BSD-3-Clause), typing-extensions (PSF-2.0), opentelemetry-api (Apache-2.0). Tests: pytest (MIT), Hypothesis (MPL-2.0), httpx (BSD-3-Clause). Fonts: Figtree, Geist Mono (SIL Open Font License 1.1). This project: MIT.
 
 Outside help. None. The organizers posted my Kafka login in my team thread on Discord.
 
