@@ -43,7 +43,7 @@ On the same input as above, Kalis raised 1433 alerts against 1391 true ones: 42 
 
 ## How we used Condense
 
-Everything between the vehicles and the browser runs in my Condense workspace, Kalis (Condense v3.0.0). Three custom applications, built in the Condense IDE from one repository and one Dockerfile, run as five deployments:
+Everything from the simulated vehicles to the dashboard's input runs in my Condense workspace, Kalis (Condense v3.0.0). Three custom applications, loaded into the Condense IDE from one repository and built by Condense from its Dockerfile, run as five deployments:
 
 1. kalis-gen, an input connector. 20 simulated trucks on Bengaluru routes, one record per truck per second, into kalis_gen.
 2. kalis as a transform with MODE=inject. It adds the dead zones, duplicates, jumps and clock errors, and keeps the clean copy as ground truth. Output: kalis_injected.
@@ -79,9 +79,11 @@ Measured from these five blocks while they ran in the workspace (run 20261129004
 ## Next steps
 
 1. Run Kalis on stored-and-forwarded records from real devices, through a Condense input connector.
-2. Tune the hold time per device type instead of one value for the fleet.
-3. Checkpoint state so a restart does not repeat decisions.
-4. Package the corrector as a transform any Condense fleet pipeline can put in front of its own alerting, with a field map per device family.
+2. Improve the GPS jump filter, which sits next to every remaining false alert on seed 1.
+3. Tune the hold time per device type instead of one value for the fleet.
+4. Checkpoint state so a restart does not repeat decisions.
+5. Package the corrector as a transform any Condense fleet pipeline can put in front of its own alerting, with a field map per device family.
+6. Build an incident record from the corrected stream, so a timeline holds up when someone asks what happened.
 
 ## Built with
 
@@ -100,11 +102,11 @@ Outside help. None. The organizers posted my Kafka login in my team thread on Di
 
 ## AI disclosure
 
-I chose to enter with this problem and I decide what is submitted. The idea and the written plan were drafted with Claude before the build window and approved by me; no code existed before the window opened. Claude Code (Anthropic) then wrote the code, the tests, the documents and the dashboard from that plan, and a separate Claude session reviewed each slice of work before it was accepted. On my instruction, a Claude Code session also installed the pipeline in my Condense workspace: it built and published the three applications, deployed the five blocks, filled their password settings from files on my server, and took the Condense screenshots. I checked the result through the test suite, the measurement run in the repository (it can be rerun with one command), the sabotage checks listed in the build log, the Condense pipeline list and the live dashboard. The video narration is an AI clone of my own voice, made with ElevenLabs. This write-up was drafted with Claude and edited by me.
+I chose to enter with this problem and I decide what is submitted. The idea and the written plan were drafted with Claude before the build window and approved by me; no code existed before the window opened. Claude Code (Anthropic) then wrote the code, the tests, the documents and the dashboard from that plan; automated gates and a separate Claude session reviewed each slice of work before it was accepted. On my instruction, a Claude Code session also installed the pipeline in my Condense workspace: it built and published the three applications, deployed the five blocks, filled their password settings with a script that read them from files on my server (none of the passwords or tokens appears in that session's transcript or in the build logs; I checked), and took the Condense screenshots. I checked the result through the test suite, the measurement run in the repository (it can be rerun with one command), the sabotage checks listed in the build log, the Condense pipeline list and the live dashboard. The video narration is an AI clone of my own voice, made with ElevenLabs. This write-up was drafted with Claude and edited by me.
 
 ## Judge access to the Condense pipeline
 
-Condense: organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The organizers created this workspace for my team.
+Condense: sign in at https://console.condense.io, then organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The organizers created this workspace for my team. The canvas draws no lines between the blocks because each block's topics are set in its environment variables; the pipeline list and each block's Logs tab (a running count line) show the flow. Condense shows each application's own version (such as v0.1.0), not the repository's release; the code of the pipeline roles has not changed since commit 1fc6305.
 
 Kafka: my team's topics are kalis_gen, kalis_injected, kalis_out and kalis_naive_out. kalis_raw is filled by a Condense Data Simulator connector in the same workspace.
 

@@ -15,3 +15,4 @@ video/index.html
 # Agent working notes: kept on the build host, not published (ADR 0022)
 /CLAUDE.md
 /NEXT.md
+out.jsonl

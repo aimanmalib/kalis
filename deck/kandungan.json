@@ -116,7 +116,7 @@
     {
       "jenis": "biasa",
       "tajuk": "What comes next",
-      "kriteria": "Different",
+      "kriteria": "Next steps",
       "poin": [
         "Fix the jump filter: on seed 1 every remaining false alert is next to a GPS jump. New regression test, fresh measurement.",
         "Crash evidence pack: build the record of an incident from the corrected stream, so the timeline holds up when someone asks.",
@@ -130,7 +130,7 @@
       "poin": [
         "Aiman Malib, Malaysia. Solo entry.",
         "The owner directs the project and decides what it does. Claude Code, an AI coding assistant, writes the code, tests and documents under that direction.",
-        "If the demo video uses a narrated voice, it is an AI clone of the owner's voice, and the video says so on its last card."
+        "The demo video's narration is an AI clone of the owner's own voice, and the video says so on its last card. A Claude Code session installed the pipeline in Condense on the owner's instruction."
       ],
       "kaki": [
         "https://kalis.sasateguh.com"

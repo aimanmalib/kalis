@@ -48,11 +48,11 @@
   "links": []
  },
  {
-  "text": "Kalis for Configure 2026\nDifferent\nWhat comes next\nFix the jump filter: on seed 1 every remaining false alert is next to a GPS jump. New regression test, fresh measurement.\nCrash evidence pack: build the record of an incident from the corrected stream, so the timeline holds up when someone asks.\nPackage the corrector as a transform any Condense fleet pipeline can put in front of its own alerting, with a field map per device family.",
+  "text": "Kalis for Configure 2026\nNext steps\nWhat comes next\nFix the jump filter: on seed 1 every remaining false alert is next to a GPS jump. New regression test, fresh measurement.\nCrash evidence pack: build the record of an incident from the corrected stream, so the timeline holds up when someone asks.\nPackage the corrector as a transform any Condense fleet pipeline can put in front of its own alerting, with a field map per device family.",
   "links": []
  },
  {
-  "text": "Kalis for Configure 2026\nTeam\nTeam and AI disclosure\nAiman Malib, Malaysia. Solo entry.\nThe owner directs the project and decides what it does. Claude Code, an AI coding assistant, writes the code, tests and documents under that direction.\nIf the demo video uses a narrated voice, it is an AI clone of the owner's voice, and the video says so on its last card.\n\nhttps://kalis.sasateguh.com",
+  "text": "Kalis for Configure 2026\nTeam\nTeam and AI disclosure\nAiman Malib, Malaysia. Solo entry.\nThe owner directs the project and decides what it does. Claude Code, an AI coding assistant, writes the code, tests and documents under that direction.\nThe demo video's narration is an AI clone of the owner's own voice, and the video says so on its last card. A Claude Code session installed the pipeline in Condense on the owner's instruction.\n\nhttps://kalis.sasateguh.com",
   "links": [
    {
     "href": "https://kalis.sasateguh.com/",
