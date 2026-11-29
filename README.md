@@ -4,7 +4,7 @@
 <a href="https://github.com/aimanmalib/kalis/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/kalis/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-181818" alt="MIT licence"></a>
 <img src="https://img.shields.io/badge/python-3.12-181818" alt="Python 3.12">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.5-181818" alt="Release v1.0.5"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.6-181818" alt="Release v1.0.6"></a>
 <img src="https://img.shields.io/badge/Configure%202026-mobility%20hackathon-ff2f00" alt="Configure 2026 entry">
 </p>
 <p align="center"><b>Fleet alerts that stay correct through dead zones.</b><br><i>Amaran armada yang kekal betul walaupun lori hilang liputan.</i><br>
@@ -27,17 +27,18 @@ Built during Configure 2026 (28 to 29 Nov 2026), a mobility hackathon run on Con
 2. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The five blocks (`kalis-gen`, `kalis-inject`, `kalis-correct`, `kalis-naive`, `kalis-relay`) run there as Condense applications built from this repository, next to the workspace's own data simulator ([screenshots](#where-condense-is-used)). Each block's Logs tab prints a count line every 30 s. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. Only the dashboard runs on our host. Sign in at [console.condense.io](https://console.condense.io). The canvas draws no lines between the blocks because each block's topics are set in its environment variables, so the pipeline list and the Logs tabs show the flow. Condense shows each application's own version (such as v0.1.0), not this repository's release; the code of the pipeline roles has not changed since commit `1fc6305`. If your account cannot open the workspace, message the team thread (Kalis, CFG-UHYR) on the Condense Discord or write to hello@sasateguh.com.
 3. **Video:** [on Google Drive](https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view), 2 min 32 s (the same file is [`video/demo.mp4`](video/demo.mp4)): a false alert, the pipeline running in Condense, real input records, the measured results and what is simulated.
 4. **Numbers:** [`docs/MEASURED.md`](docs/MEASURED.md) holds every number we publish and the one command that reproduces it.
-5. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.5` points at it ([`CHANGELOG.md`](CHANGELOG.md)). The first commit is `23fa85b`.
+5. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.6` points at it ([`CHANGELOG.md`](CHANGELOG.md)). The first commit is `23fa85b`.
 
 ## Who it is for
 
 - **Dispatchers at truck fleets.** Each geofence alert is a phone call to a driver or a customer. An alert that says a truck left a customer site while it was only out of coverage is a call that should not happen, and a real exit that is missed is a customer who was not told.
 - **The engineer who owns the alerting pipeline.** Kalis is one stage in front of the existing alerting. It writes the corrected records, in event-time order per vehicle, and its own provisional, final and withdrawn alerts to its own topic. The existing logic can read that topic instead of the raw one.
+- **Fleets on India's AIS-140 trackers.** The protocol labels every position live (`L`) or history (`H`) and marks stored packets (`SP`) apart from normal ones ([AIS-140 protocol, Odisha State Transport Authority](https://vltd.odishatransport.gov.in/ODSTA-AIS-140_Protocol_Version_1.0.20092022.pdf)): late, buffered data is part of the standard, not an edge case. A pipeline that alerts in arrival order treats that history as live movement.
 - **Anyone who bills or pays by distance.** Trips are measured on corrected event time, so a backlog that lands at once does not add kilometres. On the same input the trip distance error fell from 326.86 % to 3.81 %.
 
 ## What the demo shows
 
-Open [kalis.sasateguh.com](https://kalis.sasateguh.com). The first screen shows a live score card next to the headline: alerts that need a manual check, missed alerts and duplicates let through, naive against Kalis. Below it, the map shows a fleet moving between depots and customer sites in Bengaluru. Two panels read the same disturbed stream: on the left a naive pipeline that processes records in arrival order, on the right Kalis. A third stream, the ground truth, is the clean data before disturbances were added, and the dashboard scores both pipelines against it with the same rules. The alert feed can be filtered to either pipeline. Each vehicle has its own page with its event time against its arrival time. The About page is a short guide for judges: the problem, what Kalis does, where Condense runs it, and the limits.
+Open [kalis.sasateguh.com](https://kalis.sasateguh.com). The first screen shows a live score card next to the headline: alerts that need a manual check, missed alerts and duplicates let through, naive against Kalis. Below it, the map shows a fleet moving between depots and customer sites in Bengaluru. Two panels read the same disturbed stream: on the left a naive pipeline that processes records in arrival order, on the right Kalis. A third stream, the ground truth, is the clean data before disturbances were added, and the dashboard scores both pipelines against it with the same rules. The alert feed can be filtered to either pipeline. Each vehicle has its own page with its event time against its arrival time. The Data health page shows the clock check at work: Kalis finds the truck whose clock runs ahead and the one whose clock drifts, by comparing each with the rest of the fleet. The About page is a short guide for judges: the problem, what Kalis does, where Condense runs it, and the limits.
 
 The demo keeps running through judging (results are due by 2 December 2026): the simulated fleet loops its routes and the disturbances keep coming. One truck's clock drifts on purpose, and the drift is capped so it stays realistic. Every five minutes a check on our server confirms that the pages answer and fresh data arrives, and alerts the owner if the map freezes. The ten slides in [`docs/deck.pdf`](docs/deck.pdf) tell the same story in order: problem, users, how Kalis decides, the Condense pipeline, the dashboard, measured results, limits and next steps.
 
@@ -56,6 +57,12 @@ The naive pipeline is the same code with every correction switched off, so the d
 The diagram is drawn from the config that runs the pipeline (`tools/architecture_svg.py`): five blocks in the Condense workspace, the dashboard on our host.
 
 <p align="center"><img src="docs/architecture.svg" width="720" alt="Pipeline in the Condense workspace: generator, inject, correct, naive and relay blocks passing records through Kafka topics on the Condense sandbox cluster; the relay sends results to the dashboard on our host"></p>
+
+## Prior art, and what is new
+
+- **GPS tracking servers** such as Traccar can filter duplicate positions, impossible jumps and future timestamps, one position at a time as it arrives. Kalis also does that, and then puts late records back in event-time order before any decision.
+- **Stream processors** such as Kafka Streams and Flink can aggregate windows by event time and wait a grace period for late data. A geofence alert is not a window aggregate: it is a per-vehicle decision with state (inside or outside a site). Kalis keeps a watermark per vehicle, so one silent truck does not hold back the alerts of the others, and it can withdraw a decision when late data changes it.
+- **What Kalis adds:** provisional, final and withdrawn alerts as messages a dispatcher can act on; silence that cannot produce an exit; a clock check against the rest of the fleet; and a naive baseline from the same code, scored against ground truth, so the gain is measured, not claimed.
 
 ## Where Condense is used
 
@@ -83,6 +90,10 @@ Condense's own assistant, Vapr, asked for the current pipeline details at the sa
 
 <p align="center"><img src="docs/screens/condense-vapr-pipeline-status.png" width="720" alt="Vapr in Condense: pipeline status for the Kalis workspace, all 6 nodes Running, 2 inputs, 3 transforms, 1 output"></p>
 
+The block's Observability tab in Condense over the last hour: Running with one replica, CPU busy all the time, memory flat (no leak after about 12 hours):
+
+<p align="center"><img src="docs/screens/condense-observability-kalis-correct.png" width="720" alt="Condense Observability for kalis-correct: status Running, 1 replica, CPU utilization chart over the last hour, memory utilization flat"></p>
+
 ## Configure 2026 requirements
 
 | Requirement (event page and rules) | How Kalis meets it |
@@ -91,7 +102,7 @@ Condense's own assistant, Vapr, asked for the current pipeline details at the sa
 | Solve a mobility problem | False and missed geofence alerts when trackers send buffered GPS late, out of order and twice. The user is the fleet dispatcher ([Who it is for](#who-it-is-for)). |
 | Work in real time | The generator sends one record per truck per second, without end. Kalis holds each record only until its vehicle's watermark passes, and sends provisional alerts early ([How it works](#how-it-works)). |
 | Stay in a sandbox | Synthetic data only: simulated trucks on stored routes, disturbances injected on purpose. No real vehicle is read or controlled. |
-| Public repository, open licence, full commit SHA | MIT licence; tag `v1.0.5` on the judged commit ([`CHANGELOG.md`](CHANGELOG.md)). |
+| Public repository, open licence, full commit SHA | MIT licence; tag `v1.0.6` on the judged commit ([`CHANGELOG.md`](CHANGELOG.md)). |
 | README with setup, dependencies, configuration without secrets, data generator, how to reproduce | [Run it](#run-it), [Tests](#tests), the variable table in Run it, `config/scenario.json`, `tools/measure.py`. |
 | Architecture diagram, demo video of 5 minutes or less | [`docs/architecture.svg`](docs/architecture.svg); [video](https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view), 2 min 32 s. |
 | Declarations of reuse, licences, AI tools and outside help | [Reuse, licences and outside help](#reuse-licences-and-outside-help), [AI disclosure](#ai-disclosure). |
@@ -178,6 +189,14 @@ uv run --frozen pytest -q -m "not io and not pelayar"
 ```
 
 GitHub Actions runs this suite on every push ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). It covers the starter kit adapter, the injector (same seed gives the same bytes), the corrector invariants with Hypothesis, late bursts that retract a provisional alert, silent vehicles that must not exit, clock skew, the ingest API limits, and identical keys in the English and Malay text files. Tests marked `io` start a throwaway Redpanda broker and check that each role in the built image gives the same output as the same role run in-process. Tests marked `pelayar` need a browser. Those two groups run on the build host before each commit, not in CI.
+
+## Questions a judge may ask
+
+- **Why not just sort by the device's timestamp?** Sorting needs to know how long to wait. Kalis waits per truck, only until that truck's watermark passes, and it also drops duplicates and jumps, corrects a wrong clock and treats silence as unknown rather than as movement.
+- **What does it cost?** Time. A final alert waits for late data, about two minutes by default (`finality_s` in `config/kalis.json`); a provisional alert comes first, with a p50 of 17.38 s in the offline run.
+- **Does it scale?** Every record is keyed by vehicle, so a truck stays in one partition and its state stays in one instance. More partitions and more instances of the same transform carry more trucks. The Vapr screenshot above shows what the five blocks use in the workspace today.
+- **What happens on a restart?** Each role keeps its state in memory and resumes from the committed Kafka offset, so decisions near a restart can repeat (see Limitations). Checkpointed state is a next step.
+- **Is the data real?** No. The trucks, routes and faults are simulated, and the injector and the ground truth are in the repository so the score can be checked. Running on stored-and-forwarded records from real trackers is the first next step.
 
 ## Limitations
 

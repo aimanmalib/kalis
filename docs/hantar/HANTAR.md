@@ -21,7 +21,7 @@ Telematics devices store GPS when there is no signal and send it later: late, tw
 
 ## Target user
 
-The dispatcher at a truck fleet, who calls a driver or a customer each time a geofence alert fires. Behind that screen, the platform engineer who owns the alerting pipeline and wants one stage to put in front of it.
+The dispatcher at a truck fleet, who calls a driver or a customer each time a geofence alert fires. Behind that screen, the platform engineer who owns the alerting pipeline and wants one stage to put in front of it. In India, trackers built to the AIS-140 standard label each position live (L) or history (H) and mark stored packets apart from normal ones (AIS-140 protocol, Odisha State Transport Authority: https://vltd.odishatransport.gov.in/ODSTA-AIS-140_Protocol_Version_1.0.20092022.pdf), so late, buffered data is part of the standard. A pipeline that alerts in arrival order treats that history as live movement.
 
 ## Description
 

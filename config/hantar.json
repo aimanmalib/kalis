@@ -155,7 +155,8 @@
       "docs/deck.pdf",
       "docs/screens/condense-logs-live.gif",
       "docs/screens/condense-vapr-pipeline-status.png",
-      "docs/screens/condense-vapr-node-details.png"
+      "docs/screens/condense-vapr-node-details.png",
+      "docs/screens/condense-observability-kalis-correct.png"
     ]
   }
 }

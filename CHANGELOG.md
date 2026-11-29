@@ -2,9 +2,17 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
-## v1.0.5 (29 Nov 2026)
+## v1.0.6 (29 Nov 2026)
 
 The commit submitted to Configure 2026. Documentation only.
+
+### Added
+
+- README: fleets on India's AIS-140 trackers (the protocol labels positions live or history and marks stored packets, with the official source); prior art and what is new; questions a judge may ask; the block's Observability tab in Condense; the Data health page as the place where the clock check shows. The submission text names AIS-140 too, and the jury ZIP carries the Observability capture.
+
+## v1.0.5 (29 Nov 2026)
+
+Live Condense evidence. Documentation only.
 
 ### Added
 
