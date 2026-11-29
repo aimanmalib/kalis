@@ -2,9 +2,24 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
+## v1.0.3 (29 Nov 2026)
+
+The commit submitted to Configure 2026.
+
+### Added
+
+- A live score card in the first screen of the dashboard: alerts that need a manual check, missed alerts and duplicates let through, naive against Kalis, from the same metrics as the full table. The hero's first button opens the demo video.
+- GitHub Actions runs the fast test suite on every push.
+
+### Changed
+
+- The About page says where the five blocks run (the Condense workspace) and how to find them.
+- README images, the captures in `docs/screens/` and the deck's dashboard images were taken again from the live site. The old ones dated from before the live scoreboard fix and still showed Kalis with missed alerts.
+- Slide 9 lists the next step the README lists.
+
 ## v1.0.2 (29 Nov 2026)
 
-The commit submitted to Configure 2026. Documentation only.
+Documentation only.
 
 ### Changed
 
