@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/brand/logo.svg" width="112" height="112" alt="Kalis"></p>
 <h1 align="center">Kalis</h1>
 <p align="center">
+<a href="https://github.com/aimanmalib/kalis/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/kalis/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-181818" alt="MIT licence"></a>
 <img src="https://img.shields.io/badge/python-3.12-181818" alt="Python 3.12">
 <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.2-181818" alt="Release v1.0.2"></a>
@@ -94,7 +95,7 @@ The rules (section 12) score five criteria. Each row points to the evidence.
 |---|---|---|
 | Effective use of Condense | 30 % | Five blocks running in the workspace ([screenshots](#where-condense-is-used)): an input connector, three custom transforms from one image (`MODE=inject`, `correct`, `naive`) and an output connector, all on topics of the Condense sandbox Kafka cluster under the team prefix. The [live run](#live-run-in-the-condense-workspace) was measured from those blocks. [`docs/CONDENSE.md`](docs/CONDENSE.md) |
 | Mobility relevance and impact | 25 % | The dispatcher's false "left customer site" alert ([Who it is for](#who-it-is-for)); false alerts, missed alerts and duplicates compared with ground truth ([Measured results](#measured-results)) |
-| Technical completeness | 20 % | The live dashboard; one command reproduces every published number (`tools/measure.py`); [Tests](#tests) with invariants, sabotage checks and image I/O tests; [Run it](#run-it) without Kafka |
+| Technical completeness | 20 % | The live dashboard; one command reproduces every published number (`tools/measure.py`); [Tests](#tests) with invariants, sabotage checks and image I/O tests, the fast suite in CI on every push; [Run it](#run-it) without Kafka |
 | Innovation and creativity | 15 % | A watermark per vehicle; alerts that are provisional, then final, or withdrawn when late data changes the answer; silence is not movement; the naive baseline is the same code with corrections off, so the gap can be measured |
 | Presentation and clarity | 10 % | [Video](https://youtu.be/mJO6qMt5VrM), [slides](docs/deck.pdf), [architecture diagram](docs/architecture.svg), the About page of the dashboard, [Limitations](#limitations) |
 
@@ -166,7 +167,7 @@ Credentials are runtime environment only and never live in this repository.
 uv run --frozen pytest -q -m "not io and not pelayar"
 ```
 
-The suite covers the starter kit adapter, the injector (same seed gives the same bytes), the corrector invariants with Hypothesis, late bursts that retract a provisional alert, silent vehicles that must not exit, clock skew, the ingest API limits, and identical keys in the English and Malay text files. Tests marked `io` start a throwaway Redpanda broker and check that each role in the built image gives the same output as the same role run in-process. Tests marked `pelayar` need a browser.
+GitHub Actions runs this suite on every push ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). It covers the starter kit adapter, the injector (same seed gives the same bytes), the corrector invariants with Hypothesis, late bursts that retract a provisional alert, silent vehicles that must not exit, clock skew, the ingest API limits, and identical keys in the English and Malay text files. Tests marked `io` start a throwaway Redpanda broker and check that each role in the built image gives the same output as the same role run in-process. Tests marked `pelayar` need a browser. Those two groups run on the build host before each commit, not in CI.
 
 ## Limitations
 
@@ -176,7 +177,6 @@ The suite covers the starter kit adapter, the injector (same seed gives the same
 - `config/kit-map.json` follows the starter kit's real message shape (read from ten messages of the Condense data simulator). That simulator puts vehicles at random points around the world, so the demo runs on Kalis's own route generator instead.
 - The disturbances are injected, not recorded from a real fleet. The injector and the ground truth are part of the repository so anyone can check them.
 - The baseline is simple on purpose: the same engines with every correction switched off. Kalis has not been measured against a pipeline that already sorts by device time.
-- No public CI: tests run on the build host before each commit.
 
 ## Challenges
 
