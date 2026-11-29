@@ -2,9 +2,17 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
-## v1.0.10 (29 Nov 2026)
+## v1.0.11 (29 Nov 2026)
 
 The commit submitted to Configure 2026. Documentation only.
+
+### Changed
+
+- README shows the Try it page as an animated GIF recorded from the live site (`tools/try_gif.py`): the outage grows from none to six minutes, then the stored records are shuffled.
+
+## v1.0.10 (29 Nov 2026)
+
+Documentation only.
 
 ### Fixed
 

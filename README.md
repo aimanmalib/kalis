@@ -4,7 +4,7 @@
 <a href="https://github.com/aimanmalib/kalis/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/kalis/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-181818" alt="MIT licence"></a>
 <img src="https://img.shields.io/badge/python-3.12-181818" alt="Python 3.12">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.10-181818" alt="Release v1.0.10"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.11-181818" alt="Release v1.0.11"></a>
 <img src="https://img.shields.io/badge/Configure%202026-mobility%20hackathon-ff2f00" alt="Configure 2026 entry">
 </p>
 <p align="center"><b>Fleet alerts that stay correct through dead zones.</b><br><i>Amaran armada yang kekal betul walaupun lori hilang liputan.</i><br>
@@ -28,7 +28,7 @@ Built during Configure 2026 (28 to 29 Nov 2026), a mobility hackathon run on Con
 3. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The five blocks (`kalis-gen`, `kalis-inject`, `kalis-correct`, `kalis-naive`, `kalis-relay`) run there as Condense applications built from this repository, next to the workspace's own data simulator ([screenshots](#where-condense-is-used)). Each block's Logs tab prints a count line every 30 s. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. Only the dashboard runs on our host. Sign in at [console.condense.io](https://console.condense.io). The canvas draws no lines between the blocks because each block's topics are set in its environment variables, so the pipeline list and the Logs tabs show the flow. Condense shows each application's own version (such as v0.1.0), not this repository's release; the code of the pipeline roles has not changed since commit `1fc6305`. If your account cannot open the workspace, message the team thread (Kalis, CFG-UHYR) on the Condense Discord or write to hello@sasateguh.com.
 4. **Video:** [on Google Drive](https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view), 2 min 32 s (the same file is [`video/demo.mp4`](video/demo.mp4)): a false alert, the pipeline running in Condense, real input records, the measured results and what is simulated.
 5. **Numbers:** [`docs/MEASURED.md`](docs/MEASURED.md) holds the measured results and the one command that reproduces them; the Try it page's sweep and the throughput run have their own files ([`docs/TRY-SWEEP.md`](docs/TRY-SWEEP.md), [`docs/THROUGHPUT.md`](docs/THROUGHPUT.md)), each with its command.
-6. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.10` points at it ([`CHANGELOG.md`](CHANGELOG.md)). The first commit is `23fa85b`.
+6. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.11` points at it ([`CHANGELOG.md`](CHANGELOG.md)). The first commit is `23fa85b`.
 
 ## Who it is for
 
@@ -47,7 +47,7 @@ The demo keeps running through judging (results are due by 2 December 2026): the
 
 The **Try it** page ([kalis.sasateguh.com/try](https://kalis.sasateguh.com/try)) hands the dead zone to you. One truck drives into a customer site, parks, loses coverage and leaves while it is still out of coverage. You set how long the outage lasts and whether the stored records also carry duplicates, a GPS jump or a shuffled order. When the truck reconnects it sends its live position first and then its backlog, oldest first, the way AIS-140 trackers send stored history packets. The server runs both pipelines over exactly those records and the page shows what really happened next to what each one told the dispatcher: every alert, when it reached the screen, Kalis's provisional and final steps, and whether it was right. With the default six-minute outage the naive pipeline reports the exit at the wrong time and then a second arrival that never happened; Kalis reports one arrival and one exit at the right times, about a minute after coverage returns. The link keeps your settings, so a case can be shared.
 
-<p align="center"><img src="docs/images/try-desktop.png" width="720" alt="Try it page: a six-minute outage chosen with a slider; what really happened (parked, no coverage, backlog arriving, the real enter and exit times); the naive pipeline with two false alerts, a late exit and an arrival that never happened, next to Kalis with one correct arrival and one correct exit"></p>
+<p align="center"><img src="docs/images/try.gif" width="720" alt="Try it page, animated: the outage slider moves from no outage to six minutes. Up to four minutes both pipelines get every alert right; from four and a half minutes the naive pipeline reports the exit at the wrong time and an arrival that never happened, while Kalis reports one correct arrival and one correct exit. Then the stored records are shuffled: the naive pipeline sends 48 false alerts, Kalis none."></p>
 
 ## How it works
 
@@ -107,7 +107,7 @@ The block's Observability tab in Condense over the last hour: Running with one r
 | Solve a mobility problem | False and missed geofence alerts when trackers send buffered GPS late, out of order and twice. The user is the fleet dispatcher ([Who it is for](#who-it-is-for)). |
 | Work in real time | The generator sends one record per truck per second, without end. Kalis holds each record only until its vehicle's watermark passes, and sends provisional alerts early ([How it works](#how-it-works)). |
 | Stay in a sandbox | Synthetic data only: simulated trucks on stored routes, disturbances injected on purpose. No real vehicle is read or controlled. |
-| Public repository, open licence, full commit SHA | MIT licence; tag `v1.0.10` on the judged commit ([`CHANGELOG.md`](CHANGELOG.md)). |
+| Public repository, open licence, full commit SHA | MIT licence; tag `v1.0.11` on the judged commit ([`CHANGELOG.md`](CHANGELOG.md)). |
 | README with setup, dependencies, configuration without secrets, data generator, how to reproduce | [Run it](#run-it), [Tests](#tests), the variable table in Run it, `config/scenario.json`, `tools/measure.py`. |
 | Architecture diagram, demo video of 5 minutes or less | [`docs/architecture.svg`](docs/architecture.svg); [video](https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view), 2 min 32 s. |
 | Declarations of reuse, licences, AI tools and outside help | [Reuse, licences and outside help](#reuse-licences-and-outside-help), [AI disclosure](#ai-disclosure). |
