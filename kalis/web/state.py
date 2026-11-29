@@ -52,6 +52,8 @@ class LiveState:
         self.ref_engines = (GeofenceEngine(cfg, self.sites, "truth", event_time=False),
                             TripEngine(cfg, "truth", event_time=False))
         self.ref: deque = deque(maxlen=cap)
+        self.ref_warm_ms = 0  # set by load(): only a dashboard that resumes a run catches up (ADR 0034)
+        self.ref_first: dict[str, int] = {}
         self.scored: dict[str, deque] = {p: deque(maxlen=cap) for p in PIPES}
         self.labels: deque = deque(maxlen=cap)
         self.window_ms = int(web["score_window_min"] * 60_000)
@@ -97,8 +99,17 @@ class LiveState:
         if stream == "truth":
             if kind == "truth":
                 ts = int(env["ts_event"])
+                dev = p.get("device_id") or env.get("device_id")
+                # After a restart the reference engines start empty while the pipelines keep running. An ENTER for a truck
+                # already parked in a site, or a trip already under way, then starts at the truck's first record in this
+                # process: those are dropped so a restart does not invent missed alerts (ADR 0034). A fresh state (the
+                # start of a run) keeps the engines' normal behaviour: ref_warm_ms is set only when load() resumes a run.
+                first = self.ref_first.setdefault(dev, ts) if dev is not None else None
                 for eng in self.ref_engines:
-                    self.ref.extend(eng.add(p, ts))
+                    for out in eng.add(p, ts):
+                        if self.ref_warm_ms and first is not None and _event_ms(out) <= first + self.ref_warm_ms:
+                            continue
+                        self.ref.append(out)
                 if self.event_now is None or ts > self.event_now:
                     self.event_now = ts
                     self._prune(ts - self.window_ms)
@@ -249,5 +260,6 @@ class LiveState:
             self.event_now = data.get("event_now") or max((_event_ms(e) for e in self.ref), default=None)
             self.health.update(data["health"])
             self.feed.extend(data["feed"])
+            self.ref_warm_ms = int(float(self.web.get("ref_warm_s", 0)) * 1000)
             self.version += 1
         return True

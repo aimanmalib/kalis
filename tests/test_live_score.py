@@ -6,6 +6,8 @@ dashboard sees mid-run. Before ADR 0020 Kalis showed every event younger than it
 
 from functools import lru_cache
 
+import pytest
+
 from kalis import config, stream
 from kalis.generator import generate, load_routes
 from kalis.inject import inject, pick_dead_zones
@@ -86,3 +88,39 @@ def test_a_dashboard_gap_ages_out_of_the_rolling_window():
     rolled = _metrics({"score_window_min": 20}, lost=gap)
     assert rolled["kalis"]["fn"] == 0
     assert rolled["kalis"]["ref_events"] < whole["kalis"]["ref_events"]
+
+
+def _feed(st: LiveState, run: dict[str, list[dict]], lo: int, hi: int) -> None:
+    for s in ("truth", "naive", "kalis"):
+        st.add(s, [e for e in run[s] if lo <= e["ts_emit"] < hi])
+
+
+@pytest.mark.parametrize("warm_s", [1, 0])
+def test_a_dashboard_restart_mid_run_invents_no_missed_alerts(tmp_path, warm_s):
+    """The reference engines live in the dashboard process and start empty after a restart, while the pipelines keep
+    running. Before ADR 0034 their first record per truck fired ENTER for every truck parked in a site, and the
+    scoreboard counted those as missed for both pipelines (seen live on 29 Nov after a deploy)."""
+    web = {**config.load_json("web.json"), "ref_warm_s": warm_s}
+    cfg, sites = config.settings(), config.load_json("geofences.geojson")
+    run = _run_cut()
+    start = min(e["ts_emit"] for e in run["truth"])
+    cut, end = start + 21 * 60_000, start + CUT_MIN * 60_000 + 1
+
+    one = LiveState(web, cfg, sites, clock=lambda: 0)
+    _feed(one, run, start, end)
+    base = one.metrics(force=True)
+
+    before = LiveState(web, cfg, sites, clock=lambda: 0)
+    _feed(before, run, start, cut)
+    before.save(tmp_path)
+    after = LiveState(web, cfg, sites, clock=lambda: 0)  # a new process: the reference engines start empty
+    assert after.load(tmp_path)
+    _feed(after, run, cut, end)
+    got = after.metrics(force=True)
+
+    if warm_s == 0:  # sabotage: without the rule the restart counts parked trucks as missed for both pipelines
+        assert got["kalis"]["fn"] > base["kalis"]["fn"] and got["naive"]["fn"] > base["naive"]["fn"]
+        return
+    for pipe in ("kalis", "naive"):
+        assert got[pipe]["fn"] == base[pipe]["fn"], pipe
+        assert got[pipe]["fp"] == base[pipe]["fp"], pipe
