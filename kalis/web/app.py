@@ -1,4 +1,4 @@
-"""FastAPI app for MODE=web: ingest, live state, SSE and the four pages. ADR 0009."""
+"""FastAPI app for MODE=web: ingest, live state, SSE, the four pages and the "Try it" page. ADR 0009, ADR 0036."""
 
 from __future__ import annotations
 
@@ -16,7 +16,16 @@ from fastapi.staticfiles import StaticFiles
 from kalis import config
 from kalis.generator import load_routes
 from kalis.web import map as schematic
-from kalis.web.ingest import ClientAddress, IngestError, RateLimiter, check_envelope, load_token, parse_body, token_ok
+from kalis.web import try_run
+from kalis.web.ingest import (
+    ClientAddress,
+    IngestError,
+    RateLimiter,
+    check_envelope,
+    load_token,
+    parse_body,
+    token_ok,
+)
 from kalis.web.pages import STATIC_DIR, pick_lang, render
 from kalis.web.state import LiveState
 
@@ -109,6 +118,21 @@ def create_app(token: str | None = None, state_dir: Path | None = None) -> FastA
     async def about(request: Request):
         return page("about", request)
 
+    @app.get("/try", response_class=HTMLResponse)
+    async def try_page(request: Request):
+        return page("try", request, {f"range.{k}": v for k, v in try_run.bounds().items()})
+
+    @app.get("/api/try")
+    async def api_try(outage_s: str = "", dups: str = "0", jump: str = "0", shuffle: str = "0"):
+        if outage_s and not (outage_s.isascii() and outage_s.isdigit() and len(outage_s) <= 6):
+            return JSONResponse({"error": "outage_s must be a whole number of seconds"}, status_code=422)
+        try:
+            secs = int(outage_s) if outage_s else try_run.bounds()["default"]
+            data = await asyncio.to_thread(try_run.run, secs, *(_flag(v) for v in (dups, jump, shuffle)))
+        except ValueError as err:  # try_run.TryError (out of range) or a bad flag
+            return JSONResponse({"error": str(err)}, status_code=422)
+        return JSONResponse(data, headers={"Cache-Control": "public, max-age=300"})
+
     @app.get("/api/map")
     async def api_map():
         return JSONResponse(plan, headers={"Cache-Control": "public, max-age=300"})
@@ -180,6 +204,14 @@ def create_app(token: str | None = None, state_dir: Path | None = None) -> FastA
         return Response("User-agent: *\nAllow: /\nDisallow: /ingest/\n", media_type="text/plain")
 
     return app
+
+
+def _flag(value: str) -> bool:
+    if value in ("1", "true", "on"):
+        return True
+    if value in ("0", "false", "off", ""):
+        return False
+    raise ValueError(f"not a flag: {value[:20]}")
 
 
 def run_web() -> int:

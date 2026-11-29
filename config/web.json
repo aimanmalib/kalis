@@ -6,7 +6,8 @@
   "asset_files": [
     "app.css",
     "app.js",
-    "mark.svg"
+    "mark.svg",
+    "try.js"
   ],
   "_links": "Hero links on the live page (ADR 0020). An empty url hides the link (the video link waits for the published video). blocks_on = where the five blocks run: host or condense; it picks the Data path sentence (path.where_<value> in config/i18n).",
   "links": {
@@ -91,5 +92,27 @@
       "truth"
     ],
     "fresh_s": 120
+  },
+  "_try": "ADR 0036: the 'Try it' page. One truck (device) drives into site_id at speed_kmh for approach_s, parks for park_s, drives out for leave_s, all at one record per second from start_ms. Coverage drops outage_after_park_s after it parks; the visitor picks the outage length (0 to outage_max_s in steps of outage_step_s, default outage_default_s). After reconnecting, live records arrive with latency_ms and the backlog is flushed oldest first from flush_after_s on, one record every flush_gap_ms (AIS-140 trackers send stored history packets after reconnecting). Options: each backlog record sent again dup_delay_s later, jump_records backlog records in a row moved jump_m away (the longest jump in scenario.json), the backlog shuffled (seed). rows_visible: alerts listed per pipeline before 'show all'.",
+  "try": {
+    "site_id": "cust-koramangala",
+    "device": "truck-12",
+    "start_ms": 1795950600000,
+    "speed_kmh": 25,
+    "approach_s": 120,
+    "park_s": 300,
+    "leave_s": 240,
+    "outage_after_park_s": 60,
+    "outage_max_s": 600,
+    "outage_step_s": 30,
+    "outage_default_s": 360,
+    "latency_ms": 1500,
+    "flush_after_s": 3,
+    "flush_gap_ms": 100,
+    "dup_delay_s": 5,
+    "jump_m": 2000,
+    "jump_records": 3,
+    "rows_visible": 8,
+    "seed": 7
   }
 }

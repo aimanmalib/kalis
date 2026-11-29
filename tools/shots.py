@@ -16,7 +16,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-PAGES = ["/", "/health", "/about", "/?lang=ms"]
+PAGES = ["/", "/try", "/health", "/about", "/?lang=ms"]
 
 
 def views(p):

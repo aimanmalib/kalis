@@ -2,9 +2,18 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
+## v1.0.7 (29 Nov 2026)
+
+The commit submitted to Configure 2026: a page where the judge makes the dead zone.
+
+### Added
+
+- Try it page (`/try`, Malay "Cuba"): one truck, one customer site, one dead zone the visitor sizes, with optional duplicates, a GPS jump and a shuffled backlog. The server runs the naive pipeline and Kalis (the same code the Condense blocks run) over those records and the page shows what really happened next to what each pipeline told the dispatcher, alert by alert, with a verdict for each. The link keeps the settings. English and Malay.
+- `tools/try_sweep.py` and `docs/TRY-SWEEP.md`: all 168 settings of the page through both pipelines. The naive pipeline sends a wrong alert in 105 of them, Kalis in 4 (a GPS jump inside a 7 or 7.5-minute outage, two false alerts each).
+
 ## v1.0.6 (29 Nov 2026)
 
-The commit submitted to Configure 2026. Documentation only.
+Documentation only.
 
 ### Added
 

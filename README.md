@@ -4,7 +4,7 @@
 <a href="https://github.com/aimanmalib/kalis/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/kalis/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-181818" alt="MIT licence"></a>
 <img src="https://img.shields.io/badge/python-3.12-181818" alt="Python 3.12">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.6-181818" alt="Release v1.0.6"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.7-181818" alt="Release v1.0.7"></a>
 <img src="https://img.shields.io/badge/Configure%202026-mobility%20hackathon-ff2f00" alt="Configure 2026 entry">
 </p>
 <p align="center"><b>Fleet alerts that stay correct through dead zones.</b><br><i>Amaran armada yang kekal betul walaupun lori hilang liputan.</i><br>
@@ -24,10 +24,11 @@ Built during Configure 2026 (28 to 29 Nov 2026), a mobility hackathon run on Con
 ## Judge in 60 seconds
 
 1. **Live dashboard, no login:** [kalis.sasateguh.com](https://kalis.sasateguh.com). The naive pipeline and Kalis read the same disturbed stream and are scored against the same ground truth. Compare the "Missed alerts" and "False exits while a truck was silent" rows. The "Data path" strip names the five blocks, how long Kalis held records, and where the blocks run.
-2. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The five blocks (`kalis-gen`, `kalis-inject`, `kalis-correct`, `kalis-naive`, `kalis-relay`) run there as Condense applications built from this repository, next to the workspace's own data simulator ([screenshots](#where-condense-is-used)). Each block's Logs tab prints a count line every 30 s. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. Only the dashboard runs on our host. Sign in at [console.condense.io](https://console.condense.io). The canvas draws no lines between the blocks because each block's topics are set in its environment variables, so the pipeline list and the Logs tabs show the flow. Condense shows each application's own version (such as v0.1.0), not this repository's release; the code of the pipeline roles has not changed since commit `1fc6305`. If your account cannot open the workspace, message the team thread (Kalis, CFG-UHYR) on the Condense Discord or write to hello@sasateguh.com.
-3. **Video:** [on Google Drive](https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view), 2 min 32 s (the same file is [`video/demo.mp4`](video/demo.mp4)): a false alert, the pipeline running in Condense, real input records, the measured results and what is simulated.
-4. **Numbers:** [`docs/MEASURED.md`](docs/MEASURED.md) holds every number we publish and the one command that reproduces it.
-5. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.6` points at it ([`CHANGELOG.md`](CHANGELOG.md)). The first commit is `23fa85b`.
+2. **Try it yourself:** [kalis.sasateguh.com/try](https://kalis.sasateguh.com/try). Pick how long one truck has no coverage, add duplicates, a GPS jump or a shuffled backlog, and see what each pipeline tells the dispatcher, alert by alert. Both pipelines run on the server for your settings, with the same code the Condense blocks run. Over all 168 settings the naive pipeline sends a wrong alert in 105 and Kalis in 4 ([`docs/TRY-SWEEP.md`](docs/TRY-SWEEP.md)).
+3. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The five blocks (`kalis-gen`, `kalis-inject`, `kalis-correct`, `kalis-naive`, `kalis-relay`) run there as Condense applications built from this repository, next to the workspace's own data simulator ([screenshots](#where-condense-is-used)). Each block's Logs tab prints a count line every 30 s. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. Only the dashboard runs on our host. Sign in at [console.condense.io](https://console.condense.io). The canvas draws no lines between the blocks because each block's topics are set in its environment variables, so the pipeline list and the Logs tabs show the flow. Condense shows each application's own version (such as v0.1.0), not this repository's release; the code of the pipeline roles has not changed since commit `1fc6305`. If your account cannot open the workspace, message the team thread (Kalis, CFG-UHYR) on the Condense Discord or write to hello@sasateguh.com.
+4. **Video:** [on Google Drive](https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view), 2 min 32 s (the same file is [`video/demo.mp4`](video/demo.mp4)): a false alert, the pipeline running in Condense, real input records, the measured results and what is simulated.
+5. **Numbers:** [`docs/MEASURED.md`](docs/MEASURED.md) holds every number we publish and the one command that reproduces it.
+6. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.7` points at it ([`CHANGELOG.md`](CHANGELOG.md)). The first commit is `23fa85b`.
 
 ## Who it is for
 
@@ -43,6 +44,10 @@ Open [kalis.sasateguh.com](https://kalis.sasateguh.com). The first screen shows 
 The demo keeps running through judging (results are due by 2 December 2026): the simulated fleet loops its routes and the disturbances keep coming. One truck's clock drifts on purpose, and the drift is capped so it stays realistic. Every five minutes a check on our server confirms that the pages answer and fresh data arrives, and alerts the owner if the map freezes. The ten slides in [`docs/deck.pdf`](docs/deck.pdf) tell the same story in order: problem, users, how Kalis decides, the Condense pipeline, the dashboard, measured results, limits and next steps.
 
 <p align="center"><img src="docs/images/dashboard-desktop.png" width="640" alt="Kalis dashboard on desktop, first screen: the headline Same trucks. Two answers. next to a live score card where Kalis shows 0 alerts that need a manual check, 0 missed alerts and 0 duplicates let through, against the naive pipeline"> <img src="docs/images/dashboard-iphone.png" width="180" alt="Kalis dashboard on iPhone: the headline and the live score card in the first screen"></p>
+
+The **Try it** page ([kalis.sasateguh.com/try](https://kalis.sasateguh.com/try)) hands the dead zone to you. One truck drives into a customer site, parks, loses coverage and leaves while it is still out of coverage. You set how long the outage lasts and whether the stored records also carry duplicates, a GPS jump or a shuffled order. When the truck reconnects it sends its live position first and then its backlog, oldest first, the way AIS-140 trackers send stored history packets. The server runs both pipelines over exactly those records and the page shows what really happened next to what each one told the dispatcher: every alert, when it reached the screen, Kalis's provisional and final steps, and whether it was right. With the default six-minute outage the naive pipeline reports the exit at the wrong time and then a second arrival that never happened; Kalis reports one arrival and one exit at the right times, about a minute after coverage returns. The link keeps your settings, so a case can be shared.
+
+<p align="center"><img src="docs/images/try-desktop.png" width="720" alt="Try it page: a six-minute outage chosen with a slider; what really happened (parked, no coverage, backlog arriving, the real enter and exit times); the naive pipeline with two false alerts, a late exit and an arrival that never happened, next to Kalis with one correct arrival and one correct exit"></p>
 
 ## How it works
 
@@ -102,7 +107,7 @@ The block's Observability tab in Condense over the last hour: Running with one r
 | Solve a mobility problem | False and missed geofence alerts when trackers send buffered GPS late, out of order and twice. The user is the fleet dispatcher ([Who it is for](#who-it-is-for)). |
 | Work in real time | The generator sends one record per truck per second, without end. Kalis holds each record only until its vehicle's watermark passes, and sends provisional alerts early ([How it works](#how-it-works)). |
 | Stay in a sandbox | Synthetic data only: simulated trucks on stored routes, disturbances injected on purpose. No real vehicle is read or controlled. |
-| Public repository, open licence, full commit SHA | MIT licence; tag `v1.0.6` on the judged commit ([`CHANGELOG.md`](CHANGELOG.md)). |
+| Public repository, open licence, full commit SHA | MIT licence; tag `v1.0.7` on the judged commit ([`CHANGELOG.md`](CHANGELOG.md)). |
 | README with setup, dependencies, configuration without secrets, data generator, how to reproduce | [Run it](#run-it), [Tests](#tests), the variable table in Run it, `config/scenario.json`, `tools/measure.py`. |
 | Architecture diagram, demo video of 5 minutes or less | [`docs/architecture.svg`](docs/architecture.svg); [video](https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view), 2 min 32 s. |
 | Declarations of reuse, licences, AI tools and outside help | [Reuse, licences and outside help](#reuse-licences-and-outside-help), [AI disclosure](#ai-disclosure). |
@@ -115,9 +120,9 @@ The rules (section 12) score five criteria. Each row points to the evidence.
 |---|---|---|
 | Effective use of Condense | 30 % | Five blocks running in the workspace ([screenshots](#where-condense-is-used)): an input connector, three custom transforms from one image (`MODE=inject`, `correct`, `naive`) and an output connector, all on topics of the Condense sandbox Kafka cluster under the team prefix. The [live run](#live-run-in-the-condense-workspace) was measured from those blocks. [`docs/CONDENSE.md`](docs/CONDENSE.md) |
 | Mobility relevance and impact | 25 % | The dispatcher's false "left customer site" alert ([Who it is for](#who-it-is-for)); false alerts, missed alerts and duplicates compared with ground truth ([Measured results](#measured-results)) |
-| Technical completeness | 20 % | The live dashboard; one command reproduces every published number (`tools/measure.py`); [Tests](#tests) with invariants, sabotage checks and image I/O tests, the fast suite in CI on every push; [Run it](#run-it) without Kafka |
+| Technical completeness | 20 % | The live dashboard; the Try it page runs both pipelines on demand; one command reproduces every published number (`tools/measure.py`, `tools/try_sweep.py`); [Tests](#tests) with invariants, sabotage checks and image I/O tests, the fast suite in CI on every push; [Run it](#run-it) without Kafka |
 | Innovation and creativity | 15 % | A watermark per vehicle; alerts that are provisional, then final, or withdrawn when late data changes the answer; silence is not movement; the naive baseline is the same code with corrections off, so the gap can be measured |
-| Presentation and clarity | 10 % | [Video](https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view), [slides](docs/deck.pdf), [architecture diagram](docs/architecture.svg), the About page of the dashboard, [Limitations](#limitations) |
+| Presentation and clarity | 10 % | The [Try it page](https://kalis.sasateguh.com/try), where you set the outage and read each alert's verdict; [video](https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view), [slides](docs/deck.pdf), [architecture diagram](docs/architecture.svg), the About page of the dashboard, [Limitations](#limitations) |
 
 ## Measured results
 
@@ -133,6 +138,18 @@ Every number about Kalis in this repository comes from [`docs/MEASURED.md`](docs
 | Alert latency p50, final (s) | 2.58 | 136.4 |
 
 Kalis cuts false alerts from 1153 to 42 over 1391 reference events, and misses none. The price is latency: a final Kalis alert comes about two minutes after the event, which is the time it waits for late data. Provisional alerts arrive sooner (p50 17.38 s). Kalis also misses three of the targets we set before the build; they are listed under [Limitations](#limitations).
+
+### Every setting of the Try it page
+
+[`tools/try_sweep.py`](tools/try_sweep.py) runs all 168 settings of the [Try it page](https://kalis.sasateguh.com/try) (21 outage lengths, each with and without duplicates, a GPS jump and a shuffled backlog) and writes [`docs/TRY-SWEEP.md`](docs/TRY-SWEEP.md).
+
+| Measure | Naive | Kalis |
+|---|---|---|
+| Settings with at least one wrong alert | 105 | 4 |
+| False alerts, all settings | 4307 | 8 |
+| Missed alerts, all settings | 12 | 0 |
+
+The four settings where Kalis is wrong all combine a GPS jump with a 7 or 7.5-minute outage: two false alerts each, as listed in [Limitations](#limitations).
 
 ### Live run in the Condense workspace
 
@@ -200,7 +217,7 @@ GitHub Actions runs this suite on every push ([`.github/workflows/ci.yml`](.gith
 
 ## Limitations
 
-- Kalis misses three of the targets we set before the build, and we report them as measured: false alerts 3.02 per 100 reference events (target 1), trip distance error 3.81 % (target 2 %), false exits while a vehicle was silent 17 (target 0). On seed 1 every remaining false alert is next to a GPS jump; the jump filter is the next thing to improve, with its own regression test and a fresh measurement.
+- Kalis misses three of the targets we set before the build, and we report them as measured: false alerts 3.02 per 100 reference events (target 1), trip distance error 3.81 % (target 2 %), false exits while a vehicle was silent 17 (target 0). On seed 1 every remaining false alert is next to a GPS jump; the jump filter is the next thing to improve, with its own regression test and a fresh measurement. The Try it page shows the same weakness: with a GPS jump inside a 7 or 7.5-minute outage, Kalis sends two false alerts ([`docs/TRY-SWEEP.md`](docs/TRY-SWEEP.md)).
 - A final alert waits for late data, about two minutes by default (`finality_s` in `config/kalis.json`). Provisional alerts are there for people who cannot wait.
 - Each role keeps its state in memory. After a restart it starts clean from the committed Kafka offset, so decisions near the restart can repeat.
 - `config/kit-map.json` follows the starter kit's real message shape (read from ten messages of the Condense data simulator). That simulator puts vehicles at random points around the world, so the demo runs on Kalis's own route generator instead.
@@ -254,6 +271,7 @@ The owner directs this project and decides what it does. Claude Code (an AI codi
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Roles, modules, message envelope, house values |
 | [`docs/CONDENSE.md`](docs/CONDENSE.md) | Topics, environment, Dockerfile, install in Condense |
 | [`docs/MEASURED.md`](docs/MEASURED.md) | Every published number and the command behind it |
+| [`docs/TRY-SWEEP.md`](docs/TRY-SWEEP.md) | Every setting of the Try it page, both pipelines |
 | [`docs/decisions/`](docs/decisions/) | Design decisions, one file each |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Dashboard design brief |
 | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md) | One line per work slice during the build window |
@@ -270,7 +288,7 @@ Kalis memulihkan masa peristiwa bagi setiap kenderaan: membuang pendua, menyusun
 
 Atas aliran terganggu yang sama, amaran palsu turun dari 1153 kepada 42 dan amaran yang terlepas dari 111 kepada 0, berbanding 1391 peristiwa rujukan. Lima blok saluran ini berjalan dalam ruang kerja Condense.
 
-Papan pemuka [kalis.sasateguh.com](https://kalis.sasateguh.com) memaparkan saluran biasa dan saluran Kalis bersebelahan atas data yang sama, dinilai terhadap kebenaran dasar. Antara muka ada dalam Bahasa Inggeris dan Bahasa Melayu. Demo ini terus berjalan sepanjang tempoh penjurian (keputusan selewat-lewatnya 2 Disember 2026): armada simulasi mengulang laluannya dan gangguan terus datang. Angka yang diukur ada dalam `docs/MEASURED.md`; slaid (Bahasa Inggeris) dalam [`docs/deck.pdf`](docs/deck.pdf).
+Papan pemuka [kalis.sasateguh.com](https://kalis.sasateguh.com) memaparkan saluran biasa dan saluran Kalis bersebelahan atas data yang sama, dinilai terhadap kebenaran dasar. Antara muka ada dalam Bahasa Inggeris dan Bahasa Melayu. Halaman [Cuba](https://kalis.sasateguh.com/try?lang=ms) membolehkan anda sendiri memilih berapa lama sebuah lori hilang liputan, dan melihat apa yang setiap saluran beritahu kepada penghantar. Demo ini terus berjalan sepanjang tempoh penjurian (keputusan selewat-lewatnya 2 Disember 2026): armada simulasi mengulang laluannya dan gangguan terus datang. Angka yang diukur ada dalam `docs/MEASURED.md`; slaid (Bahasa Inggeris) dalam [`docs/deck.pdf`](docs/deck.pdf).
 
 ## License
 

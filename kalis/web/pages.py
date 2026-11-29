@@ -14,7 +14,7 @@ from kalis import config
 
 STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
 _SLOT = re.compile(r"\{\{\s*([a-z0-9_.]+)\s*\}\}")
-PAGES = ("live", "device", "health", "about")
+PAGES = ("live", "device", "health", "about", "try")
 
 
 @lru_cache(maxsize=8)

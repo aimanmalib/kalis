@@ -1,0 +1,56 @@
+<section class="hero hero-small try-hero">
+  <p class="eyebrow">{{try.eyebrow}}</p>
+  <h1>{{try.h1}}</h1>
+  <p class="lede">{{try.lede}}</p>
+</section>
+<form class="try-form" data-try action="/try" method="get">
+  <input type="hidden" name="lang" value="{{lang}}">
+  <div class="try-field">
+    <label for="outage">{{try.outage}}</label>
+    <output for="outage" data-dur>&nbsp;</output>
+    <input id="outage" name="outage_s" type="range" min="{{range.min}}" max="{{range.max}}" step="{{range.step}}"
+           value="{{range.default}}" data-default="{{range.default}}">
+  </div>
+  <fieldset class="try-mess">
+    <legend>{{try.mess}}</legend>
+    <label class="check"><input type="checkbox" name="dups" value="1"> <span>{{try.dups}}</span></label>
+    <label class="check"><input type="checkbox" name="jump" value="1"> <span>{{try.jump}}</span></label>
+    <label class="check"><input type="checkbox" name="shuffle" value="1"> <span>{{try.shuffle}}</span></label>
+  </fieldset>
+  <noscript><p class="note">{{try.noscript}}</p></noscript>
+</form>
+<p class="try-head" data-head aria-live="polite">{{try.loading}}</p>
+<section class="try-truth" aria-labelledby="truth-h">
+  <h2 id="truth-h">{{try.truth_h}}</h2>
+  <div class="strip" data-strip aria-hidden="true"></div>
+  <ul class="strip-legend" data-legend></ul>
+</section>
+<section class="try-screens" aria-labelledby="screen-h">
+  <h2 id="screen-h">{{try.screen_h}}</h2>
+  <div class="try-cols">
+    <article class="try-col" data-col="naive" aria-labelledby="col-naive">
+      <h3 id="col-naive">{{try.naive_h}}</h3>
+      <p class="muted">{{try.naive_sub}}</p>
+      <dl class="try-score">
+        <div><dt>{{try.false}}</dt><dd data-s="false">–</dd></div>
+        <div><dt>{{try.missed}}</dt><dd data-s="missed">–</dd></div>
+      </dl>
+      <ol class="try-log" data-log></ol>
+      <button class="more" type="button" data-more hidden></button>
+    </article>
+    <article class="try-col k" data-col="kalis" aria-labelledby="col-kalis">
+      <h3 id="col-kalis">{{app.name}}</h3>
+      <p class="muted">{{try.kalis_sub}}</p>
+      <dl class="try-score">
+        <div><dt>{{try.false}}</dt><dd data-s="false">–</dd></div>
+        <div><dt>{{try.missed}}</dt><dd data-s="missed">–</dd></div>
+        <div><dt>{{try.withdrawn}}</dt><dd data-s="withdrawn">–</dd></div>
+      </dl>
+      <ol class="try-log" data-log></ol>
+      <button class="more" type="button" data-more hidden></button>
+    </article>
+  </div>
+  <p class="note try-note" data-rule></p>
+  <p class="note try-note">{{try.how}}</p>
+</section>
+<script src="/static/try.js?v={{asset.v}}" defer></script>
