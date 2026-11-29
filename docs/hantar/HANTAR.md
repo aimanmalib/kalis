@@ -75,6 +75,7 @@ Measured from these five blocks while they ran in the workspace (run 20261129004
 
 - All vehicle data is simulated: generated trucks on stored Bengaluru routes, with faults injected on purpose so the result can be scored against ground truth. No real fleet has run through Kalis.
 - Kalis missed three of its own targets. False alerts: 3.02 per 100 true events (target 1). Trip distance error: 3.81 % (target 2 %). False exits while a truck was silent: 17 (target 0). I report them as measured and did not tune the scenario.
+- Kalis costs more CPU than the pipeline it replaces: one process on one core handled 4943 records per CPU second, the arrival-order pipeline 21290 (offline, JSON in and out, no broker). That is still about 4943 trucks reporting once per second for each core, and more partitions and instances carry more.
 - Kalis is slower than the pipeline it replaces. Half of its provisional alerts arrive within 17.38 seconds, and half of its final alerts within 136.4 seconds. The arrival-order pipeline takes 2.58 seconds.
 - On the Try it page, a GPS jump inside a 7 or 7.5-minute outage still gets two false alerts past Kalis (4 of the 168 settings). The jump filter is the next thing to improve.
 - The baseline is simple on purpose: the same engines with every correction switched off. I have not measured Kalis against a pipeline that already sorts by device time.

@@ -2,9 +2,17 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
+## v1.0.9 (29 Nov 2026)
+
+The commit submitted to Configure 2026. A measured answer to "does it scale?".
+
+### Added
+
+- `tools/throughput.py` and `docs/THROUGHPUT.md`: one process on one core, scenario S1 seed 1, JSON in and out, no broker. Kalis handles 4943 records per CPU second, the naive pipeline 21290. README (Questions a judge may ask, Limitations) and the submission text carry it.
+
 ## v1.0.8 (29 Nov 2026)
 
-The commit submitted to Configure 2026. Documentation only.
+Documentation only.
 
 ### Changed
 
