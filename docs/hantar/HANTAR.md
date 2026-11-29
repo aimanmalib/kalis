@@ -41,6 +41,8 @@ Alerts come out in two steps. A provisional alert goes out early. It becomes fin
 
 On the same input as above, Kalis raised 1433 alerts against 1391 true ones: 42 false, 0 missed, 0 duplicates let through, trip distance off by 3.81 %. The dashboard runs both pipelines side by side on live data and scores them against ground truth, so you can watch the gap.
 
+You can also make the dead zone yourself. On the dashboard's Try it page (https://kalis.sasateguh.com/try) you pick how long one truck has no coverage and whether its stored records also carry duplicates, a GPS jump or a shuffled order. The server runs both pipelines over exactly those records, with the same code the Condense blocks run, and the page shows what really happened next to what each pipeline told the dispatcher, alert by alert. Over all 168 settings the arrival-order pipeline sent a wrong alert in 105 and Kalis in 4.
+
 ## How we used Condense
 
 Everything from the simulated vehicles to the dashboard's input runs in my Condense workspace, Kalis (Condense v3.0.0). Three custom applications, loaded into the Condense IDE from one repository and built by Condense from its Dockerfile, run as five deployments:
@@ -74,6 +76,7 @@ Measured from these five blocks while they ran in the workspace (run 20261129004
 - All vehicle data is simulated: generated trucks on stored Bengaluru routes, with faults injected on purpose so the result can be scored against ground truth. No real fleet has run through Kalis.
 - Kalis missed three of its own targets. False alerts: 3.02 per 100 true events (target 1). Trip distance error: 3.81 % (target 2 %). False exits while a truck was silent: 17 (target 0). I report them as measured and did not tune the scenario.
 - Kalis is slower than the pipeline it replaces. Half of its provisional alerts arrive within 17.38 seconds, and half of its final alerts within 136.4 seconds. The arrival-order pipeline takes 2.58 seconds.
+- On the Try it page, a GPS jump inside a 7 or 7.5-minute outage still gets two false alerts past Kalis (4 of the 168 settings). The jump filter is the next thing to improve.
 - The baseline is simple on purpose: the same engines with every correction switched off. I have not measured Kalis against a pipeline that already sorts by device time.
 - Each stage keeps its state in memory. After a restart it starts clean, and decisions near the restart can repeat.
 - The live dashboard covers only its current window. The reviewed numbers are in the measurement file in the repository, with the command that produced them.
@@ -114,6 +117,8 @@ Kafka: my team's topics are kalis_gen, kalis_injected, kalis_out and kalis_naive
 
 Live dashboard, no login: https://kalis.sasateguh.com
 
+Try it yourself, no login: https://kalis.sasateguh.com/try (set the outage, see both pipelines' alerts).
+
 The Condense applications build from a private GitLab mirror of the public GitHub repository, with the same commits. I used a separate GitLab account that holds only this repository, because the GitHub connection in Condense asks for access to all private repositories on the account.
 
 No password is in this form or in the repository. If your account cannot open the workspace, or you need another kind of access, message me in my team thread (Kalis, CFG-UHYR) on the Condense Discord or write to hello@sasateguh.com, and I will arrange it the same day.
@@ -121,6 +126,7 @@ No password is in this form or in the repository. If your account cannot open th
 ## Links
 
 - Live app: https://kalis.sasateguh.com
+- Try it yourself: https://kalis.sasateguh.com/try
 - Repository: https://github.com/aimanmalib/kalis
 - Commit: the full commit id entered in the submission form, which is the last commit of the build
 - Video: https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view
