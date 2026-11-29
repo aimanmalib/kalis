@@ -248,9 +248,3 @@ Papan pemuka [kalis.sasateguh.com](https://kalis.sasateguh.com) memaparkan salur
 ## License
 
 MIT. See [`LICENSE`](LICENSE). The image installs third-party wheels kept in `deploy/vendor/` (Apache-2.0, MIT, BSD-3-Clause, PSF-2.0; list in [`docs/CONDENSE.md`](docs/CONDENSE.md)). Map routes in `config/routes/` come from OSRM over OpenStreetMap data (ODbL).
-
-## Work with Sasa Teguh
-
-I built this project. I run [Sasa Teguh](https://sasateguh.com), a studio in Malaysia that builds websites found on Google and in AI answers, and sets up systems like this one for businesses.
-
-[Book a call](https://sasateguh.com/book) · hello@sasateguh.com · [More from Sasa Teguh](https://github.com/sasateguh)

@@ -30,6 +30,10 @@ block's logs) was in the video and the jury ZIP but not on the front page.
 
 - Once the demo video is on YouTube (unlisted, the house channel), its link replaces the in-repository file as the video
   link in the README and the submission text, in a follow-up commit tagged `v1.0.2`; `video/demo.mp4` stays.
+- Later the same day the house card came out again: the event's code of conduct (rules V1.1 §14) says "This applies on
+  Discord, on calls, in repositories and in private messages. No spam or selling." A "Book a call" link in the entry
+  repository is not worth that risk during judging. The README check records the exception for this entry
+  (`readme_kecuali = ["upah"]` in the house tooling, with the quoted rule).
 
 ## Undo
 
