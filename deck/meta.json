@@ -28,13 +28,20 @@
   "links": []
  },
  {
-  "text": "Kalis for Configure 2026\nApp\nSame data, two answers\nLeft: a naive pipeline in arrival order. Right: Kalis. Same disturbed stream.\nBoth are scored against the ground truth with the same rules.\nLive at https://kalis.sasateguh.com\nThe live dashboard: map, naive and Kalis panels",
+  "text": "Kalis for Configure 2026\nApp\nSame data, two answers\nLeft: a naive pipeline in arrival order. Right: Kalis. Same disturbed stream.\nBoth are scored against the ground truth with the same rules.\nLive at https://kalis.sasateguh.com. Set your own dead zone at https://kalis.sasateguh.com/try and read each pipeline's alerts.\nThe live dashboard: map, naive and Kalis panels",
   "links": [
    {
     "href": "https://kalis.sasateguh.com/",
     "x": 275,
     "y": 459.640625,
     "w": 414,
+    "h": 43
+   },
+   {
+    "href": "https://kalis.sasateguh.com/try",
+    "x": 369,
+    "y": 505.53125,
+    "w": 470,
     "h": 43
    }
   ]

@@ -4,11 +4,11 @@
 <a href="https://github.com/aimanmalib/kalis/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/kalis/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-181818" alt="MIT licence"></a>
 <img src="https://img.shields.io/badge/python-3.12-181818" alt="Python 3.12">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.7-181818" alt="Release v1.0.7"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.8-181818" alt="Release v1.0.8"></a>
 <img src="https://img.shields.io/badge/Configure%202026-mobility%20hackathon-ff2f00" alt="Configure 2026 entry">
 </p>
 <p align="center"><b>Fleet alerts that stay correct through dead zones.</b><br><i>Amaran armada yang kekal betul walaupun lori hilang liputan.</i><br>
-<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view"><b>Video, 2 min 32 s</b></a> · <a href="docs/deck.pdf"><b>Slides (PDF)</b></a> · <a href="#judge-in-60-seconds">Judge in 60 seconds</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#run-it">Run it</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="https://kalis.sasateguh.com/try"><b>Try it yourself</b></a> · <a href="https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view"><b>Video, 2 min 32 s</b></a> · <a href="docs/deck.pdf"><b>Slides (PDF)</b></a> · <a href="#judge-in-60-seconds">Judge in 60 seconds</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#run-it">Run it</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
 
 <p align="center">On the same disturbed GPS stream, false geofence alerts fell from 1153 to 42 and missed alerts from 111 to 0, against 1391 reference events (<a href="docs/MEASURED.md">measured</a> over 5 seeds). The pipeline runs as five blocks in a Condense workspace.</p>
@@ -28,7 +28,7 @@ Built during Configure 2026 (28 to 29 Nov 2026), a mobility hackathon run on Con
 3. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The five blocks (`kalis-gen`, `kalis-inject`, `kalis-correct`, `kalis-naive`, `kalis-relay`) run there as Condense applications built from this repository, next to the workspace's own data simulator ([screenshots](#where-condense-is-used)). Each block's Logs tab prints a count line every 30 s. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. Only the dashboard runs on our host. Sign in at [console.condense.io](https://console.condense.io). The canvas draws no lines between the blocks because each block's topics are set in its environment variables, so the pipeline list and the Logs tabs show the flow. Condense shows each application's own version (such as v0.1.0), not this repository's release; the code of the pipeline roles has not changed since commit `1fc6305`. If your account cannot open the workspace, message the team thread (Kalis, CFG-UHYR) on the Condense Discord or write to hello@sasateguh.com.
 4. **Video:** [on Google Drive](https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view), 2 min 32 s (the same file is [`video/demo.mp4`](video/demo.mp4)): a false alert, the pipeline running in Condense, real input records, the measured results and what is simulated.
 5. **Numbers:** [`docs/MEASURED.md`](docs/MEASURED.md) holds every number we publish and the one command that reproduces it.
-6. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.7` points at it ([`CHANGELOG.md`](CHANGELOG.md)). The first commit is `23fa85b`.
+6. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.8` points at it ([`CHANGELOG.md`](CHANGELOG.md)). The first commit is `23fa85b`.
 
 ## Who it is for
 
@@ -107,7 +107,7 @@ The block's Observability tab in Condense over the last hour: Running with one r
 | Solve a mobility problem | False and missed geofence alerts when trackers send buffered GPS late, out of order and twice. The user is the fleet dispatcher ([Who it is for](#who-it-is-for)). |
 | Work in real time | The generator sends one record per truck per second, without end. Kalis holds each record only until its vehicle's watermark passes, and sends provisional alerts early ([How it works](#how-it-works)). |
 | Stay in a sandbox | Synthetic data only: simulated trucks on stored routes, disturbances injected on purpose. No real vehicle is read or controlled. |
-| Public repository, open licence, full commit SHA | MIT licence; tag `v1.0.7` on the judged commit ([`CHANGELOG.md`](CHANGELOG.md)). |
+| Public repository, open licence, full commit SHA | MIT licence; tag `v1.0.8` on the judged commit ([`CHANGELOG.md`](CHANGELOG.md)). |
 | README with setup, dependencies, configuration without secrets, data generator, how to reproduce | [Run it](#run-it), [Tests](#tests), the variable table in Run it, `config/scenario.json`, `tools/measure.py`. |
 | Architecture diagram, demo video of 5 minutes or less | [`docs/architecture.svg`](docs/architecture.svg); [video](https://drive.google.com/file/d/1la3GKgN729UpfhEF589JPdu_6ku5Nmsa/view), 2 min 32 s. |
 | Declarations of reuse, licences, AI tools and outside help | [Reuse, licences and outside help](#reuse-licences-and-outside-help), [AI disclosure](#ai-disclosure). |

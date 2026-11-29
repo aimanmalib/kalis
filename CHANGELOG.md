@@ -2,9 +2,17 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
+## v1.0.8 (29 Nov 2026)
+
+The commit submitted to Configure 2026. Documentation only.
+
+### Changed
+
+- README header and the dashboard slide of the deck link the Try it page; the jury ZIP carries the rebuilt deck.
+
 ## v1.0.7 (29 Nov 2026)
 
-The commit submitted to Configure 2026: a page where the judge makes the dead zone.
+A page where the judge makes the dead zone.
 
 ### Added
 

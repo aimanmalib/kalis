@@ -71,7 +71,7 @@
       "poin": [
         "Left: a naive pipeline in arrival order. Right: Kalis. Same disturbed stream.",
         "Both are scored against the ground truth with the same rules.",
-        "Live at https://kalis.sasateguh.com"
+        "Live at https://kalis.sasateguh.com. Set your own dead zone at https://kalis.sasateguh.com/try and read each pipeline's alerts."
       ],
       "gambar": "img/dashboard-dark.png",
       "kapsyen": "The live dashboard: map, naive and Kalis panels"
