@@ -215,3 +215,16 @@ p { margin: 0; }
 }
 @media (max-width: 899px) { .hero { padding-block: calc(4 * var(--u)) calc(4 * var(--u)); } }
 .osm { margin-left: auto; color: var(--ink-2); font-size: var(--small); }
+
+/* live score in the first screen (ADR 0033) */
+.hero-score { border: 1px solid var(--rule); border-radius: var(--radius); padding: calc(2 * var(--u)) calc(2.5 * var(--u)) calc(1.5 * var(--u));
+  max-width: 480px; background: var(--paper); }
+.eyebrow { font-family: var(--f-mono); font-size: var(--small); font-weight: 600; letter-spacing: 0.02em; color: var(--signal-ink);
+  margin-bottom: var(--u); }
+.duel-hero td { font-size: 28px; }
+.hero-score .note { margin-top: var(--u); }
+@media (min-width: 1024px) {
+  .hero { grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); column-gap: calc(6 * var(--u)); }
+  .hero > * { grid-column: 1; }
+  .hero > .hero-score { grid-column: 2; grid-row: 1 / span 4; align-self: center; justify-self: end; width: 100%; }
+}

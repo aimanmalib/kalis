@@ -123,5 +123,7 @@
   "path.where_condense": "Every block is the same container image, running as an application on Condense and passing records through Condense's Kafka topics.",
   "metric.false_exits": "False exits while a truck was silent",
   "metric.awaiting": "Awaiting confirmation",
-  "map.osm": "Roads © OpenStreetMap contributors"
+  "map.osm": "Roads © OpenStreetMap contributors",
+  "live.score_title": "Live from the pipeline, scored against ground truth",
+  "live.score_more": "The map and every row are below"
 }

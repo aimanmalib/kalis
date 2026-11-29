@@ -1,5 +1,17 @@
 <section class="hero">
   <h1 class="kinetic">{{live.title}}</h1>
+  <aside class="hero-score" aria-labelledby="score-h">
+    <h2 id="score-h" class="eyebrow">{{live.score_title}}</h2>
+    <table class="duel duel-hero">
+      <thead><tr><th scope="col"><span class="sr">{{metric.none}}</span></th><th scope="col">{{panel.naive_short}}</th><th scope="col" class="k">{{app.name}}</th></tr></thead>
+      <tbody>
+        <tr data-m="fp"><th scope="row">{{metric.false_alerts}}</th><td></td><td class="k"></td></tr>
+        <tr data-m="fn"><th scope="row">{{metric.missed_alerts}}</th><td></td><td class="k"></td></tr>
+        <tr data-m="dup_leaked"><th scope="row">{{metric.dups_leaked}}</th><td></td><td class="k"></td></tr>
+      </tbody>
+    </table>
+    <p class="note"><a href="#compare-h">{{live.score_more}}</a></p>
+  </aside>
   <p class="for">{{live.for}}</p>
   <p class="lede">{{live.lede}}</p>
   <p class="links">

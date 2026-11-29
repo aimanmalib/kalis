@@ -123,5 +123,7 @@
   "path.where_condense": "Setiap blok ialah imej kontena yang sama, berjalan sebagai aplikasi di Condense dan menghantar rekod melalui topik Kafka Condense.",
   "metric.false_exits": "Keluar palsu ketika lori senyap",
   "metric.awaiting": "Menunggu pengesahan",
-  "map.osm": "Jalan © penyumbang OpenStreetMap"
+  "map.osm": "Jalan © penyumbang OpenStreetMap",
+  "live.score_title": "Langsung dari saluran, dinilai terhadap kebenaran dasar",
+  "live.score_more": "Peta dan semua baris ada di bawah"
 }

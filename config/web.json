@@ -10,7 +10,7 @@
   ],
   "_links": "Hero links on the live page (ADR 0020). An empty url hides the link (the video link waits for the published video). blocks_on = where the five blocks run: host or condense; it picks the Data path sentence (path.where_<value> in config/i18n).",
   "links": {
-    "video": "",
+    "video": "https://youtu.be/mJO6qMt5VrM",
     "pipeline": "/about#pipeline",
     "repo": "https://github.com/aimanmalib/kalis"
   },
