@@ -79,3 +79,31 @@ def test_offset_reset_override(cfg):
     assert kafka_io.consumer_conf(cfg, {}) == cfg["kafka"]["consumer"]
     with pytest.raises(kafka_io.KafkaSetupError):
         kafka_io.consumer_conf(cfg, {"KALIS_OFFSET_RESET": "middle"})
+
+
+def test_poster_names_itself_instead_of_the_default_urllib_agent(monkeypatch):
+    # Cloudflare answers `Python-urllib/x.y` with 403 (error 1010); measured from the Condense workspace, ADR 0024.
+    seen = {}
+
+    class _Resp:
+        status = 202
+
+        def read(self):
+            return b""
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            return False
+
+    def fake_urlopen(req, timeout):
+        seen["agent"], seen["url"], seen["timeout"] = req.get_header("User-agent"), req.full_url, timeout
+        return _Resp()
+
+    monkeypatch.setattr(relay.urllib.request, "urlopen", fake_urlopen)
+    agent = relay.user_agent({}, "https://dash.example/")
+    assert relay.http_poster("https://dash.example/", "tok", 3.0, agent)("kalis", b"{}") == 202
+    assert seen == {"agent": agent, "url": "https://dash.example/ingest/tok/kalis", "timeout": 3.0}
+    assert agent.startswith("kalis-relay/") and agent.endswith("(+https://dash.example)") and "urllib" not in agent
+    assert relay.user_agent({"KALIS_RELAY_USER_AGENT": " other/1 "}, "https://dash.example") == "other/1"

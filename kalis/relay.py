@@ -17,7 +17,7 @@ import urllib.request
 from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
-from kalis import config, kafka_io
+from kalis import __version__, config, kafka_io
 from kalis.tally import Tally
 
 Poster = Callable[[str, bytes], int]  # (stream, body) -> HTTP status
@@ -58,10 +58,16 @@ class Router:
         return body
 
 
-def http_poster(url: str, token: str, timeout_s: float) -> Poster:
+def user_agent(env: Mapping[str, str], url: str) -> str:
+    """The relay names itself: Cloudflare in front of the dashboard answers the default `Python-urllib/x.y` agent with
+    403 (error 1010), so a relay running outside our host never reached the dashboard (ADR 0024)."""
+    return env.get("KALIS_RELAY_USER_AGENT", "").strip() or f"kalis-relay/{__version__} (+{url.rstrip('/')})"
+
+
+def http_poster(url: str, token: str, timeout_s: float, agent: str = f"kalis-relay/{__version__}") -> Poster:
     def post(stream: str, body: bytes) -> int:
         req = urllib.request.Request(f"{url.rstrip('/')}/ingest/{token}/{stream}", data=body, method="POST",
-                                     headers={"Content-Type": "application/x-ndjson"})
+                                     headers={"Content-Type": "application/x-ndjson", "User-Agent": agent})
         try:
             with urllib.request.urlopen(req, timeout=timeout_s) as resp:
                 resp.read()
@@ -168,7 +174,7 @@ def run_relay(env: Mapping[str, str] | None = None) -> int:
     try:
         sent = pump(kafka_messages(consumer, float(cfg["kafka"]["poll_s"]), kafka_io.idle_exit_s(cfg, env), flag,
                                    KafkaError._PARTITION_EOF),
-                    router, http_poster(url, token, float(relay["timeout_s"])), relay, tally=tally)
+                    router, http_poster(url, token, float(relay["timeout_s"]), user_agent(env, url)), relay, tally=tally)
     except kafka_io.KafkaSetupError as err:
         print(f"kalis: {err}", file=sys.stderr)
         return 1

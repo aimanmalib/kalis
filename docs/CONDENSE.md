@@ -56,6 +56,7 @@ Set at deploy time only. Nothing here is stored in the repository or printed in 
 | `KALIS_OFFSET_RESET` | optional | `earliest` or `latest`: where a new consumer group starts (a live run uses `latest`) |
 | `KALIS_LIVE` | optional | `1`: the generator starts at the current minute and sends in real time (`config/kalis.json` `live`) |
 | `KALIS_RELAY_URL`, `KALIS_INGEST_TOKEN` | relay | Dashboard base URL and ingest token for `MODE=relay` |
+| `KALIS_RELAY_USER_AGENT` | optional | HTTP User-Agent of the relay; default `kalis-relay/<version> (+<dashboard URL>)`. Cloudflare refuses the default Python agent |
 | `SEED` | optional | Scenario seed for `generator` and `inject`; default is the first seed in `config/scenario.json` |
 
 Topic names, the mode to topic wiring and client tuning live in `config/kalis.json` under `kafka`. Changing a topic is a config
