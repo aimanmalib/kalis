@@ -57,6 +57,8 @@ The workspace has no Split utility and no HTTP output connector, so I did both i
 
 Only the dashboard runs outside Condense, on my own server. It computes no alerts. It shows what the pipeline sends.
 
+Measured from these five blocks while they ran in the workspace (run 202611290044, 107 minutes after the start, last 60 minutes of event time): out of 135 reference events, the naive pipeline raised 155 false alerts and missed 18; Kalis raised 4 false alerts and missed none. The offline table over 5 seeds in the repository is the reviewed result.
+
 ## Challenges
 
 - No Split utility and no HTTP output in the workspace. I had planned around both. The pipeline now needs neither.
@@ -110,7 +112,7 @@ Live dashboard, no login: https://kalis.sasateguh.com
 
 The Condense applications build from a private GitLab mirror of the public GitHub repository, with the same commits. I used a separate GitLab account that holds only this repository, because the GitHub connection in Condense asks for access to all private repositories on the account.
 
-No password is in this form or in the repository. If you need another kind of access, message me in my team thread (Kalis, CFG-UHYR).
+No password is in this form or in the repository. If your account cannot open the workspace, or you need another kind of access, message me in my team thread (Kalis, CFG-UHYR) on the Condense Discord or write to hello@sasateguh.com, and I will arrange it the same day.
 
 ## Links
 

@@ -1,0 +1,33 @@
+# Changelog
+
+Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
+
+## v1.0.1 (29 Nov 2026)
+
+The commit submitted to Configure 2026. Documentation only: no code, configuration or measurement changed since v1.0.0.
+
+### Changed
+
+- README: who Kalis is for, the Configure 2026 requirements and judging criteria with where to find the evidence, the live run measured from the blocks in the Condense workspace, screenshots of the Condense pipeline list and of a block's logs, notes for the Condense team, and the targets Kalis misses moved into Limitations.
+- `CHANGELOG.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md` moved to the repository root, where GitHub looks for them first.
+- Submission text: live numbers from the blocks in the Condense workspace and an e-mail address for workspace access. The jury ZIP also holds a PNG of the architecture diagram and a block's Logs tab.
+
+## v1.0.0 (29 Nov 2026)
+
+The first tagged release. Built from 28 to 29 Nov 2026; first commit `23fa85b`.
+
+### Added
+
+- One Python 3.12 image with five roles chosen by `MODE`: `generator`, `inject`, `correct`, `naive` and `relay`, plus `web` for the dashboard.
+- Event-time correction per vehicle: duplicate removal, a reorder heap behind a watermark, late records marked and replayed, impossible jumps filtered, silence detected, clock skew corrected.
+- Geofence and trip logic on event time. Alerts start provisional, become final once the watermark passes, and are withdrawn when late data changes the answer.
+- A naive pipeline built from the same code with correction turned off, and a scorer that compares both with the ground truth.
+- `tools/measure.py`, which writes the offline table in [`docs/MEASURED.md`](docs/MEASURED.md) for five seeds.
+- The live dashboard at [kalis.sasateguh.com](https://kalis.sasateguh.com): map, naive and Kalis panels, a rolling 60-minute scoreboard, data path strip, vehicle pages and an About page for judges, in English and Malay.
+- Five blocks running as applications in the Condense workspace (see [`docs/CONDENSE.md`](docs/CONDENSE.md)), with a count line every 30 s in each block's logs.
+- A Dockerfile that installs from wheels kept in the repository, with no access to PyPI.
+- Slides ([`docs/deck.pdf`](docs/deck.pdf)), a voiced and captioned video ([`video/demo.mp4`](video/demo.mp4)) and community files (then under `.github/`).
+
+### Known limits
+
+See [Limitations](README.md#limitations) in the README.

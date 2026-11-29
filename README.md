@@ -3,11 +3,14 @@
 <p align="center">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-181818" alt="MIT licence"></a>
 <img src="https://img.shields.io/badge/python-3.12-181818" alt="Python 3.12">
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.1-181818" alt="Release v1.0.1"></a>
 <img src="https://img.shields.io/badge/Configure%202026-mobility%20hackathon-ff2f00" alt="Configure 2026 entry">
 </p>
 <p align="center"><b>Fleet alerts that stay correct through dead zones.</b><br><i>Amaran armada yang kekal betul walaupun lori hilang liputan.</i><br>
-<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="docs/deck.pdf"><b>Slides (PDF)</b></a> · <a href="video/demo.mp4"><b>Video (2 min 32 s)</b></a> · <a href="#run-it">Run it</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="video/demo.mp4"><b>Video, 2 min 32 s</b></a> · <a href="docs/deck.pdf"><b>Slides (PDF)</b></a> · <a href="#judge-in-60-seconds">Judge in 60 seconds</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#run-it">Run it</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
+
+<p align="center">On the same disturbed GPS stream, false geofence alerts fell from 1153 to 42 and missed alerts from 111 to 0, against 1391 reference events (<a href="docs/MEASURED.md">measured</a> over 5 seeds). The pipeline runs as five blocks in a Condense workspace.</p>
 
 <p align="center"><img src="docs/images/dashboard.gif" width="800" alt="Kalis live dashboard: trucks moving on the map, naive and Kalis alert counts compared with ground truth"></p>
 
@@ -20,14 +23,22 @@ Built during Configure 2026 (28 to 29 Nov 2026), a mobility hackathon run on Con
 ## Judge in 60 seconds
 
 1. **Live dashboard, no login:** [kalis.sasateguh.com](https://kalis.sasateguh.com). The naive pipeline and Kalis read the same disturbed stream and are scored against the same ground truth. Compare the "Missed alerts" and "False exits while a truck was silent" rows. The "Data path" strip names the five blocks, how long Kalis held records, and where the blocks run.
-2. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. The five blocks (`kalis-gen`, `kalis-inject`, `kalis-correct`, `kalis-naive`, `kalis-relay`) run there as Condense applications built from this repository; each block's Logs tab prints a count line every 30 s. Only the dashboard runs on our host.
+2. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The five blocks (`kalis-gen`, `kalis-inject`, `kalis-correct`, `kalis-naive`, `kalis-relay`) run there as Condense applications built from this repository, next to the workspace's own data simulator ([screenshots](#where-condense-is-used)). Each block's Logs tab prints a count line every 30 s. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. Only the dashboard runs on our host. If your account cannot open the workspace, message the team thread (Kalis, CFG-UHYR) on the Condense Discord or write to hello@sasateguh.com.
 3. **Video:** [`video/demo.mp4`](video/demo.mp4), 2 min 32 s: a false alert, the pipeline running in Condense, real input records, the measured results and what is simulated.
 4. **Numbers:** [`docs/MEASURED.md`](docs/MEASURED.md) holds every number we publish and the one command that reproduces it.
-5. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.0` points at it ([`docs/CHANGELOG.md`](docs/CHANGELOG.md)). The first commit is `23fa85b`.
+5. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.1` points at it ([`CHANGELOG.md`](CHANGELOG.md)). The first commit is `23fa85b`.
+
+## Who it is for
+
+- **Dispatchers at truck fleets.** Each geofence alert is a phone call to a driver or a customer. An alert that says a truck left a customer site while it was only out of coverage is a call that should not happen, and a real exit that is missed is a customer who was not told.
+- **The engineer who owns the alerting pipeline.** Kalis is one stage in front of the existing alerting. It writes the corrected records, in event-time order per vehicle, and its own provisional, final and withdrawn alerts to its own topic. The existing logic can read that topic instead of the raw one.
+- **Anyone who bills or pays by distance.** Trips are measured on corrected event time, so a backlog that lands at once does not add kilometres. On the same input the trip distance error fell from 326.86 % to 3.81 %.
 
 ## What the demo shows
 
-Open [kalis.sasateguh.com](https://kalis.sasateguh.com). The map shows a fleet moving between depots and customer sites in Bengaluru. Two panels read the same disturbed stream: on the left a naive pipeline that processes records in arrival order, on the right Kalis. A third stream, the ground truth, is the clean data before disturbances were added, and the dashboard scores both pipelines against it with the same rules. The alert feed can be filtered to either pipeline. Each vehicle has its own page with its event time against its arrival time. The About page is a short guide for judges and explains each number. The demo keeps running until 10 December 2026, through judging: the simulated fleet loops its routes, the disturbances keep coming, and the clock drift of the drifting truck is capped, so the map is moving whenever you open it. A watch on the host checks that the pages answer and that fresh data keeps arriving, and alerts the owner when the map freezes. The ten slides in [`docs/deck.pdf`](docs/deck.pdf) tell the same story in order: problem, users, how Kalis decides, the Condense pipeline, the dashboard, measured results, limits and next steps.
+Open [kalis.sasateguh.com](https://kalis.sasateguh.com). The map shows a fleet moving between depots and customer sites in Bengaluru. Two panels read the same disturbed stream: on the left a naive pipeline that processes records in arrival order, on the right Kalis. A third stream, the ground truth, is the clean data before disturbances were added, and the dashboard scores both pipelines against it with the same rules. The alert feed can be filtered to either pipeline. Each vehicle has its own page with its event time against its arrival time. The About page is a short guide for judges and explains each number.
+
+The demo keeps running until 10 December 2026, through judging: the simulated fleet loops its routes, the disturbances keep coming, and the clock drift of the drifting truck is capped, so the map is moving whenever you open it. A watch on the host checks that the pages answer and that fresh data keeps arriving, and alerts the owner when the map freezes. The ten slides in [`docs/deck.pdf`](docs/deck.pdf) tell the same story in order: problem, users, how Kalis decides, the Condense pipeline, the dashboard, measured results, limits and next steps.
 
 <p align="center"><img src="docs/images/dashboard-desktop.png" width="640" alt="Kalis dashboard on desktop: map of the fleet, naive and Kalis panels side by side"> <img src="docs/images/dashboard-iphone.png" width="180" alt="Kalis dashboard on iPhone"></p>
 
@@ -57,22 +68,62 @@ The diagram is drawn from the config that runs the pipeline (`tools/architecture
 
 The workspace has no HTTPS output connector, so a small relay role carries results from Kafka to the dashboard. The same relay would stand for the customer system in a real deployment.
 
+The pipeline list of the Kalis workspace after the install, and the Logs tab of the `kalis-correct` block with its 30-second count line (records in and out, late records, duplicates dropped, GPS jumps, alerts):
+
+<p align="center"><img src="docs/screens/condense-pipeline.png" width="720" alt="Condense workspace Kalis, Pipelines page: kalis-gen, kalis-inject, kalis-naive, kalis-correct, kalis-relay and the workspace data simulator, all Running, none in Error"></p>
+<p align="center"><img src="docs/screens/condense-logs-kalis-correct.png" width="720" alt="The kalis-correct block in Condense: a Transform, Running, built from the Kalis repository; its Logs tab shows the count line with records in, records out, late records, duplicates dropped, GPS jumps and alerts"></p>
+
+## Configure 2026 requirements
+
+| Requirement (event page and rules) | How Kalis meets it |
+|---|---|
+| Run the pipeline on Condense | Ingestion, processing and routing run as five blocks in the team's Condense workspace: an input connector, three custom transforms and an output connector, built by Condense from this repository's `Dockerfile` ([Where Condense is used](#where-condense-is-used)). Only the dashboard runs elsewhere, and it computes no alerts. |
+| Solve a mobility problem | False and missed geofence alerts when trackers send buffered GPS late, out of order and twice. The user is the fleet dispatcher ([Who it is for](#who-it-is-for)). |
+| Work in real time | The generator sends one record per truck per second, without end. Kalis holds each record only until its vehicle's watermark passes, and sends provisional alerts early ([How it works](#how-it-works)). |
+| Stay in a sandbox | Synthetic data only: simulated trucks on stored routes, disturbances injected on purpose. No real vehicle is read or controlled. |
+| Public repository, open licence, full commit SHA | MIT licence; tag `v1.0.1` on the judged commit ([`CHANGELOG.md`](CHANGELOG.md)). |
+| README with setup, dependencies, configuration without secrets, data generator, how to reproduce | [Run it](#run-it), [Tests](#tests), the variable table in Run it, `config/scenario.json`, `tools/measure.py`. |
+| Architecture diagram, demo video of 5 minutes or less | [`docs/architecture.svg`](docs/architecture.svg); [`video/demo.mp4`](video/demo.mp4), 2 min 32 s. |
+| Declarations of reuse, licences, AI tools and outside help | [Reuse, licences and outside help](#reuse-licences-and-outside-help), [AI disclosure](#ai-disclosure). |
+
+## Judging criteria, and where to look
+
+The rules (section 12) score five criteria. Each row points to the evidence.
+
+| Criterion | Weight | Where to look |
+|---|---|---|
+| Effective use of Condense | 30 % | Five blocks running in the workspace ([screenshots](#where-condense-is-used)): an input connector, three custom transforms from one image (`MODE=inject`, `correct`, `naive`) and an output connector, all on topics of the Condense sandbox Kafka cluster under the team prefix. The [live run](#live-run-in-the-condense-workspace) was measured from those blocks. [`docs/CONDENSE.md`](docs/CONDENSE.md) |
+| Mobility relevance and impact | 25 % | The dispatcher's false "left customer site" alert ([Who it is for](#who-it-is-for)); false alerts, missed alerts and duplicates compared with ground truth ([Measured results](#measured-results)) |
+| Technical completeness | 20 % | The live dashboard; one command reproduces every published number (`tools/measure.py`); [Tests](#tests) with invariants, sabotage checks and image I/O tests; [Run it](#run-it) without Kafka |
+| Innovation and creativity | 15 % | A watermark per vehicle; alerts that are provisional, then final, or withdrawn when late data changes the answer; silence is not movement; the naive baseline is the same code with corrections off, so the gap can be measured |
+| Presentation and clarity | 10 % | [Video](video/demo.mp4), [slides](docs/deck.pdf), [architecture diagram](docs/architecture.svg), the About page of the dashboard, [Limitations](#limitations) |
+
 ## Measured results
 
 Every number about Kalis in this repository comes from [`docs/MEASURED.md`](docs/MEASURED.md), which also prints the command that produced it. Offline run of scenario S1: 20 vehicles, 120 simulated minutes at 1 Hz, 3 dead zones, seeds 1 to 5 pooled.
 
-| Measure | Naive | Kalis (final) | Target |
-|---|---|---|---|
-| False alerts per 100 reference events | 82.89 | 3.02 | ≤ 1 (missed) |
-| Missed alerts per 100 reference events | 7.98 | 0 | ≤ 1 |
-| Duplicate records let through | 14418 | 0 | 0 |
-| Trip distance error | 326.86 % | 3.81 % | ≤ 2 % (missed) |
-| False exit alerts while a vehicle was silent | 88 | 17 | 0 (missed) |
-| Alert latency p50, final (s) | 2.58 | 136.4 | reported |
+| Measure | Naive | Kalis (final) |
+|---|---|---|
+| False alerts per 100 reference events | 82.89 | 3.02 |
+| Missed alerts per 100 reference events | 7.98 | 0 |
+| Duplicate records let through | 14418 | 0 |
+| Trip distance error | 326.86 % | 3.81 % |
+| False exit alerts while a vehicle was silent | 88 | 17 |
+| Alert latency p50, final (s) | 2.58 | 136.4 |
 
-Kalis cuts false alerts from 1153 to 42 over 1391 reference events, and misses none. It misses three of its own targets, and we report that as measured. The price is latency: a final Kalis alert comes about two minutes after the event, which is the time it waits for late data. Provisional alerts arrive sooner (p50 17.38 s).
+Kalis cuts false alerts from 1153 to 42 over 1391 reference events, and misses none. The price is latency: a final Kalis alert comes about two minutes after the event, which is the time it waits for late data. Provisional alerts arrive sooner (p50 17.38 s). Kalis also misses three of the targets we set before the build; they are listed under [Limitations](#limitations).
 
-The last section of `docs/MEASURED.md` reports a snapshot of the live run, with the five blocks running in the Condense workspace, kept separate from the offline result.
+### Live run in the Condense workspace
+
+Run `202611290044` (seed 1), with the five blocks running in the Condense workspace, recorded 107 minutes after the start. The dashboard scores what the relay delivered over a rolling window of the last 60 minutes of event time, with the same rules as the offline run. This is a snapshot; the offline table above is the reviewed result.
+
+| Measure | Naive | Kalis |
+|---|---|---|
+| Reference geofence events (truth) | 135 | 135 |
+| False alerts | 155 | 4 |
+| Missed alerts | 18 | 0 |
+| Duplicate records let through | 2541 | 0 |
+| False exits while a truck was silent | 11 | 2 |
 
 ## Run it
 
@@ -103,6 +154,7 @@ Against Kafka, every role reads its settings from the runtime environment. The m
 | `KAFKA_SECURITY_PROTOCOL`, `KAFKA_SASL_MECHANISM` | Kafka roles | As the cluster requires |
 | `KAFKA_SASL_USERNAME`, `KAFKA_SASL_PASSWORD` | Kafka roles | The team's Kafka user |
 | `KAFKA_TOPIC_PREFIX` | Kafka roles | Team prefix for topic and group names |
+| `KALIS_TOPIC_IN`, `KALIS_TOPIC_OUT` | Kafka roles | Full topic names, when the topics are picked in the Condense console |
 | `KALIS_LIVE` | `generator` | `1` sends in real time, without end |
 | `KALIS_RELAY_URL`, `KALIS_INGEST_TOKEN` | `relay` | Dashboard address and ingest token |
 
@@ -118,11 +170,12 @@ The suite covers the starter kit adapter, the injector (same seed gives the same
 
 ## Limitations
 
-- Three targets are missed (false alerts, trip distance, false exits while silent). On seed 1 every remaining false alert is next to a GPS jump; the jump filter is the next thing to improve, with its own regression test and a fresh measurement.
+- Kalis misses three of the targets we set before the build, and we report them as measured: false alerts 3.02 per 100 reference events (target 1), trip distance error 3.81 % (target 2 %), false exits while a vehicle was silent 17 (target 0). On seed 1 every remaining false alert is next to a GPS jump; the jump filter is the next thing to improve, with its own regression test and a fresh measurement.
 - A final alert waits for late data, about two minutes by default (`finality_s` in `config/kalis.json`). Provisional alerts are there for people who cannot wait.
 - Each role keeps its state in memory. After a restart it starts clean from the committed Kafka offset, so decisions near the restart can repeat.
 - `config/kit-map.json` follows the starter kit's real message shape (read from ten messages of the Condense data simulator). That simulator puts vehicles at random points around the world, so the demo runs on Kalis's own route generator instead.
 - The disturbances are injected, not recorded from a real fleet. The injector and the ground truth are part of the repository so anyone can check them.
+- The baseline is simple on purpose: the same engines with every correction switched off. Kalis has not been measured against a pipeline that already sorts by device time.
 - No public CI: tests run on the build host before each commit.
 
 ## Challenges
@@ -130,9 +183,20 @@ The suite covers the starter kit adapter, the injector (same seed gives the same
 - The workspace has no Split utility and no HTTP output connector. We had planned around both. `correct` and `naive` now drop truth and labels themselves, and a small relay block carries results to the dashboard.
 - The Kafka user cannot create topics, and access rules only cover names with the team prefix. Topics are created once through the Kafka console, and every topic and consumer group name starts with `kalis_`.
 - The cluster uses SASL without TLS. We had planned for TLS, so the security protocol is a setting and not code.
+- PyPI was blocking the Condense builders during the event (organizers' notice on 28 Nov). The image already installs from wheels kept in the repository, checked by hash, so it builds with no package index ([ADR 0016](docs/decisions/0016-offline-image-build.md)).
 - The first geofence engine withdrew too many alerts, some after they were already final. A rule that waits for a late burst to settle brought that down to a handful, none after final.
 - Correct alerts cost time. Holding an alert until its data has settled makes it slower, so Kalis shows a provisional alert early and says when it becomes final.
 - A demo that has to stay up through judging. The first live generator stopped after its scenario ended; it now loops the routes without end and a watch on the host checks that fresh data keeps arriving.
+
+## Notes for the Condense team
+
+What we ran into while installing on Condense v3.0.0, in case it helps the next team.
+
+- The Deploy drawer on the Applications page did not deploy the block. Adding it from the pipeline canvas (Add, then Applications) worked.
+- The canvas draws no line between blocks whose applications have no topic-type variables, so the pipeline list and each block's logs are where the flow shows.
+- Descriptions of application variables stop at 45 characters.
+- Connecting GitHub asks for the `repo` scope, which covers every private repository on the account. We used a separate GitLab account that holds only this repository. A grant for a single repository would remove that step.
+- The sandbox has no HTTPS output connector and no Split utility. A ready HTTPS sink would replace our relay block.
 
 ## Next steps
 
@@ -163,7 +227,10 @@ The owner directs this project and decides what it does. Claude Code (an AI codi
 | [`docs/decisions/`](docs/decisions/) | Design decisions, one file each |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Dashboard design brief |
 | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md) | One line per work slice during the build window |
-| [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | Releases and what each one contains |
+| [`CHANGELOG.md`](CHANGELOG.md) | Releases and what each one contains |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to run the checks and send a change |
+| [`SECURITY.md`](SECURITY.md) | How to report a security problem |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | How we expect people to treat each other here |
 
 ## Bahasa Melayu
 
@@ -171,8 +238,16 @@ Kalis ialah satu transform Condense yang diletakkan di hadapan saluran data arma
 
 Kalis memulihkan masa peristiwa bagi setiap kenderaan: membuang pendua, menyusun semula rekod di belakang tera air, menapis lompatan GPS yang mustahil dan mengesan bila kenderaan senyap. Amaran bermula sebagai sementara dan menjadi muktamad bila tera air sudah melepasinya; jika data lewat mengubah jawapan, amaran sementara itu ditarik balik.
 
+Atas aliran terganggu yang sama, amaran palsu turun dari 1153 kepada 42 dan amaran yang terlepas dari 111 kepada 0, berbanding 1391 peristiwa rujukan. Lima blok saluran ini berjalan dalam ruang kerja Condense.
+
 Papan pemuka [kalis.sasateguh.com](https://kalis.sasateguh.com) memaparkan saluran biasa dan saluran Kalis bersebelahan atas data yang sama, dinilai terhadap kebenaran dasar. Antara muka ada dalam Bahasa Inggeris dan Bahasa Melayu. Demo ini terus berjalan hingga 10 Disember 2026, sepanjang tempoh penjurian: armada simulasi mengulang laluannya dan gangguan terus datang. Angka yang diukur ada dalam `docs/MEASURED.md`; slaid (Bahasa Inggeris) dalam [`docs/deck.pdf`](docs/deck.pdf).
 
 ## License
 
 MIT. See [`LICENSE`](LICENSE). The image installs third-party wheels kept in `deploy/vendor/` (Apache-2.0, MIT, BSD-3-Clause, PSF-2.0; list in [`docs/CONDENSE.md`](docs/CONDENSE.md)). Map routes in `config/routes/` come from OSRM over OpenStreetMap data (ODbL).
+
+## Work with Sasa Teguh
+
+I built this project. I run [Sasa Teguh](https://sasateguh.com), a studio in Malaysia that builds websites found on Google and in AI answers, and sets up systems like this one for businesses.
+
+[Book a call](https://sasateguh.com/book) · hello@sasateguh.com · [More from Sasa Teguh](https://github.com/sasateguh)

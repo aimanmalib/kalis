@@ -26,4 +26,4 @@ Tests marked `io` need Docker (they start a throwaway Redpanda broker). Tests ma
 
 ## Reporting a security problem
 
-Please do not open a public issue. See [`.github/SECURITY.md`](.github/SECURITY.md).
+Please do not open a public issue. See [`SECURITY.md`](SECURITY.md).
