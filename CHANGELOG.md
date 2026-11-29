@@ -2,9 +2,20 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
+## v1.0.13 (29 Nov 2026)
+
+The commit submitted to Configure 2026. Documentation only: fixes from an independent red-team review.
+
+### Fixed
+
+- README and the submission text no longer say that each block's topics are set in its environment variables: they come from `config/kalis.json` by `MODE`, and the environment carries only the Kafka login and the topic prefix. That is also why the Condense canvas draws no lines.
+- The dashboard is described as it is: its live page computes no pipeline alerts, and the Try it page is a sandbox on the same server that runs the pipeline code and reads no Kafka topic.
+- `kalis_telematics_sim` is named as the Condense Data Simulator added on 28 Nov to test topic access, which Kalis does not read.
+- The submission's reuse declaration lists the wheels kept in `deploy/vendor`, and its AI disclosure names every step Claude Code sessions took and who checked the result.
+
 ## v1.0.12 (29 Nov 2026)
 
-The commit submitted to Configure 2026. Documentation only.
+Documentation only.
 
 ### Fixed
 

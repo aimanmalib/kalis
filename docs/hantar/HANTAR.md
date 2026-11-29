@@ -39,9 +39,9 @@ Kalis sits between the raw telemetry topic and whatever reads it. For each truck
 
 Alerts come out in two steps. A provisional alert goes out early. It becomes final once the data behind it has settled. If late data proves an alert wrong, Kalis withdraws it and says so.
 
-On the same input as above, Kalis raised 1433 alerts against 1391 true ones: 42 false, 0 missed, 0 duplicates let through, trip distance off by 3.81 %. The dashboard runs both pipelines side by side on live data and scores them against ground truth, so you can watch the gap.
+On the same input as above, Kalis raised 1433 alerts against 1391 true ones: 42 false, 0 missed, 0 duplicates let through, trip distance off by 3.81 %. The live dashboard shows what the two pipelines running in Condense send, side by side, and scores both against ground truth, so you can watch the gap.
 
-You can also make the dead zone yourself. On the dashboard's Try it page (https://kalis.sasateguh.com/try) you pick how long one truck has no coverage and whether its stored records also carry duplicates, a GPS jump or a shuffled order. The server runs both pipelines over exactly those records, with the same code the Condense blocks run, and the page shows what really happened next to what each pipeline told the dispatcher, alert by alert. Over all 168 settings the arrival-order pipeline sent a wrong alert in 105 and Kalis in 4.
+You can also make the dead zone yourself. On the dashboard's Try it page (https://kalis.sasateguh.com/try) you pick how long one truck has no coverage and whether its stored records also carry duplicates, a GPS jump or a shuffled order. The server runs both pipelines over exactly those records, with the same code the Condense blocks run, and the page shows what really happened next to what each pipeline told the dispatcher, alert by alert. This page is a sandbox on the dashboard server, outside the Condense pipeline: it reads no Kafka topic and changes nothing on the live board. Over all 168 settings the arrival-order pipeline sent a wrong alert in 105 and Kalis in 4.
 
 ## How we used Condense
 
@@ -57,7 +57,7 @@ The stages only talk through topics on the Condense-managed Kafka cluster. Every
 
 The workspace has no Split utility and no HTTP output connector, so I did both in my own code: the corrector and the naive pipeline read the same topic and drop ground-truth messages themselves (a test proves the corrector never reads them), and the relay is my own connector.
 
-Only the dashboard runs outside Condense, on my own server. It computes no alerts. It shows what the pipeline sends.
+Only the dashboard runs outside Condense, on my own server. Its live page computes no pipeline alerts: it shows what the relay block delivers from Condense and scores it against the ground-truth stream. The one exception is the Try it page, a sandbox that runs the same pipeline code on that server for a dead zone the visitor sizes; it reads no Kafka topic and feeds nothing back.
 
 Condense's own assistant, Vapr, asked for the current pipeline details on 29 Nov 2026, reports all six nodes Running (2 inputs, 3 transforms, 1 output) with their CPU and memory use. Its answer and a recording of a block's Logs tab are in the ZIP.
 
@@ -97,24 +97,24 @@ Python 3.12 with confluent-kafka (librdkafka). One Docker image, role picked by 
 
 ## Declarations
 
-Built in the window. Everything in the repository was written during the build window. The first commit is 23fa85b, 28 November 2026, 00:35 IST. Nothing from an earlier project is reused. The dashboard's colours and typefaces follow a style I already use on my other sites; its code is new.
+Built in the window. Everything written for this project was written during the build window; deploy/vendor holds unmodified third-party wheels so the image builds without a package index. The first commit is 23fa85b, 28 November 2026, 00:35 IST. Nothing from an earlier project is reused. The dashboard's colours and typefaces follow a style I already use on my other sites; its code is new.
 
 Data. Synthetic only. The ten truck routes were fetched once from the public OSRM demo server (OpenStreetMap data, ODbL) and are stored in config/routes.
 
-Third-party code. confluent-kafka (Apache-2.0), FastAPI (MIT), Uvicorn (BSD-3-Clause). For tests: pytest (MIT), Hypothesis (MPL-2.0), httpx (BSD-3-Clause). Fonts: Figtree and Geist Mono (SIL Open Font License 1.1). Licence of this project: MIT.
+Third-party code. confluent-kafka (Apache-2.0), FastAPI (MIT), Uvicorn (BSD-3-Clause), and their dependencies kept as wheels in deploy/vendor: pydantic, pydantic-core, anyio, annotated-types, annotated-doc, typing-inspection, h11 (MIT), starlette, click, idna (BSD-3-Clause), typing-extensions (PSF-2.0), opentelemetry-api (Apache-2.0). For tests: pytest (MIT), Hypothesis (MPL-2.0), httpx (BSD-3-Clause). Fonts: Figtree and Geist Mono (SIL Open Font License 1.1). Licence of this project: MIT.
 
 
 Outside help. None. The organizers posted my Kafka login in my team thread on Discord.
 
 ## AI disclosure
 
-I chose to enter with this problem and I decide what is submitted. The idea and the written plan were drafted with Claude before the build window and approved by me; no code existed before the window opened. Claude Code (Anthropic) then wrote the code, the tests, the documents and the dashboard from that plan; automated gates and a separate Claude session reviewed each slice of work before it was accepted. On my instruction, a Claude Code session also installed the pipeline in my Condense workspace: it built and published the three applications, deployed the five blocks, filled their password settings with a script that read them from files on my server (none of the passwords or tokens appears in that session's transcript or in the build logs; I checked), and took the Condense screenshots. I checked the result through the test suite, the measurement run in the repository (it can be rerun with one command), the sabotage checks listed in the build log, the Condense pipeline list and the live dashboard. The video narration is an AI clone of my own voice, made with ElevenLabs. This write-up was drafted with Claude and edited by me.
+I chose to enter with this problem and I decide what is submitted. The idea and the written plan were drafted with Claude before the build window and approved by me; no code existed before the window opened. Claude Code (Anthropic) then wrote the code, the tests, the documents and the dashboard from that plan; automated gates and a separate Claude session reviewed each slice of work before it was accepted. On my instruction, a Claude Code session also installed the pipeline in my Condense workspace: it built and published the three applications, deployed the five blocks, filled their password settings with a script that read them from files on my server (none of the passwords or tokens appears in that session's transcript or in the build logs, checked by searching them), and took the Condense screenshots. Claude Code sessions also made the repository public, uploaded the video, asked Condense's Vapr assistant for the pipeline status and, on my written instruction, filled in and submitted this form; AI_USAGE.md lists every step. The result was checked by the test suite (in CI on every push), the measurement run in the repository (it can be rerun with one command), the sabotage checks listed in the build log and that separate review session. The video narration is an AI clone of my own voice, made with ElevenLabs. This write-up was drafted with Claude.
 
 ## Judge access to the Condense pipeline
 
-Condense: sign in at https://console.condense.io, then organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The organizers created this workspace for my team. The canvas draws no lines between the blocks because each block's topics are set in its environment variables; the pipeline list and each block's Logs tab (a running count line) show the flow. Condense shows each application's own version (such as v0.1.0), not the repository's release; the code of the pipeline roles has not changed since commit 1fc6305.
+Condense: sign in at https://console.condense.io, then organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The organizers created this workspace for my team. The canvas draws no lines between the blocks: Condense draws an edge only for topic-type application variables, and my applications declare none. Each block's MODE variable picks its topics from config/kalis.json in the repository (inject: kalis_gen to kalis_injected; correct and naive: kalis_injected to kalis_out and kalis_naive_out; the relay reads both outputs and the ground truth in kalis_injected); the environment variables carry only the Kafka login and the topic prefix. The pipeline list and each block's Logs tab (a running count line) show the flow. Condense shows each application's own version (such as v0.1.0), not the repository's release; the code of the pipeline roles has not changed since commit 1fc6305.
 
-Kafka: my team's topics are kalis_gen, kalis_injected, kalis_out and kalis_naive_out. kalis_raw is filled by a Condense Data Simulator connector in the same workspace.
+Kafka: my team's topics are kalis_gen, kalis_injected, kalis_out and kalis_naive_out. kalis_raw is filled by kalis_telematics_sim, a Condense Data Simulator connector I added on 28 November 2026 to test topic access; Kalis does not read it, because its positions are random points around the world.
 
 Live dashboard, no login: https://kalis.sasateguh.com
 

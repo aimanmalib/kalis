@@ -22,7 +22,7 @@ Kalis was built during Configure 2026 (28 to 29 Nov 2026) by one person working 
 - All code was written new in this repository during the build window. Libraries are declared dependencies in `pyproject.toml` and locked in `uv.lock`.
 - The correct mode never reads ground truth or labels. A test feeds it mixed input and checks the output does not change.
 - The disturbance scenario is fixed in `config/scenario.json` and was not tuned to make a target pass. Missed targets are reported as missed.
-- Every public number comes from `docs/MEASURED.md`, which prints the command that produced it. Anyone can run that command again.
+- Every public result number comes from `docs/MEASURED.md`, which prints the command that produced it; the Try it page's numbers come from `docs/TRY-SWEEP.md` and the CPU cost from `docs/THROUGHPUT.md`, each with its command. Anyone can run those commands again.
 - Secrets (Kafka credentials, the dashboard ingest token) are runtime environment only and were never committed.
 
 ## How to check
