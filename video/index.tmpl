@@ -53,11 +53,30 @@
       .alert { position: absolute; left: 200px; display: flex; align-items: center; gap: 28px; font: 700 44px/1 var(--fon-paparan); }
       .alert .slot { position: relative; width: 260px; height: 48px; }
       .alert .slot .pill { position: absolute; left: 0; top: 0; }
-      /* scene 5: Condense */
-      #s5-fig { position: absolute; left: 140px; top: 90px; height: 790px; }
-      #s5-text { position: absolute; left: 1180px; top: 200px; width: 620px; }
-      #s5-text p { font: 500 36px/1.3 var(--fon-teks); color: var(--dakwat); margin-top: 40px; padding-left: 28px; position: relative; }
-      #s5-text p::before { content: ""; position: absolute; left: 0; top: 16px; width: 12px; height: 12px; background: var(--aksen); border-radius: 50%; }
+      /* scenes 5 and 5b: real Condense captures in the same browser frame as scene 2; accent rings point at what the voice names */
+      .frame { position: absolute; left: 210px; top: 40px; width: 1500px; height: 846px; border: 2px solid var(--garis); border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+      .frame .bar { height: 52px; border-bottom: 2px solid var(--garis); display: flex; align-items: center; gap: 12px; padding: 0 22px; background: var(--panel); }
+      .frame .bar i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--garis); display: block; }
+      .frame .bar span { margin-left: 24px; font: 500 22px/1 var(--fon-mono); color: var(--lembut); }
+      .frame .view { position: relative; height: 794px; overflow: hidden; }
+      .frame .shot { position: absolute; left: 0; top: 0; width: 1500px; transform-origin: 0 0; }
+      .ring { position: absolute; border: 4px solid var(--aksen); border-radius: 10px; opacity: 0; }
+      .shot-tag { position: absolute; left: 210px; top: 900px; font: 500 26px/1 var(--fon-mono); color: var(--lembut); }
+      /* scene 5c: real input records */
+      #s5c { padding: 110px 200px 0; }
+      #s5c .sub { margin-top: 20px; }
+      #s5c table { width: 1520px; border-collapse: collapse; margin-top: 56px; }
+      #s5c th { font: 600 30px/1 var(--fon-teks); color: var(--lembut); text-align: left; padding: 0 0 20px; border-bottom: 2px solid var(--garis); }
+      #s5c td { font: 600 50px/1 var(--fon-mono); font-variant-numeric: tabular-nums; padding: 30px 0; border-bottom: 2px solid var(--garis); }
+      #s5c td.t { font: 600 30px/1 var(--fon-mono); color: var(--signal-ink); text-align: right; }
+      #s5c-r2 td:not(.t) { color: var(--lembut); }
+      #s5c-r3 td.a { color: var(--signal-ink); }
+      /* scene 6b: what is simulated */
+      #s6b-bg { position: absolute; left: 0; top: 40px; width: 1920px; opacity: 0.06; }
+      #s6b-text { position: absolute; left: 200px; top: 220px; width: 1300px; }
+      #s6b-text h2 { font-size: 96px; }
+      #s6b-text p { font: 500 44px/1.3 var(--fon-teks); color: var(--dakwat); margin-top: 44px; padding-left: 36px; position: relative; }
+      #s6b-text p::before { content: ""; position: absolute; left: 0; top: 22px; width: 14px; height: 14px; background: var(--aksen); border-radius: 50%; }
       /* scene 6: measured table */
       #s6 { padding: 110px 200px 0; }
       #s6 table { width: 1520px; border-collapse: collapse; margin-top: 44px; }
@@ -146,13 +165,37 @@
       </div>
 
       <div id="s5" class="clip scene" data-start="{{t_s5}}" data-duration="{{d_s5}}" data-track-index="1" data-track-kind="graphics">
-        <img id="s5-fig" src="assets/seni-bina.svg" alt="" />
-        <div id="s5-text">
-          <h2>{{condense_h}}</h2>
-          <p id="s5-p1">{{condense_1}}</p>
-          <p id="s5-p2">{{condense_2}}</p>
-          <p id="s5-p3">{{condense_3}}</p>
+        <div class="frame" id="s5-frame">
+          <div class="bar"><i></i><i></i><i></i><span>{{cdn_url}}</span></div>
+          <div class="view"><div class="shot" id="s5-shot"><img src="assets/condense-pipeline.png" alt="" style="width:1500px;display:block" />
+            <div class="ring" id="s5-run" style="left:316px; top:180px; width:155px; height:42px"></div>
+            <div class="ring" id="s5-gen" style="left:168px; top:296px; width:1240px; height:38px"></div>
+            <div class="ring" id="s5-inj" style="left:168px; top:334px; width:1240px; height:38px"></div>
+          </div></div>
         </div>
+        <div class="shot-tag">{{cdn_tag}}</div>
+      </div>
+
+      <div id="s5b" class="clip scene" data-start="{{t_s5b}}" data-duration="{{d_s5b}}" data-track-index="1" data-track-kind="graphics">
+        <div class="frame" id="s5b-frame">
+          <div class="bar"><i></i><i></i><i></i><span>{{logs_url}}</span></div>
+          <div class="view"><div class="shot" id="s5b-shot"><img src="assets/condense-logs.png" alt="" style="width:1500px;display:block" />
+            <div class="ring" id="s5b-name" style="left:396px; top:114px; width:600px; height:56px"></div>
+            <div class="ring" id="s5b-log" style="left:394px; top:340px; width:968px; height:36px"></div>
+          </div></div>
+        </div>
+        <div class="shot-tag">{{logs_tag}}</div>
+      </div>
+
+      <div id="s5c" class="clip scene" data-start="{{t_s5c}}" data-duration="{{d_s5c}}" data-track-index="1" data-track-kind="graphics">
+        <h2>{{rec_h}}</h2>
+        <div class="sub">{{rec_s}}</div>
+        <table>
+          <tr><th>{{rec_c1}}</th><th>{{rec_c2}}</th><th>{{rec_c3}}</th><th>{{rec_c4}}</th><th></th></tr>
+          <tr id="s5c-r1"><td>{{rec_1d}}</td><td>{{rec_1s}}</td><td>{{rec_1e}}</td><td>{{rec_1a}}</td><td class="t"></td></tr>
+          <tr id="s5c-r2"><td>{{rec_2d}}</td><td>{{rec_2s}}</td><td>{{rec_2e}}</td><td>{{rec_2a}}</td><td class="t">{{rec_2t}}</td></tr>
+          <tr id="s5c-r3"><td>{{rec_3d}}</td><td>{{rec_3s}}</td><td>{{rec_3e}}</td><td class="a">{{rec_3a}}</td><td class="t">{{rec_3t}}</td></tr>
+        </table>
       </div>
 
       <div id="s6" class="clip scene" data-start="{{t_s6}}" data-duration="{{d_s6}}" data-track-index="1" data-track-kind="graphics">
@@ -164,6 +207,16 @@
           <tr id="s6-r3"><td>{{num_r3}}</td><td class="n">{{num_r3n}}</td><td class="k">{{num_r3k}}</td></tr>
         </table>
         <div id="s6-note">{{num_note}}</div>
+      </div>
+
+      <div id="s6b" class="clip scene" data-start="{{t_s6b}}" data-duration="{{d_s6b}}" data-track-index="1" data-track-kind="graphics">
+        <img id="s6b-bg" src="assets/feed-dark.png" alt="" />
+        <div id="s6b-text">
+          <h2>{{sim_h}}</h2>
+          <p id="s6b-p1">{{sim_1}}</p>
+          <p id="s6b-p2">{{sim_2}}</p>
+          <p id="s6b-p3">{{sim_3}}</p>
+        </div>
       </div>
 
       <div id="s7" class="clip scene" data-start="{{t_s7}}" data-duration="{{d_s7}}" data-track-index="1" data-track-kind="graphics">
@@ -287,11 +340,32 @@
       tl.fromTo("#s4-a2 .wd", { opacity: 0 }, { opacity: 1, duration: 0.3 }, T("{{c_withdraw}}"));
       tl.to("#s4-a2 .prov", { opacity: 0, duration: 0.3 }, T("{{c_withdraw}}"));
 
-      // Scene 5: the Condense pipeline figure, then three plain lines.
+      // Scene 5: the real Condense pipeline list; rings follow the voice (running, input connector, transform).
       const s5 = T("{{t_s5}}");
-      tl.fromTo("#s5-fig", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.7, ease }, s5);
-      tl.fromTo("#s5-text h2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, s5 + 0.4);
-      ["#s5-p1", "#s5-p2", "#s5-p3"].forEach((id, i) => tl.fromTo(id, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease }, T(["{{c_c1}}", "{{c_c2}}", "{{c_c3}}"][i])));
+      tl.fromTo("#s5-frame", { y: 30, opacity: 0.4 }, { y: 0, opacity: 1, duration: 0.7, ease }, s5);
+      tl.fromTo(".shot-tag", { opacity: 0 }, { opacity: 1, duration: 0.5 }, s5 + 0.8);
+      tl.fromTo("#s5-shot", { scale: 1 }, { scale: 1.08, duration: T("{{d_s5}}") - 1, ease: "none" }, s5 + 0.5);
+      tl.to("#s5-run", { opacity: 1, duration: 0.3 }, T("{{c_run}}"));
+      tl.to("#s5-run", { opacity: 0, duration: 0.3 }, T("{{c_gen}}"));
+      tl.to("#s5-gen", { opacity: 1, duration: 0.3 }, T("{{c_gen}}"));
+      tl.to("#s5-gen", { opacity: 0, duration: 0.3 }, T("{{c_inj}}"));
+      tl.to("#s5-inj", { opacity: 1, duration: 0.3 }, T("{{c_inj}}"));
+
+      // Scene 5b: the correct block's Logs tab; push in on the count line.
+      const s5b = T("{{t_s5b}}");
+      tl.fromTo("#s5b-frame", { y: 30, opacity: 0.4 }, { y: 0, opacity: 1, duration: 0.7, ease }, s5b);
+      tl.to("#s5b-name", { opacity: 1, duration: 0.3 }, T("{{c_two}}"));
+      tl.to("#s5b-name", { opacity: 0, duration: 0.3 }, T("{{c_log}}"));
+      tl.to("#s5b-shot", { scale: 1.2, x: -150, y: -40, duration: 1.4, ease: "power3.inOut" }, T("{{c_log}}"));
+      tl.to("#s5b-log", { opacity: 1, duration: 0.3 }, T("{{c_log}}") + 1.2);
+
+      // Scene 5c: real records; the duplicate and the late fix are named as the voice reaches them.
+      const s5c = T("{{t_s5c}}");
+      tl.fromTo("#s5c h2, #s5c .sub, #s5c th", { opacity: 0 }, { opacity: 1, duration: 0.5 }, s5c);
+      tl.fromTo(["#s5c-r1", "#s5c-r2", "#s5c-r3"], { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.25, ease }, s5c + 0.6);
+      tl.fromTo("#s5c-r2 .t", { opacity: 0 }, { opacity: 1, duration: 0.3 }, T("{{c_dupr}}"));
+      tl.fromTo("#s5c-r3 .t", { opacity: 0 }, { opacity: 1, duration: 0.3 }, T("{{c_late}}"));
+      tl.set("#s5c-r2 .t, #s5c-r3 .t", { opacity: 0 }, s5c);
 
       // Scene 6: measured rows in step with the voice; the note says which targets are still missed.
       const s6 = T("{{t_s6}}");
@@ -302,12 +376,17 @@
       });
       tl.fromTo("#s6-note", { opacity: 0 }, { opacity: 1, duration: 0.5 }, T("{{c_note}}"));
 
+      // Scene 6b: what is simulated, in step with the voice.
+      const s6b = T("{{t_s6b}}");
+      tl.fromTo("#s6b-text h2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease }, s6b);
+      ["#s6b-p1", "#s6b-p2", "#s6b-p3"].forEach((id, i) => tl.fromTo(id, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease }, T(["{{c_m1}}", "{{c_m2}}", "{{c_m3}}"][i])));
+
       // Scene 7: real phone captures, dark and light.
       const s7 = T("{{t_s7}}");
       tl.fromTo("#s7-text", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease }, s7);
       tl.fromTo("#s7-p1", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease }, s7 + 0.2);
       tl.fromTo("#s7-p2", { y: 60, opacity: 0 }, { y: 30, opacity: 1, duration: 0.8, ease }, s7 + 0.4);
-      tl.to(".phone img", { y: -400, duration: 6.5, ease: "power1.inOut" }, s7 + 1.2);
+      tl.to(".phone img", { y: -400, duration: T("{{d_s7}}") - 2.5, ease: "power1.inOut" }, s7 + 1.2);
 
       // Scene 8: end card.
       const s8 = T("{{t_s8}}");

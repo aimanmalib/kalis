@@ -1,16 +1,61 @@
 {
  "_nota": "Film values (pakej video, method v2): length, voice start times (s), caption limits, and every text and cue time the template reads as {{key}}. Cue times are voice start + word offset from video/work/suara/<id>.json. Numbers come from docs/MEASURED.md (offline, five seeds pooled). After a change: python3 -P -E ~/hackathon/pakej video bina <repo>",
- "tempoh": 95,
- "sari": {"maks_perkataan": 7, "tanpa": ["tutup"]},
+ "tempoh": 152,
+ "sari": {
+  "maks_perkataan": 8,
+  "tanpa": [
+   "tutup"
+  ]
+ },
  "suara": [
-  {"id": "masalah", "mula": 0.4},
-  {"id": "produk", "mula": 10.2},
-  {"id": "masa", "mula": 22.6},
-  {"id": "cara", "mula": 35.0},
-  {"id": "condense", "mula": 48.3},
-  {"id": "nombor", "mula": 60.6},
-  {"id": "telefon", "mula": 77.4},
-  {"id": "tutup", "mula": 85.4}
+  {
+   "id": "masalah",
+   "mula": 0.4
+  },
+  {
+   "id": "produk",
+   "mula": 10.2
+  },
+  {
+   "id": "masa",
+   "mula": 22.6
+  },
+  {
+   "id": "cara",
+   "mula": 35.0
+  },
+  {
+   "id": "condense",
+   "mula": 49.0
+  },
+  {
+   "id": "logs",
+   "mula": 70.2
+  },
+  {
+   "id": "input",
+   "mula": 83.8
+  },
+  {
+   "id": "nombor",
+   "mula": 94.9
+  },
+  {
+   "id": "simulasi",
+   "mula": 112.3
+  },
+  {
+   "id": "kenapa",
+   "mula": 122.8
+  },
+  {
+   "id": "telefon",
+   "mula": 132.6
+  },
+  {
+   "id": "tutup",
+   "mula": 140.6
+  }
  ],
  "teks": {
   "alert_truck": "truck-12 left Koramangala mall",
@@ -31,10 +76,6 @@
   "cara_skew": "clock skew corrected",
   "cara_a1": "truck-07 entered Jayanagar market",
   "cara_a2": "truck-12 left Koramangala mall",
-  "condense_h": "Built for Condense",
-  "condense_1": "One Python image. MODE picks the role.",
-  "condense_2": "Inject, correct and naive: each a transform between Kafka topics.",
-  "condense_3": "Live run on the Condense sandbox Kafka cluster.",
   "num_h": "Five seeds, same disturbed records",
   "num_r1": "False alerts per 100 reference events",
   "num_r1n": "82.89",
@@ -49,13 +90,83 @@
   "phone_h": "One Condense transform in front of any fleet pipeline.",
   "phone_s": "English and Bahasa Melayu, light and dark.",
   "end_built": "Built during Configure 2026, 28 to 29 November 2026.",
-  "label_ai": "Voice: AI clone of the author's own voice. Code written with AI assistance, see AI_USAGE.md.",
-  "t_s2": "9.9", "t_s3": "22.3", "t_s4": "34.7", "t_s5": "48.0", "t_s6": "60.3", "t_s7": "77.0", "t_s8": "85.0",
-  "d_s1": "9.9", "d_s2": "12.4", "d_s3": "12.4", "d_s4": "13.3", "d_s5": "12.3", "d_s6": "16.7", "d_s7": "8.0", "d_s8": "10.0",
-  "c_didnot": "3.8", "c_zone": "6.4",
-  "c_wait": "25.8", "c_burst": "27.5", "c_arrival": "30.1", "c_restore": "32.6",
-  "c_wm": "37.3", "c_sort": "38.4", "c_dup": "39.9", "c_jump": "40.8", "c_skew": "41.5", "c_prov": "43.7", "c_final": "44.9", "c_withdraw": "45.9",
-  "c_c1": "50.8", "c_c2": "53.1", "c_c3": "56.2",
-  "c_n1": "61.9", "c_n2": "67.2", "c_n3": "69.6", "c_note": "71.7"
+  "label_ai": "Voice: AI clone of the author's own voice. Code written with AI assistance, see AI_USAGE.md. All vehicle data is simulated.",
+  "t_s2": "9.9",
+  "t_s3": "22.3",
+  "t_s4": "34.7",
+  "t_s5": "48.6",
+  "t_s6": "94.6",
+  "t_s7": "122.5",
+  "t_s8": "140.2",
+  "d_s1": "9.9",
+  "d_s2": "12.4",
+  "d_s3": "12.4",
+  "d_s4": "13.9",
+  "d_s5": "21.2",
+  "d_s6": "17.4",
+  "d_s7": "17.7",
+  "d_s8": "11.8",
+  "c_didnot": "3.8",
+  "c_zone": "6.4",
+  "c_wait": "25.8",
+  "c_burst": "27.5",
+  "c_arrival": "30.1",
+  "c_restore": "32.6",
+  "c_wm": "37.3",
+  "c_sort": "38.4",
+  "c_dup": "39.9",
+  "c_jump": "40.8",
+  "c_skew": "41.5",
+  "c_prov": "43.7",
+  "c_final": "44.9",
+  "c_withdraw": "45.9",
+  "c_n1": "96.2",
+  "c_n2": "101.5",
+  "c_n3": "103.9",
+  "c_note": "106.0",
+  "cdn_url": "Condense workspace: Kalis / Pipelines",
+  "cdn_tag": "Real capture of the Condense pipeline list, 29 November 2026",
+  "logs_url": "Condense workspace: kalis-correct / Logs",
+  "logs_tag": "The count line the correct block prints every 30 seconds",
+  "rec_h": "Input records from the inject transform",
+  "rec_s": "Seed 1, the same code the Condense block runs. Times in Bengaluru.",
+  "rec_c1": "Truck",
+  "rec_c2": "Fix",
+  "rec_c3": "Happened",
+  "rec_c4": "Arrived",
+  "rec_1d": "truck-14",
+  "rec_1s": "2",
+  "rec_1e": "08:00:02",
+  "rec_1a": "08:00:03",
+  "rec_2d": "truck-14",
+  "rec_2s": "2",
+  "rec_2e": "08:00:02",
+  "rec_2a": "08:00:06",
+  "rec_2t": "same fix, twice",
+  "rec_3d": "truck-18",
+  "rec_3s": "565",
+  "rec_3e": "08:09:25",
+  "rec_3a": "08:17:26",
+  "rec_3t": "8 minutes late",
+  "sim_h": "What is simulated",
+  "sim_1": "The trucks, the routes and the faults.",
+  "sim_2": "No real fleet has run through Kalis yet.",
+  "sim_3": "The scenario is fixed. It was never tuned to make a target pass.",
+  "t_s5b": "69.8",
+  "t_s5c": "83.3",
+  "t_s6b": "112.0",
+  "d_s5b": "13.5",
+  "d_s5c": "11.3",
+  "d_s6b": "10.5",
+  "c_run": "51.1",
+  "c_gen": "52.6",
+  "c_inj": "58.6",
+  "c_two": "74.7",
+  "c_log": "76.0",
+  "c_dupr": "86.1",
+  "c_late": "88.5",
+  "c_m1": "112.6",
+  "c_m2": "115.7",
+  "c_m3": "117.9"
  }
 }

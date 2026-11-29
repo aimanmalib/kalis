@@ -6,7 +6,7 @@
 <img src="https://img.shields.io/badge/Configure%202026-mobility%20hackathon-ff2f00" alt="Configure 2026 entry">
 </p>
 <p align="center"><b>Fleet alerts that stay correct through dead zones.</b><br><i>Amaran armada yang kekal betul walaupun lori hilang liputan.</i><br>
-<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="docs/deck.pdf"><b>Slides (PDF)</b></a> · <a href="video/demo.mp4"><b>Video (95 s)</b></a> · <a href="#run-it">Run it</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="docs/deck.pdf"><b>Slides (PDF)</b></a> · <a href="video/demo.mp4"><b>Video (2 min 32 s)</b></a> · <a href="#run-it">Run it</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
 
 <p align="center"><img src="docs/images/dashboard.gif" width="800" alt="Kalis live dashboard: trucks moving on the map, naive and Kalis alert counts compared with ground truth"></p>
@@ -21,7 +21,7 @@ Built during Configure 2026 (28 to 29 Nov 2026), a mobility hackathon run on Con
 
 1. **Live dashboard, no login:** [kalis.sasateguh.com](https://kalis.sasateguh.com). The naive pipeline and Kalis read the same disturbed stream and are scored against the same ground truth. Compare the "Missed alerts" and "False exits while a truck was silent" rows. The "Data path" strip names the five blocks, how long Kalis held records, and where the blocks run.
 2. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. The five blocks (`kalis-gen`, `kalis-inject`, `kalis-correct`, `kalis-naive`, `kalis-relay`) run there as Condense applications built from this repository; each block's Logs tab prints a count line every 30 s. Only the dashboard runs on our host.
-3. **Video:** [`video/demo.mp4`](video/demo.mp4), 95 s, the story from a false alert to the corrected one.
+3. **Video:** [`video/demo.mp4`](video/demo.mp4), 2 min 32 s: a false alert, the pipeline running in Condense, real input records, the measured results and what is simulated.
 4. **Numbers:** [`docs/MEASURED.md`](docs/MEASURED.md) holds every number we publish and the one command that reproduces it.
 5. **Commit:** the submission form names the full commit SHA that was judged. The first commit is `23fa85b`.
 
