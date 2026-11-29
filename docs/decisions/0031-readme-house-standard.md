@@ -28,6 +28,9 @@ block's logs) was in the video and the jury ZIP but not on the front page.
 - The next commit after this slice is tagged `v1.0.1` (ADR 0030: tags never move) and the owner's submission page and jury
   ZIP are rendered again from it. No code, configuration or measurement changes in this slice.
 
+- Once the demo video is on YouTube (unlisted, the house channel), its link replaces the in-repository file as the video
+  link in the README and the submission text, in a follow-up commit tagged `v1.0.2`; `video/demo.mp4` stays.
+
 ## Undo
 
-`git revert` of this slice; `gh release delete v1.0.1 --cleanup-tag`; clear the About box in the repository settings.
+`git revert` of this slice; `gh release delete v1.0.2 --cleanup-tag` and `v1.0.1`; clear the About box in the repository settings.

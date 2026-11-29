@@ -2,9 +2,17 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
+## v1.0.2 (29 Nov 2026)
+
+The commit submitted to Configure 2026. Documentation only.
+
+### Changed
+
+- The demo video is on YouTube (https://youtu.be/mJO6qMt5VrM, unlisted). The README and the submission text link to it; the same file stays in `video/demo.mp4`.
+
 ## v1.0.1 (29 Nov 2026)
 
-The commit submitted to Configure 2026. Documentation only: no code, configuration or measurement changed since v1.0.0.
+Documentation only: no code, configuration or measurement changed since v1.0.0.
 
 ### Changed
 

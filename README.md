@@ -3,11 +3,11 @@
 <p align="center">
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-181818" alt="MIT licence"></a>
 <img src="https://img.shields.io/badge/python-3.12-181818" alt="Python 3.12">
-<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.1-181818" alt="Release v1.0.1"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/release-v1.0.2-181818" alt="Release v1.0.2"></a>
 <img src="https://img.shields.io/badge/Configure%202026-mobility%20hackathon-ff2f00" alt="Configure 2026 entry">
 </p>
 <p align="center"><b>Fleet alerts that stay correct through dead zones.</b><br><i>Amaran armada yang kekal betul walaupun lori hilang liputan.</i><br>
-<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="video/demo.mp4"><b>Video, 2 min 32 s</b></a> · <a href="docs/deck.pdf"><b>Slides (PDF)</b></a> · <a href="#judge-in-60-seconds">Judge in 60 seconds</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#run-it">Run it</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://kalis.sasateguh.com"><b>Live demo</b></a> · <a href="https://youtu.be/mJO6qMt5VrM"><b>Video, 2 min 32 s</b></a> · <a href="docs/deck.pdf"><b>Slides (PDF)</b></a> · <a href="#judge-in-60-seconds">Judge in 60 seconds</a> · <a href="#measured-results">Results</a> · <a href="#limitations">Limitations</a> · <a href="#run-it">Run it</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
 
 <p align="center">On the same disturbed GPS stream, false geofence alerts fell from 1153 to 42 and missed alerts from 111 to 0, against 1391 reference events (<a href="docs/MEASURED.md">measured</a> over 5 seeds). The pipeline runs as five blocks in a Condense workspace.</p>
@@ -24,9 +24,9 @@ Built during Configure 2026 (28 to 29 Nov 2026), a mobility hackathon run on Con
 
 1. **Live dashboard, no login:** [kalis.sasateguh.com](https://kalis.sasateguh.com). The naive pipeline and Kalis read the same disturbed stream and are scored against the same ground truth. Compare the "Missed alerts" and "False exits while a truck was silent" rows. The "Data path" strip names the five blocks, how long Kalis held records, and where the blocks run.
 2. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The five blocks (`kalis-gen`, `kalis-inject`, `kalis-correct`, `kalis-naive`, `kalis-relay`) run there as Condense applications built from this repository, next to the workspace's own data simulator ([screenshots](#where-condense-is-used)). Each block's Logs tab prints a count line every 30 s. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. Only the dashboard runs on our host. If your account cannot open the workspace, message the team thread (Kalis, CFG-UHYR) on the Condense Discord or write to hello@sasateguh.com.
-3. **Video:** [`video/demo.mp4`](video/demo.mp4), 2 min 32 s: a false alert, the pipeline running in Condense, real input records, the measured results and what is simulated.
+3. **Video:** [youtu.be/mJO6qMt5VrM](https://youtu.be/mJO6qMt5VrM), 2 min 32 s (the same file is [`video/demo.mp4`](video/demo.mp4)): a false alert, the pipeline running in Condense, real input records, the measured results and what is simulated.
 4. **Numbers:** [`docs/MEASURED.md`](docs/MEASURED.md) holds every number we publish and the one command that reproduces it.
-5. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.1` points at it ([`CHANGELOG.md`](CHANGELOG.md)). The first commit is `23fa85b`.
+5. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.2` points at it ([`CHANGELOG.md`](CHANGELOG.md)). The first commit is `23fa85b`.
 
 ## Who it is for
 
@@ -81,9 +81,9 @@ The pipeline list of the Kalis workspace after the install, and the Logs tab of 
 | Solve a mobility problem | False and missed geofence alerts when trackers send buffered GPS late, out of order and twice. The user is the fleet dispatcher ([Who it is for](#who-it-is-for)). |
 | Work in real time | The generator sends one record per truck per second, without end. Kalis holds each record only until its vehicle's watermark passes, and sends provisional alerts early ([How it works](#how-it-works)). |
 | Stay in a sandbox | Synthetic data only: simulated trucks on stored routes, disturbances injected on purpose. No real vehicle is read or controlled. |
-| Public repository, open licence, full commit SHA | MIT licence; tag `v1.0.1` on the judged commit ([`CHANGELOG.md`](CHANGELOG.md)). |
+| Public repository, open licence, full commit SHA | MIT licence; tag `v1.0.2` on the judged commit ([`CHANGELOG.md`](CHANGELOG.md)). |
 | README with setup, dependencies, configuration without secrets, data generator, how to reproduce | [Run it](#run-it), [Tests](#tests), the variable table in Run it, `config/scenario.json`, `tools/measure.py`. |
-| Architecture diagram, demo video of 5 minutes or less | [`docs/architecture.svg`](docs/architecture.svg); [`video/demo.mp4`](video/demo.mp4), 2 min 32 s. |
+| Architecture diagram, demo video of 5 minutes or less | [`docs/architecture.svg`](docs/architecture.svg); [video on YouTube](https://youtu.be/mJO6qMt5VrM), 2 min 32 s. |
 | Declarations of reuse, licences, AI tools and outside help | [Reuse, licences and outside help](#reuse-licences-and-outside-help), [AI disclosure](#ai-disclosure). |
 
 ## Judging criteria, and where to look
@@ -96,7 +96,7 @@ The rules (section 12) score five criteria. Each row points to the evidence.
 | Mobility relevance and impact | 25 % | The dispatcher's false "left customer site" alert ([Who it is for](#who-it-is-for)); false alerts, missed alerts and duplicates compared with ground truth ([Measured results](#measured-results)) |
 | Technical completeness | 20 % | The live dashboard; one command reproduces every published number (`tools/measure.py`); [Tests](#tests) with invariants, sabotage checks and image I/O tests; [Run it](#run-it) without Kafka |
 | Innovation and creativity | 15 % | A watermark per vehicle; alerts that are provisional, then final, or withdrawn when late data changes the answer; silence is not movement; the naive baseline is the same code with corrections off, so the gap can be measured |
-| Presentation and clarity | 10 % | [Video](video/demo.mp4), [slides](docs/deck.pdf), [architecture diagram](docs/architecture.svg), the About page of the dashboard, [Limitations](#limitations) |
+| Presentation and clarity | 10 % | [Video](https://youtu.be/mJO6qMt5VrM), [slides](docs/deck.pdf), [architecture diagram](docs/architecture.svg), the About page of the dashboard, [Limitations](#limitations) |
 
 ## Measured results
 
