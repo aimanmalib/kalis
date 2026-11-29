@@ -144,14 +144,15 @@
   "form_url": "https://forms.cloud.microsoft/r/Xbb9v4Z7eW",
   "one_line_max": 150,
   "zip": {
-    "_doc": "Jury ZIP the form asks for (page 3): architecture diagram (SVG + PNG), Condense pipeline image and a block's Logs tab, shared from Drive as 'Anyone with the link'. Paths are repo files; zip_out is written next to the page.",
+    "_doc": "Jury ZIP the form asks for (page 3): architecture diagram (SVG + PNG), Condense pipeline image, a block's Logs tab and the 10-slide deck (the form has no slides field), shared from Drive as 'Anyone with the link'. Paths are repo files; zip_out is written next to the page.",
     "zip_out": "~/portal/uploads/kalis-Kalis.zip",
     "name": "Kalis.zip",
     "files": [
       "docs/architecture.svg",
       "docs/screens/condense-pipeline.png",
       "docs/architecture.png",
-      "docs/screens/condense-logs-kalis-correct.png"
+      "docs/screens/condense-logs-kalis-correct.png",
+      "docs/deck.pdf"
     ]
   }
 }
