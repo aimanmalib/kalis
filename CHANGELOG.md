@@ -2,9 +2,23 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
-## v1.0.3 (29 Nov 2026)
+## v1.0.4 (29 Nov 2026)
 
 The commit submitted to Configure 2026.
+
+### Fixed
+
+- The live scoreboard no longer counts missed alerts after the dashboard restarts: its reference engines catch up on the trucks' state instead of reporting a parked truck as a new arrival.
+- The demo video's dashboard shots were taken again from the live board (the old ones showed Kalis with missed alerts from before the scoreboard fix). The video is on Google Drive; `video/demo.mp4` is the same file.
+
+### Changed
+
+- README: how judges reach the Condense workspace and why its canvas has no lines, the clock check in How it works, a quickstart that writes a file instead of piping into `head`, plainer statements on reuse and outside help, and an AI disclosure that says the install passwords never appeared in the assistant's conversation (checked against the transcript and the build logs). The house hire card is off the README during judging (rules section 14).
+- Submission text, slides 9 and 10, and the jury ZIP (now with the slides) follow the same wording.
+
+## v1.0.3 (29 Nov 2026)
+
+A live score card in the first screen, CI, About page and refreshed images.
 
 ### Added
 
