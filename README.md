@@ -72,7 +72,7 @@ Every number about Kalis in this repository comes from [`docs/MEASURED.md`](docs
 
 Kalis cuts false alerts from 1153 to 42 over 1391 reference events, and misses none. It misses three of its own targets, and we report that as measured. The price is latency: a final Kalis alert comes about two minutes after the event, which is the time it waits for late data. Provisional alerts arrive sooner (p50 17.38 s).
 
-The same section of `docs/MEASURED.md` also reports a live run over the Condense sandbox Kafka cluster, kept separate from the offline result.
+The last section of `docs/MEASURED.md` reports a snapshot of the live run, with the five blocks running in the Condense workspace, kept separate from the offline result.
 
 ## Run it
 

@@ -1,57 +1,72 @@
 {
  "counts": {
-  "kalis": 158732,
-  "naive": 147414,
-  "truth": 290872
+  "kalis": 140315,
+  "naive": 130127,
+  "truth": 256214
  },
  "metrics": {
+  "horizon_s": 660,
   "kalis": {
+   "awaiting": 4,
    "dup_leaked": 0,
-   "events": 279,
+   "events": 137,
    "exit_in_silence": 2,
-   "fn": 14,
-   "fn_per_100": 4.88,
-   "fp": 6,
-   "fp_per_100": 2.09,
-   "lat_final_p50": 136.74,
-   "lat_final_p95": 204.471,
-   "lat_prov_p50": 17.784,
-   "lat_prov_p95": 93.804,
+   "fn": 0,
+   "fn_per_100": 0.0,
+   "fp": 4,
+   "fp_per_100": 2.96,
+   "lat_final_p50": 136.513,
+   "lat_final_p95": 231.793,
+   "lat_prov_p50": 17.821,
+   "lat_prov_p95": 156.995,
    "median_err_s": 0.0,
-   "prov_announced": 300,
-   "prov_fp": 16,
-   "prov_fp_per_100": 5.57,
-   "ref_events": 287,
-   "ref_trips": 40,
-   "retracts": 18,
-   "trip_dist_err_pct": 237.29,
-   "trips": 46
+   "prov_announced": 145,
+   "prov_fp": 8,
+   "prov_fp_per_100": 5.93,
+   "ref_events": 135,
+   "ref_trips": 25,
+   "retracts": 6,
+   "trip_dist_err_pct": 33.78,
+   "trips": 24
   },
   "naive": {
-   "dup_leaked": 2899,
-   "events": 496,
-   "exit_in_silence": 23,
-   "fn": 46,
-   "fn_per_100": 16.03,
-   "fp": 255,
-   "fp_per_100": 88.85,
-   "lat_final_p50": 2.883,
-   "lat_final_p95": 58.926,
-   "lat_prov_p50": 2.883,
-   "lat_prov_p95": 58.926,
+   "awaiting": 1,
+   "dup_leaked": 2541,
+   "events": 271,
+   "exit_in_silence": 11,
+   "fn": 18,
+   "fn_per_100": 13.33,
+   "fp": 155,
+   "fp_per_100": 114.81,
+   "lat_final_p50": 2.813,
+   "lat_final_p95": 156.995,
+   "lat_prov_p50": 2.813,
+   "lat_prov_p95": 156.995,
    "median_err_s": 0.0,
    "prov_announced": 0,
    "prov_fp": 0,
    "prov_fp_per_100": 0.0,
-   "ref_events": 287,
-   "ref_trips": 40,
+   "ref_events": 135,
+   "ref_trips": 25,
    "retracts": 0,
-   "trip_dist_err_pct": 890.78,
-   "trips": 46
+   "trip_dist_err_pct": 383.91,
+   "trips": 25
   },
-  "truth_records": 290872
+  "path": {
+   "age_s": {
+    "kalis": 0.4,
+    "naive": 0.3,
+    "truth": 0.2
+   },
+   "hold_s": {
+    "kalis": 15.1,
+    "naive": 0.5
+   }
+  },
+  "truth_records": 256214,
+  "window_min": 60
  },
- "recorded_utc": "2026-11-28T14:49:00+00:00",
- "run": "202611281248",
+ "recorded_utc": "2026-11-29T02:31:00+00:00",
+ "run": "202611290044",
  "seed": 1
 }

@@ -28,11 +28,28 @@ def test_render_reports_counts_elapsed_and_both_pipelines():
              "metrics": {"naive": {"ref_events": 7, "fp": 2, "fn": 3, "dup_leaked": 59, "median_err_s": 0.82},
                          "kalis": {"ref_events": 7, "fp": 0, "fn": 5, "dup_leaked": 0, "median_err_s": 0.0}}}
     rec = datetime(2026, 11, 28, 13, 18, tzinfo=timezone.utc)
-    text = live_record.render(state, "202611281248", 1, rec, 120, 120)
+    text = live_record.render(state, "202611281248", 1, rec, 120, 120, "host")
     assert text.startswith(measure.LIVE_HEADING)
     assert "30 of the scenario's 120 minutes" in text
     assert "naive 10, Kalis 9, truth 30" in text
     assert "| Duplicate records let through | 59 | 0 |" in text
     assert "| Final geofence events | n/a | n/a |" in text
-    full = live_record.render(state, "202611281248", 1, datetime(2026, 11, 28, 15, 0, tzinfo=timezone.utc), 120, 120)
+    full = live_record.render(state, "202611281248", 1, datetime(2026, 11, 28, 15, 0, tzinfo=timezone.utc), 120, 120, "host")
     assert "the full scenario" in full
+    assert "not inside a Condense Application" in full
+
+
+def test_condense_run_is_a_rolling_window_snapshot():
+    """Blocks in Condense (ADR 0025): the endless run is reported as the dashboard's rolling window, with awaiting apart."""
+    state = {"counts": {"naive": 10, "kalis": 9, "truth": 30},
+             "metrics": {"window_min": 60, "horizon_s": 660,
+                         "naive": {"fp": 153, "fn": 18, "awaiting": 1, "exit_in_silence": 11},
+                         "kalis": {"fp": 4, "fn": 0, "awaiting": 2, "exit_in_silence": 2}}}
+    rec = datetime(2026, 11, 29, 2, 44, tzinfo=timezone.utc)
+    text = live_record.render(state, "202611290044", 1, rec, 120, 120, "condense")
+    assert "120 minutes after the start" in text and "full scenario" not in text
+    assert "applications in the team's Condense workspace" in text and "deploy/live.sh" not in text
+    assert "rolling window of the last 60 minutes" in text and "younger than 660 s" in text
+    assert "| Awaiting confirmation | 1 | 2 |" in text
+    assert "| False exits while a truck was silent | 11 | 2 |" in text
+    assert "Median" not in text

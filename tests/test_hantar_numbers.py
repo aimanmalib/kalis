@@ -1,4 +1,5 @@
-"""Every number in the public submission text (docs/hantar/HANTAR.md) comes from docs/MEASURED.md (project rule: public numbers come from MEASURED)."""
+"""Every number in the public submission text (docs/hantar/HANTAR.md) and in the README results section comes from
+docs/MEASURED.md (project rule: public numbers come from MEASURED)."""
 import re
 from pathlib import Path
 
@@ -23,6 +24,14 @@ def test_hantar_numbers_are_in_measured():
     text = (ROOT / "docs/hantar/HANTAR.md").read_text(encoding="utf-8")
     measured = (ROOT / "docs/MEASURED.md").read_text(encoding="utf-8")
     assert unmeasured(text, measured) == []
+
+
+def test_readme_results_numbers_are_in_measured():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = readme.split("\n## Measured results\n", 1)[1].split("\n## ", 1)[0]
+    measured = (ROOT / "docs/MEASURED.md").read_text(encoding="utf-8")
+    assert "| Duplicate records let through |" in section  # the results table is inside the checked section
+    assert unmeasured(section, measured) == []
 
 
 def test_detector_flags_an_unmeasured_number():
