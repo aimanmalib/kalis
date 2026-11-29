@@ -2,9 +2,17 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
+## v1.0.10 (29 Nov 2026)
+
+The commit submitted to Configure 2026. Documentation only.
+
+### Fixed
+
+- README no longer says that `docs/MEASURED.md` holds every published number: the Try it page's sweep and the throughput run have their own files, and the README names them.
+
 ## v1.0.9 (29 Nov 2026)
 
-The commit submitted to Configure 2026. A measured answer to "does it scale?".
+A measured answer to "does it scale?".
 
 ### Added
 
