@@ -23,7 +23,7 @@ Built during Configure 2026 (28 to 29 Nov 2026), a mobility hackathon run on Con
 2. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. The five blocks (`kalis-gen`, `kalis-inject`, `kalis-correct`, `kalis-naive`, `kalis-relay`) run there as Condense applications built from this repository; each block's Logs tab prints a count line every 30 s. Only the dashboard runs on our host.
 3. **Video:** [`video/demo.mp4`](video/demo.mp4), 2 min 32 s: a false alert, the pipeline running in Condense, real input records, the measured results and what is simulated.
 4. **Numbers:** [`docs/MEASURED.md`](docs/MEASURED.md) holds every number we publish and the one command that reproduces it.
-5. **Commit:** the submission form names the full commit SHA that was judged. The first commit is `23fa85b`.
+5. **Commit:** the submission form names the full commit SHA that was judged; the release tag `v1.0.0` points at it ([`docs/CHANGELOG.md`](docs/CHANGELOG.md)). The first commit is `23fa85b`.
 
 ## What the demo shows
 
@@ -163,6 +163,7 @@ The owner directs this project and decides what it does. Claude Code (an AI codi
 | [`docs/decisions/`](docs/decisions/) | Design decisions, one file each |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Dashboard design brief |
 | [`docs/BUILD-LOG.md`](docs/BUILD-LOG.md) | One line per work slice during the build window |
+| [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | Releases and what each one contains |
 
 ## Bahasa Melayu
 
