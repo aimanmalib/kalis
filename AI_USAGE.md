@@ -13,7 +13,8 @@ Kalis was built during Configure 2026 (28 to 29 Nov 2026) by one person working 
 | Dashboard design | Claude Code, following the owner's measured design preferences |
 | Installing the pipeline in the Condense workspace, the Condense screenshots | A Claude Code session, on the owner's instruction: it built and published the three applications, deployed the five blocks, filled their password settings with a script that read them from files on our host, and took the screenshots. None of the passwords or tokens appears in that session's transcript or in the build logs (checked by searching them for each value) |
 | Making the repository public and uploading the video (unlisted) | A Claude Code session, on the owner's instruction |
-| Submitting the entry | The owner |
+| Asking Condense's Vapr assistant for the current pipeline details (read only) and recording a block's Logs tab | A Claude Code session, during the owner's session before submission |
+| Submitting the entry | A Claude Code session, on the owner's written instruction to fill every field and press Submit at 22:00 MYT |
 | Video narration | An AI clone of the owner's English voice (ElevenLabs), labelled on the last card of the video |
 
 ## Rules the AI worked under

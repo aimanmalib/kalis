@@ -57,6 +57,8 @@ The workspace has no Split utility and no HTTP output connector, so I did both i
 
 Only the dashboard runs outside Condense, on my own server. It computes no alerts. It shows what the pipeline sends.
 
+Condense's own assistant, Vapr, asked for the current pipeline details on 29 Nov 2026, reports all six nodes Running (2 inputs, 3 transforms, 1 output) with their CPU and memory use. Its answer and a recording of a block's Logs tab are in the ZIP.
+
 Measured from these five blocks while they ran in the workspace (run 202611290044, 107 minutes after the start, last 60 minutes of event time): out of 135 reference events, the naive pipeline raised 155 false alerts and missed 18; Kalis raised 4 false alerts and missed none. The offline table over 5 seeds in the repository is the reviewed result.
 
 ## Challenges

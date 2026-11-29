@@ -2,9 +2,17 @@
 
 Releases are git tags on this repository. A tag never moves: if the code changes after a release, the next release gets a new tag.
 
+## v1.0.5 (29 Nov 2026)
+
+The commit submitted to Configure 2026. Documentation only.
+
+### Added
+
+- Evidence that the pipeline is running in Condense, captured live on 29 Nov 2026 at 20:20 MYT: a time-lapse of the `kalis-correct` Logs tab (two count lines 30 s apart, after about 12 hours of running) and the answer of Condense's own assistant, Vapr, listing all six nodes Running with their CPU and memory. In the README, the submission text and the jury ZIP.
+
 ## v1.0.4 (29 Nov 2026)
 
-The commit submitted to Configure 2026.
+Scoreboard restart fix, the rebuilt video on Google Drive and the review fixes.
 
 ### Fixed
 
