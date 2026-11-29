@@ -12,8 +12,8 @@ picks the role:
 | `relay` | Posts `kalis_out`, `kalis_naive_out` and the truth side of `kalis_injected` to the dashboard (Condense has no HTTPS output) | those topics | HTTPS ingest |
 | `web` | Dashboard: naive and Kalis side by side, scored against ground truth | HTTPS ingest | browser |
 
-The roles run as containers on our host against the team's topics on Condense's sandbox Kafka cluster (`deploy/live.sh`,
-ADR 0011); inside Condense the same image is deployed once per MODE. There is no Split: `correct` and `naive` read
+Inside Condense the same image is deployed once per MODE as five blocks on the team's topics on the sandbox Kafka cluster
+(ADR 0017, 0025); only `web` runs on our host. `deploy/live.sh` (ADR 0011) is the host fallback for the other roles. There is no Split: `correct` and `naive` read
 `kalis_injected` and drop truth and labels. Diagram: `docs/architecture.svg`. Every message uses one envelope:
 `{"v":1,"kind":…,"pipeline":…,"device_id":…,"ts_event":…,"ts_emit":…,"payload":{…}}`. The correct mode never reads `kind=truth` or
 `kind=label`; a test proves it.

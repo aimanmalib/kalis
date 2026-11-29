@@ -11,7 +11,7 @@ Kalis was built during Configure 2026 (28 to 29 Nov 2026) by one person working 
 | Code, tests, configuration and deployment scripts | Claude Code (an AI coding assistant, Anthropic models), under the owner's direction |
 | Documents in this repository (README, ADRs, measurement report, install page) | Claude Code, reviewed against the plan |
 | Dashboard design | Claude Code, following the owner's measured design preferences |
-| Installing the transforms in the Condense workspace, the Condense screenshots | The owner |
+| Installing the pipeline in the Condense workspace, the Condense screenshots | A Claude Code session, on the owner's instruction: it built and published the three applications, deployed the five blocks, filled their password settings from files on our host, and took the screenshots |
 | Making the repository public, uploading the video, submitting the entry | The owner |
 | Video narration, if used | An AI clone of the owner's English voice (ElevenLabs), labelled on the last card of the video |
 

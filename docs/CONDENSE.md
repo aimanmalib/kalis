@@ -20,8 +20,9 @@ asks teams to stay under ten topics, and the Kafka user cannot create topics its
 through the Kafka console. Topic and consumer group names must start with the team prefix (`kalis_`), because the access rules
 only cover names with that prefix.
 
-Today these roles run as containers on our host against the sandbox cluster: `deploy/live.sh start` (`deploy/live.yaml`).
-Inside Condense the same repo is published as three applications and deployed as five blocks, one per `MODE` (ADR 0017).
+Inside Condense the same repo is published as three applications and deployed as five blocks, one per `MODE` (ADR 0017); that is
+how the demo runs (ADR 0025). `deploy/live.sh start` (`deploy/live.yaml`) runs the same roles as containers on our host; it is
+the fallback and stays stopped while the blocks run in Condense, because two fleets would write to the same topics.
 
 ## Message format
 

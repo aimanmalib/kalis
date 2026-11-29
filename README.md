@@ -20,7 +20,7 @@ Built during Configure 2026 (28 to 29 Nov 2026), a mobility hackathon run on Con
 ## Judge in 60 seconds
 
 1. **Live dashboard, no login:** [kalis.sasateguh.com](https://kalis.sasateguh.com). The naive pipeline and Kalis read the same disturbed stream and are scored against the same ground truth. Compare the "Missed alerts" and "False exits while a truck was silent" rows. The "Data path" strip names the five blocks, how long Kalis held records, and where the blocks run.
-2. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. Until the Condense install is done, the five blocks run as containers on our host against those topics; the diagram below and the Data path strip say which is true at the moment.
+2. **Condense pipeline:** organization Configure, environment Sandbox, workspace Kalis, then Pipelines. The topics `kalis_gen`, `kalis_injected`, `kalis_out` and `kalis_naive_out` are on the Condense sandbox Kafka cluster. The five blocks (`kalis-gen`, `kalis-inject`, `kalis-correct`, `kalis-naive`, `kalis-relay`) run there as Condense applications built from this repository; each block's Logs tab prints a count line every 30 s. Only the dashboard runs on our host.
 3. **Video:** [`video/demo.mp4`](video/demo.mp4), 95 s, the story from a false alert to the corrected one.
 4. **Numbers:** [`docs/MEASURED.md`](docs/MEASURED.md) holds every number we publish and the one command that reproduces it.
 5. **Commit:** the submission form names the full commit SHA that was judged. The first commit is `23fa85b`.
@@ -40,9 +40,9 @@ Open [kalis.sasateguh.com](https://kalis.sasateguh.com). The map shows a fleet m
 
 The naive pipeline is the same code with every correction switched off, so the difference on screen comes from the corrections and nothing else.
 
-The diagram is drawn from the config that runs the pipeline (`tools/architecture_svg.py`); its frame says where the five blocks run today.
+The diagram is drawn from the config that runs the pipeline (`tools/architecture_svg.py`): five blocks in the Condense workspace, the dashboard on our host.
 
-<p align="center"><img src="docs/architecture.svg" width="720" alt="Pipeline: generator, inject, correct, naive and relay blocks passing records through Kafka topics on the Condense sandbox cluster; the relay sends results to the dashboard on our host"></p>
+<p align="center"><img src="docs/architecture.svg" width="720" alt="Pipeline in the Condense workspace: generator, inject, correct, naive and relay blocks passing records through Kafka topics on the Condense sandbox cluster; the relay sends results to the dashboard on our host"></p>
 
 ## Where Condense is used
 
@@ -50,9 +50,10 @@ The diagram is drawn from the config that runs the pipeline (`tools/architecture
 |---|---|---|
 | Kafka topics on the Condense sandbox cluster | `kalis_gen`, `kalis_injected`, `kalis_out`, `kalis_naive_out`, created once | [`tools/kafka_topics.py`](tools/kafka_topics.py), [`config/kalis.json`](config/kalis.json) |
 | Kafka client (SASL login, protocol and credentials from runtime environment) | every role reads and writes Condense topics | [`kalis/kafka_io.py`](kalis/kafka_io.py) |
-| One image, one entry point per role | `MODE=inject`, `correct`, `naive` as Condense custom transforms | [`Dockerfile`](Dockerfile), [`kalis/modes.py`](kalis/modes.py) |
+| One image, one entry point per role | built and published by Condense from the repository's `Dockerfile`; `MODE=inject`, `correct`, `naive` as custom transforms | [`Dockerfile`](Dockerfile), [`kalis/modes.py`](kalis/modes.py) |
 | Install steps for the Condense workspace | one GitLab repo published as an Input Connector, a Transform and an Output Connector, deployed as five blocks with their own topics; each block logs a count line every 30 s | [`docs/CONDENSE.md`](docs/CONDENSE.md), [`config/condense.json`](config/condense.json), ADR [0017](docs/decisions/0017-three-applications-five-blocks.md) |
-| Live run against the sandbox cluster | generator, transforms and relay as containers on our host | [`deploy/live.sh`](deploy/live.sh), ADR [0011](docs/decisions/0011-live-run-and-relay.md) |
+| Pipeline running in the workspace | `kalis-gen` (Input Connector) → `kalis-inject` → `kalis-correct` and `kalis-naive` (Transforms) → `kalis-relay` (Output Connector), running next to the workspace's own data simulator | [`config/condense.json`](config/condense.json), ADR [0025](docs/decisions/0025-blocks-run-in-condense.md) |
+| Fallback only | the same five roles as containers on our host, stopped since the blocks run in Condense | [`deploy/live.sh`](deploy/live.sh), ADR [0011](docs/decisions/0011-live-run-and-relay.md) |
 
 The workspace has no HTTPS output connector, so a small relay role carries results from Kafka to the dashboard. The same relay would stand for the customer system in a real deployment.
 
@@ -150,7 +151,7 @@ The suite covers the starter kit adapter, the injector (same seed gives the same
 
 ## AI disclosure
 
-The owner directs this project and decides what it does. Claude Code (an AI coding assistant) writes the code, tests and documents under that direction. If the demo video uses a narrated voice, it is an AI clone of the owner's voice, and the video says so on its last card. Details: [`AI_USAGE.md`](AI_USAGE.md).
+The owner directs this project and decides what it does. Claude Code (an AI coding assistant) writes the code, tests and documents under that direction. On the owner's instruction, a Claude Code session also installed the pipeline in the Condense workspace: it published the three applications and deployed the five blocks. If the demo video uses a narrated voice, it is an AI clone of the owner's voice, and the video says so on its last card. Details: [`AI_USAGE.md`](AI_USAGE.md).
 
 ## Documentation
 

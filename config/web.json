@@ -14,7 +14,7 @@
     "pipeline": "/about#pipeline",
     "repo": "https://github.com/aimanmalib/kalis"
   },
-  "blocks_on": "host",
+  "blocks_on": "condense",
   "streams": [
     "kalis",
     "naive",

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 522" width="1200" height="522" role="img" aria-labelledby="t d">
 <title id="t">Kalis on Condense</title>
-<desc id="d">Kafka topics kalis_gen, kalis_injected, kalis_out, kalis_naive_out on the Condense sandbox cluster. Five blocks from one image run on our host until the Condense install: generator to kalis_gen; kalis_gen to inject; inject to kalis_injected; kalis_injected to correct; correct to kalis_out; kalis_injected to naive; naive to kalis_naive_out; kalis_out to relay; kalis_naive_out to relay; kalis_injected to relay (truth side); relay to dashboard. A Condense Data Simulator fills kalis_raw, which Kalis does not read.</desc>
+<desc id="d">Kafka topics kalis_gen, kalis_injected, kalis_out, kalis_naive_out on the Condense sandbox cluster. Five blocks from one image run in the Condense workspace: generator to kalis_gen; kalis_gen to inject; inject to kalis_injected; kalis_injected to correct; correct to kalis_out; kalis_injected to naive; naive to kalis_naive_out; kalis_out to relay; kalis_naive_out to relay; kalis_injected to relay (truth side); relay to dashboard. A Condense Data Simulator fills kalis_raw, which Kalis does not read.</desc>
 <style>.bg{fill:#fffcf6} .zone{fill:#f3efe6;stroke:#e3e1db;stroke-width:1.5} .cz{fill:none;stroke:#ff2f00;stroke-width:1.5} .box{fill:#fffcf6;stroke:#181818;stroke-width:1.5} .kalis{fill:#ff2f00;stroke:#181818;stroke-width:1.5} .topic{fill:#ffdfd4;stroke:#ff2f00;stroke-width:1.2} .ghost{fill:none;stroke:#57554f;stroke-dasharray:5 4} .z{font:600 15px Figtree,system-ui,sans-serif;fill:#181818} .h{font:600 15px 'Geist Mono',ui-monospace,monospace;fill:#181818} .hw{font:600 15px 'Geist Mono',ui-monospace,monospace;fill:#fffcf6} .b{font:12px Figtree,system-ui,sans-serif;fill:#57554f} .bw{font:12px Figtree,system-ui,sans-serif;fill:#fffcf6} .m{font:12.5px 'Geist Mono',ui-monospace,monospace;fill:#181818} .s{font:12px Figtree,system-ui,sans-serif;fill:#57554f} .ln{stroke:#181818;stroke-width:1.4;fill:none;marker-end:url(#a)} .lg{stroke:#57554f;stroke-width:1.2;fill:none;stroke-dasharray:4 4;marker-end:url(#a)}</style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#181818"/></marker></defs>
 <rect class="bg" width="1200" height="522"/>
-<rect class="zone" x="20" y="84" width="1160" height="312" rx="14"/>
-<text class="z" x="38" y="112" text-anchor="start">Our host · the same five blocks, until the Condense install</text>
+<rect class="cz" x="20" y="84" width="1160" height="312" rx="14"/>
+<text class="z" x="38" y="112" text-anchor="start">Condense workspace Kalis · five blocks, one image</text>
 <rect class="topic" x="20" y="28" width="44" height="22" rx="11"/>
 <text class="s" x="76" y="44" text-anchor="start">Condense · Kafka on the sandbox cluster</text>
 <rect class="ghost" x="820" y="26" width="120" height="26" rx="6"/>
