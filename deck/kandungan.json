@@ -120,7 +120,7 @@
       "poin": [
         "Fix the jump filter: on seed 1 every remaining false alert is next to a GPS jump. New regression test, fresh measurement.",
         "Crash evidence pack: build the record of an incident from the corrected stream, so the timeline holds up when someone asks.",
-        "Read real starter kit messages and replace the assumed message shape."
+        "Package the corrector as a transform any Condense fleet pipeline can put in front of its own alerting, with a field map per device family."
       ]
     },
     {

@@ -129,8 +129,8 @@ def phone_pair(c: dict[str, str]) -> Image.Image:
     pad, gap, bezel, radius = 40, 40, 14, 64
     frame_w = (2 * SLOT_W - 2 * pad - gap) // 2
     screen_w = frame_w - 2 * bezel
-    crop_h = 1540  # source px: page top to the end of the intro, and the map to the end of its legend
-    starts = (0, 1790)
+    crop_h = 1700  # source px (3x): page top through the live score card, and the map to the end of its legend (ADR 0033 layout)
+    starts = (0, 4629)
     screen_h = round(crop_h * screen_w / src.width)
     frame_h = screen_h + 2 * bezel
     canvas = Image.new("RGB", (2 * SLOT_W, frame_h + 2 * pad), hex_rgb(c["paper"]))

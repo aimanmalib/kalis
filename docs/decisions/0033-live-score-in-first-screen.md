@@ -19,6 +19,12 @@ hero links also hid "Watch the video" because the video link was empty until the
   YouTube video, so the hero's first button is "Watch the video".
 - Checked before deploy on a local instance fed by `tools/replay.py`: Chromium 1440 light and dark, WebKit iPhone 13 light and
   dark, WebKit 320 px; no horizontal scroll, no console errors, card bottom at 552 px on the iPhone.
+- The README images (`docs/images/dashboard.gif`, `dashboard-desktop.png`, `dashboard-iphone.png`), the full-page captures in
+  `docs/screens/` and the two dashboard images in the deck (`deck/img/dashboard-dark.png`, `deck/img/iphone-pair.png`) are
+  captured again from the live site after the deploy. The old ones dated from before the scoreboard fix of ADR 0020 and still
+  showed Kalis with missed alerts and the removed median time error row. `tools/deck_img.py` crops the phone screenshot at
+  the new positions of the score card and the map. Slide 9 drops a next step that was already done (the real starter kit
+  message shape) for the one the README lists (a ready transform with a field map per device family).
 
 ## Undo
 
